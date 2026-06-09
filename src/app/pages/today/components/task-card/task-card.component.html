@@ -1,0 +1,27 @@
+<div class="task-card" [class.completed]="task().is_completed">
+  <button
+    class="task-toggle"
+    [class.done]="task().is_completed"
+    (click)="onToggle()">
+    <ion-icon [name]="toggleIcon()"></ion-icon>
+  </button>
+  <div class="task-body">
+    <span class="task-title" [class.strikethrough]="task().is_completed">
+      {{ task().title }}
+    </span>
+    @if (task().description) {
+      <span class="task-description">{{ task().description }}</span>
+    }
+    <div class="task-meta">
+      @if (task().priority === 'high') {
+        <span class="priority-badge">High Priority</span>
+      }
+      @if (task().tag) {
+        <span class="task-tag">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          {{ task().tag }}
+        </span>
+      }
+    </div>
+  </div>
+</div>

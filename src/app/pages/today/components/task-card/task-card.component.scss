@@ -1,0 +1,79 @@
+.task-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  transition: background 150ms ease;
+
+  &:hover {
+    background: var(--color-surface-container-low);
+  }
+
+  &.completed {
+    opacity: 0.6;
+  }
+
+  .task-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--color-outline);
+    margin-top: 2px;
+    flex-shrink: 0;
+
+    &.done {
+      color: var(--ion-color-primary);
+    }
+  }
+
+  .task-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .task-title {
+    font-size: 16px;
+    color: var(--color-on-surface);
+
+    &.strikethrough {
+      text-decoration: line-through;
+    }
+  }
+
+  .task-description {
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+  }
+
+  .task-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .priority-badge {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  .task-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+}

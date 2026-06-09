@@ -1,0 +1,11 @@
+<div class="date-slider">
+  @for (day of days(); track day.toDateString()) {
+    <button
+      class="day-chip"
+      [class.active]="isActive(day)"
+      (click)="selectDate(day)">
+      <span class="day-label">{{ day | date:'EEE' }}</span>
+      <span class="day-number">{{ day | date:'d' }}</span>
+    </button>
+  }
+</div>

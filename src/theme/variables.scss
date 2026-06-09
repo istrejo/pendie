@@ -60,6 +60,10 @@
   --color-tertiary-container: #996100;
   --color-on-tertiary: #ffffff;
   --color-on-tertiary-container: #ffeedd;
+  --color-secondary-container: #6cf8bb;
+  --color-on-secondary-container: #00714d;
+  --color-inverse-on-surface: #eaf1ff;
+  --color-tertiary-fixed-dim: #ffb95f;
 
   // ─── Ionic overrides ─────────────────────────────────────────────────────
   --ion-border-color: var(--color-outline-variant);
@@ -113,6 +117,10 @@
   --color-tertiary-container: #7c87f3;
   --color-on-tertiary: #131e8c;
   --color-on-tertiary-container: #081486;
+  --color-secondary-container: #005e82;
+  --color-on-secondary-container: #c4e7ff;
+  --color-inverse-on-surface: #171f33;
+  --color-tertiary-fixed-dim: #bdc2ff;
 
   // ─── Ionic color: primary (blue — matches Stitch Login Dark) ────────────
   --ion-color-primary: #3b82f6;

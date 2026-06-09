@@ -1,0 +1,9 @@
+@if (events().length === 0) {
+  <p class="empty-state">No events today</p>
+} @else {
+  <div class="events-list">
+    @for (event of events(); track event.id) {
+      <app-event-card [event]="event" />
+    }
+  </div>
+}

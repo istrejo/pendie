@@ -1,0 +1,25 @@
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.add-task-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: none;
+  border: 1px dashed var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 10px var(--spacing-md);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: var(--spacing-sm);
+  transition: background 150ms ease;
+
+  &:hover {
+    background: var(--color-surface-container-low);
+  }
+}
