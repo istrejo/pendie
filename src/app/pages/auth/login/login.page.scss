@@ -1,5 +1,16 @@
 @use '../auth-shared' as *;
 
+// ─── Theme toggle ─────────────────────────────────────────────────────────────
+
+.theme-toggle {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-sm);
+  --color: var(--color-on-surface-variant);
+  font-size: 22px;
+  z-index: 1;
+}
+
 // ─── Login-only ───────────────────────────────────────────────────────────────
 
 .forgot-row {

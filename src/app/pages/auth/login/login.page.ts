@@ -8,8 +8,9 @@ import {
   IonSpinner,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { lockClosedOutline, eyeOutline, eyeOffOutline, logoApple } from 'ionicons/icons';
-import { AuthService } from '@core/services/auth.service';
+import { lockClosedOutline, eyeOutline, eyeOffOutline, logoApple, sunnyOutline, moonOutline } from 'ionicons/icons';
+import { AuthService } from '@core/services/auth/auth.service';
+import { ThemeService } from '@core/services/theme/theme.service';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 
 @Component({
@@ -41,8 +42,10 @@ export class LoginPage implements OnInit {
     password: FormControl<string>;
   }>;
 
+  protected themeService = inject(ThemeService);
+
   constructor() {
-    addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline, logoApple });
+    addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline, logoApple, sunnyOutline, moonOutline });
   }
 
   ngOnInit(): void {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { supabase } from '../api/supabase.client';
+import { supabase } from '../../api/supabase.client';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

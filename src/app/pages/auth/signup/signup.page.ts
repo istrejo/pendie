@@ -23,7 +23,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { lockClosedOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
-import { AuthService } from '@core/services/auth.service';
+import { AuthService } from '@core/services/auth/auth.service';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 
 @Component({

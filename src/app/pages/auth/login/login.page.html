@@ -1,6 +1,16 @@
 <ion-content>
   <div class="auth-container">
 
+    <!-- Theme toggle -->
+    <ion-button
+      fill="clear"
+      class="theme-toggle"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <ion-icon slot="icon-only" [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+    </ion-button>
+
     <!-- Brand header -->
     <div class="brand-header">
       <div class="brand-logo">
