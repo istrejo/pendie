@@ -1,2 +1,84 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Design tokens from Stitch — Pendie design system
+
+:root {
+  // ─── Ionic color: primary ────────────────────────────────────────────────
+  --ion-color-primary: #004ac6;
+  --ion-color-primary-rgb: 0, 74, 198;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0042ae;
+  --ion-color-primary-tint: #1a5ccc;
+
+  // ─── Ionic color: secondary (green) ──────────────────────────────────────
+  --ion-color-secondary: #006c49;
+  --ion-color-secondary-rgb: 0, 108, 73;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #005e40;
+  --ion-color-secondary-tint: #1a7b5b;
+
+  // ─── Ionic color: danger ─────────────────────────────────────────────────
+  --ion-color-danger: #ba1a1a;
+  --ion-color-danger-rgb: 186, 26, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a41717;
+  --ion-color-danger-tint: #c13131;
+
+  // ─── Background & text ───────────────────────────────────────────────────
+  --ion-background-color: #f8f9ff;
+  --ion-background-color-rgb: 248, 249, 255;
+  --ion-text-color: #0b1c30;
+  --ion-text-color-rgb: 11, 28, 48;
+
+  // ─── Typography ──────────────────────────────────────────────────────────
+  --ion-font-family: 'Inter', sans-serif;
+
+  // ─── Custom design tokens ────────────────────────────────────────────────
+  --color-surface: #f8f9ff;
+  --color-surface-bright: #f8f9ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-high: #dce9ff;
+  --color-surface-container-highest: #d3e4fe;
+  --color-surface-dim: #cbdbf5;
+  --color-surface-variant: #d3e4fe;
+  --color-inverse-surface: #213145;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #434655;
+  --color-on-background: #0b1c30;
+  --color-outline: #737686;
+  --color-outline-variant: #c3c6d7;
+  --color-primary-fixed: #dbe1ff;
+  --color-primary-fixed-dim: #b4c5ff;
+  --color-on-primary-fixed: #00174b;
+  --color-inverse-primary: #b4c5ff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-tertiary: #784b00;
+  --color-tertiary-container: #996100;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #ffeedd;
+
+  // ─── Ionic overrides ─────────────────────────────────────────────────────
+  --ion-border-color: var(--color-outline-variant);
+  --ion-item-background: var(--color-surface);
+  --ion-card-background: var(--color-surface);
+  --ion-toolbar-background: var(--color-surface-container-low);
+  --ion-tab-bar-background: var(--color-surface-container-low);
+  --ion-tab-bar-border-color: var(--color-outline-variant);
+
+  // ─── Spacing tokens ──────────────────────────────────────────────────────
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  // ─── Border radius tokens ────────────────────────────────────────────────
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+}
