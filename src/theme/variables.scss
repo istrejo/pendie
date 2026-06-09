@@ -83,40 +83,66 @@
   --radius-full: 9999px;
 }
 
-// ─── Dark mode overrides (class-based — ThemeService owns .dark on body) ─────
+// ─── Dark mode overrides — Deep Indigo palette (source: Stitch design system) ─
+// Class-based: ThemeService owns .dark on document.body
 
 .dark {
-  --color-surface: #0f1116;
-  --color-surface-bright: #1a1f2b;
-  --color-surface-container-lowest: #090c11;
-  --color-surface-container-low: #171b23;
-  --color-surface-container: #1b2030;
-  --color-surface-container-high: #252b3b;
-  --color-surface-container-highest: #2e3547;
-  --color-surface-dim: #0f1116;
-  --color-surface-variant: #2e3547;
-  --color-inverse-surface: #d3e4fe;
-  --color-on-surface: #e2e8f4;
-  --color-on-surface-variant: #9aa3bb;
-  --color-on-background: #e2e8f4;
-  --color-outline: #69728a;
-  --color-outline-variant: #343d52;
-  --color-primary-fixed: #00174b;
-  --color-primary-fixed-dim: #002785;
-  --color-on-primary-fixed: #dbe1ff;
-  --color-inverse-primary: #004ac6;
+  // ─── Custom design tokens ────────────────────────────────────────────────
+  --color-surface: #0b1326;
+  --color-surface-bright: #31394d;
+  --color-surface-container-lowest: #131b2e;
+  --color-surface-container-low: #131b2e;
+  --color-surface-container: #171f33;
+  --color-surface-container-high: #222a3d;
+  --color-surface-container-highest: #2d3449;
+  --color-surface-dim: #0b1326;
+  --color-surface-variant: #2d3449;
+  --color-inverse-surface: #dae2fd;
+  --color-on-surface: #dae2fd;
+  --color-on-surface-variant: #c7c4d7;
+  --color-on-background: #dae2fd;
+  --color-outline: #4b5563;
+  --color-outline-variant: #1f2937;
+  --color-primary-fixed: #e1e0ff;
+  --color-primary-fixed-dim: #c0c1ff;
+  --color-on-primary-fixed: #07006c;
+  --color-inverse-primary: #494bd6;
   --color-error-container: #93000a;
   --color-on-error-container: #ffdad6;
-  --color-tertiary: #ffc97e;
-  --color-tertiary-container: #996100;
-  --color-on-tertiary: #421c00;
-  --color-on-tertiary-container: #ffeedd;
+  --color-tertiary: #bdc2ff;
+  --color-tertiary-container: #7c87f3;
+  --color-on-tertiary: #131e8c;
+  --color-on-tertiary-container: #081486;
 
-  // Ionic overrides for dark surface
-  --ion-background-color: #0f1116;
-  --ion-background-color-rgb: 15, 17, 22;
-  --ion-text-color: #e2e8f4;
-  --ion-text-color-rgb: 226, 232, 244;
+  // ─── Ionic color: primary (blue — matches Stitch Login Dark) ────────────
+  --ion-color-primary: #3b82f6;
+  --ion-color-primary-rgb: 59, 130, 246;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3472d8;
+  --ion-color-primary-tint: #4f8ff7;
+
+  // ─── Ionic color: secondary ───────────────────────────────────────────────
+  --ion-color-secondary: #7bd0ff;
+  --ion-color-secondary-rgb: 123, 208, 255;
+  --ion-color-secondary-contrast: #00354a;
+  --ion-color-secondary-contrast-rgb: 0, 53, 74;
+  --ion-color-secondary-shade: #6cb7e0;
+  --ion-color-secondary-tint: #88d5ff;
+
+  // ─── Ionic color: danger ──────────────────────────────────────────────────
+  --ion-color-danger: #ffb4ab;
+  --ion-color-danger-rgb: 255, 180, 171;
+  --ion-color-danger-contrast: #690005;
+  --ion-color-danger-contrast-rgb: 105, 0, 5;
+  --ion-color-danger-shade: #e09e96;
+  --ion-color-danger-tint: #ffbcb4;
+
+  // ─── Ionic surface overrides ──────────────────────────────────────────────
+  --ion-background-color: #0b1326;
+  --ion-background-color-rgb: 11, 19, 38;
+  --ion-text-color: #dae2fd;
+  --ion-text-color-rgb: 218, 226, 253;
   --ion-border-color: var(--color-outline-variant);
   --ion-item-background: var(--color-surface);
   --ion-card-background: var(--color-surface-container);

@@ -31,7 +31,7 @@
 
 .input-field-wrapper.focused .input-container {
   border-color: var(--ion-color-primary);
-  box-shadow: 0 0 0 2px rgba(0, 74, 198, 0.2);
+  box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.2);
 }
 
 .input-field-wrapper.has-error .input-container {
@@ -39,7 +39,7 @@
 }
 
 .input-field-wrapper.has-error.focused .input-container {
-  box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.2);
+  box-shadow: 0 0 0 2px rgba(var(--ion-color-danger-rgb), 0.2);
 }
 
 .input-field-wrapper.disabled .input-container {
