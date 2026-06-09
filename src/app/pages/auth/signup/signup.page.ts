@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   inject,
   signal,
 } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
+  FormControl,
+  FormGroup,
   Validators,
   AbstractControl,
   ValidationErrors,
@@ -38,7 +41,7 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
     InputFieldComponent,
   ],
 })
-export class SignupPage {
+export class SignupPage implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -48,18 +51,27 @@ export class SignupPage {
   protected showConfirmPassword = signal(false);
   protected errorMessage = signal<string | null>(null);
 
-  form = this.fb.nonNullable.group(
-    {
-      fullName: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]],
-    },
-    { validators: this.passwordMatchValidator }
-  );
+  form!: FormGroup<{
+    fullName: FormControl<string>;
+    email: FormControl<string>;
+    password: FormControl<string>;
+    confirmPassword: FormControl<string>;
+  }>;
 
   constructor() {
     addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline });
+  }
+
+  ngOnInit(): void {
+    this.form = this.fb.nonNullable.group(
+      {
+        fullName: ['', [Validators.required]],
+        email: ['', [Validators.required, Validators.email]],
+        password: ['', [Validators.required, Validators.minLength(8)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: this.passwordMatchValidator }
+    );
   }
 
   private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {

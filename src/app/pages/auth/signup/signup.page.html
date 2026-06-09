@@ -44,7 +44,7 @@
           autocomplete="new-password"
           [iconEnd]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
           (iconEndClick)="togglePassword()"
-          [hint]="!form.controls.password.errors ? 'Must be at least 8 characters long.' : null"
+          hint="Must be at least 8 characters long."
           [errorMessages]="{ required: 'Password is required.', minlength: 'Must be at least 8 characters long.' }"
         />
 
