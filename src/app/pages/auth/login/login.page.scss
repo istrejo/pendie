@@ -4,6 +4,7 @@
 
 .theme-toggle {
   position: absolute;
+  margin-top: 2.5rem;
   top: var(--spacing-md);
   right: var(--spacing-sm);
   --color: var(--color-on-surface-variant);
@@ -11,7 +12,6 @@
   z-index: 1;
 }
 
-// ─── Login-only ───────────────────────────────────────────────────────────────
 
 .forgot-row {
   display: flex;
