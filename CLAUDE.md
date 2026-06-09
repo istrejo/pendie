@@ -2,7 +2,28 @@
 
 ## Stack
 
-Ionic + Angular (standalone components). Capacitor for native.
+| Technology | Choice |
+|---|---|
+| Framework | Angular 20, standalone, **zoneless** (`provideExperimentalZonelessChangeDetection`) |
+| UI | Ionic 8 (`@ionic/angular/standalone`) |
+| Backend | Supabase JS (`@supabase/supabase-js`) |
+| Auth | Email/password + Google OAuth + Apple Sign-in |
+| Shared state | NgRx Signals (`@ngrx/signals` — `signalStore`) |
+| Local/ephemeral state | Plain Angular Signals (`signal()`, `computed()`, `effect()`) |
+| Forms | Angular Reactive Forms (native — no Zod) |
+| HTTP | `provideHttpClient` (prep for future NestJS migration) |
+| Dates | `@formkit/tempo` |
+| Styles | SCSS + Ionic CSS variables |
+| Local storage | `localStorage` (minimal — theme only) |
+| Testing | Karma + Jasmine |
+
+**Excluded intentionally**: Zod, TanStack Query, `@capacitor/preferences`, `date-fns`.
+
+## State Management Rules
+
+- **NgRx Signals (`signalStore`)**: state shared across multiple components/routes — auth session, habits, tasks.
+- **Plain Angular Signals**: local/ephemeral state — Pomodoro timer, UI toggles, component-level state.
+- Rule: if state crosses component boundaries or survives navigation → `signalStore`. If it dies with the component → `signal()`.
 
 ## Architecture
 
@@ -14,7 +35,7 @@ src/
     core/             # Singleton services, guards, interceptors, models, constants
     shared/           # Reusable components, directives, pipes, utils
     pages/            # Feature pages — each folder is a self-contained page
-    store/            # Global state (signals, NgRx, or custom)
+    store/            # NgRx Signal stores for shared state (auth, habits, tasks)
     app.routes.ts
     app.component.ts
   assets/
@@ -66,22 +87,54 @@ pages/
 
 ### store/
 
-Global state only. If state is local to a feature, keep it in the feature.
+NgRx Signal stores for global shared state only. If state is local to a feature, keep it in the feature.
 
-- `actions/`
-- `reducers/`
-- `effects/`
-- `selectors/`
+```
+store/
+  auth.store.ts
+  habits.store.ts
+  tasks.store.ts
+```
 
-## Conventions
+## Angular Conventions
 
+- **No `NgModule`** — everything is `standalone: true`.
+- **Control flow syntax**: use `@if`, `@for`, `@switch`, `@empty`. Never `*ngIf`, `*ngFor`, `*ngSwitch`.
+- **Dependency injection**: use `inject()`. Never constructor injection.
+- **Inputs/Outputs**: use `input()`, `output()`, `model()`. Never `@Input()` / `@Output()`.
+- **Change detection**: `ChangeDetectionStrategy.OnPush` on every component.
+- **Lazy loading**: every route uses `loadComponent`.
+- **No `async` pipe**: convert Observables to Signals with `toSignal()` from `@angular/core/rxjs-interop`.
 - File naming: `kebab-case.type.ts` — e.g. `auth.service.ts`, `user.model.ts`, `home.page.ts`
 - One class/component per file.
-- Standalone components only — no NgModules.
-- Lazy-load every feature route.
 - No barrel files (`index.ts`) unless the folder has 4+ exports.
 - `theme/variables.scss` for Ionic CSS custom properties only — no component styles there.
 - `global.scss` for global resets and utility classes only.
+
+## Ionic Standalone Import Rules
+
+**UI components** → import from `@ionic/angular/standalone`, add to `imports[]`:
+```typescript
+import { IonHeader, IonContent, IonButton } from '@ionic/angular/standalone';
+
+@Component({
+  imports: [IonHeader, IonContent, IonButton],
+})
+```
+
+**Controllers** (Modal, ActionSheet, Alert, Toast, Loading) → import from `@ionic/angular`, inject as service — do NOT add to `imports[]`:
+```typescript
+import { ModalController } from '@ionic/angular';
+
+private modal = inject(ModalController);
+```
+
+**Icons** → call `addIcons()` in the component or globally in `app.config.ts`:
+```typescript
+import { addIcons } from 'ionicons';
+import { checkmark, close } from 'ionicons/icons';
+addIcons({ checkmark, close });
+```
 
 ## What goes where — quick reference
 
@@ -92,13 +145,13 @@ Global state only. If state is local to a feature, keep it in the feature.
 | Token interceptor | `core/interceptors/` |
 | Shared button component | `shared/components/` |
 | Format currency pipe | `shared/pipes/` |
-| Feature-only modal | `features/my-feature/components/` |
-| Feature-only service | `features/my-feature/services/` |
+| Feature-only modal | `pages/my-page/components/` |
+| Feature-only service | `pages/my-page/services/` |
 | App-wide interface | `core/models/` |
-| Feature-only interface | `features/my-feature/my-feature.model.ts` |
+| Shared state store | `store/` |
 
 ## Ionic-specific
 
-- Layout is handled by Ionic components (`ion-header`, `ion-content`, `ion-tabs`, `ion-menu`) — no `layout/` folder needed.
+- Layout handled by Ionic components (`ion-header`, `ion-content`, `ion-tabs`, `ion-menu`) — no `layout/` folder needed.
 - Pages scaffold from Ionic CLI: `ionic g page pages/my-page`
 - Native plugins go through services in `core/services/` — never call Capacitor plugins directly from a component.
