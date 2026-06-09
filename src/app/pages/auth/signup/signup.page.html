@@ -18,8 +18,8 @@
         <!-- Full Name -->
         <app-input-field
           label="Full Name"
-          variant="fixed"
           type="text"
+          placeholder="e.g. John Doe"
           formControlName="fullName"
           autocomplete="name"
           [errorMessages]="{ required: 'Full name is required.' }"
@@ -28,8 +28,8 @@
         <!-- Email -->
         <app-input-field
           label="Email"
-          variant="fixed"
           type="email"
+          placeholder="e.g. user@example.com"
           formControlName="email"
           autocomplete="email"
           [errorMessages]="{ required: 'Email is required.', email: 'Enter a valid email address.' }"
@@ -38,8 +38,8 @@
         <!-- Password -->
         <app-input-field
           label="Password"
-          variant="fixed"
           [type]="showPassword() ? 'text' : 'password'"
+          placeholder="At least 8 characters"
           formControlName="password"
           autocomplete="new-password"
           [iconEnd]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
@@ -51,8 +51,8 @@
         <!-- Confirm Password — keeps [error] for the form-level passwordMismatch validator -->
         <app-input-field
           label="Confirm Password"
-          variant="fixed"
           [type]="showConfirmPassword() ? 'text' : 'password'"
+          placeholder="Re-enter your password"
           formControlName="confirmPassword"
           autocomplete="new-password"
           [iconEnd]="showConfirmPassword() ? 'eye-off-outline' : 'eye-outline'"

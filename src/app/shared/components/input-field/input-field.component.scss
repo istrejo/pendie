@@ -81,47 +81,6 @@
   }
 }
 
-// ─── Floating label ──────────────────────────────────────────────────────────
-
-.floating-label {
-  position: absolute;
-  left: var(--spacing-md);
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--ion-font-family, 'Inter', sans-serif);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  color: var(--color-on-surface-variant);
-  pointer-events: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-origin: left center;
-  white-space: nowrap;
-  max-width: calc(100% - 48px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-// Move label up when focused or has value
-.input-field-wrapper.focused .floating-label,
-.input-field-wrapper.has-value .floating-label {
-  top: 0;
-  left: var(--spacing-sm);
-  transform: translateY(-50%) scale(0.75);
-  background: var(--color-surface-container-lowest);
-  padding: 0 var(--spacing-xs);
-  color: var(--ion-color-primary);
-}
-
-.input-field-wrapper.has-error.focused .floating-label,
-.input-field-wrapper.has-error.has-value .floating-label {
-  color: var(--ion-color-danger);
-}
-
-.input-field-wrapper.has-error .floating-label {
-  color: var(--ion-color-danger);
-}
-
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
 .icon-start {

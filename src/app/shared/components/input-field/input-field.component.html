@@ -1,15 +1,11 @@
 <div
   class="input-field-wrapper"
-  [class.floating]="variant() === 'floating'"
-  [class.fixed]="variant() === 'fixed'"
   [class.has-error]="!!resolvedError()"
   [class.has-value]="hasValue()"
   [class.focused]="focused()"
   [class.disabled]="disabled() || isDisabled()"
 >
-  @if (variant() === 'fixed') {
-    <label [for]="id()" class="input-label">{{ label() }}</label>
-  }
+  <label [for]="id()" class="input-label">{{ label() }}</label>
 
   <div class="input-container">
     @if (iconStart()) {
@@ -19,7 +15,7 @@
     <input
       [id]="id()"
       [type]="type()"
-      [placeholder]="variant() === 'fixed' ? placeholder() : ''"
+      [placeholder]="placeholder()"
       [autocomplete]="autocomplete()"
       [value]="value()"
       [disabled]="disabled() || isDisabled()"
@@ -30,10 +26,6 @@
       (focus)="onFocus()"
       class="native-input"
     />
-
-    @if (variant() === 'floating') {
-      <label [for]="id()" class="floating-label">{{ label() }}</label>
-    }
 
     @if (iconEnd()) {
       <button

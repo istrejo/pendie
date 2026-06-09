@@ -3,8 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  OnInit,
+  Injector,
   computed,
+  forwardRef,
   inject,
   input,
   output,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import {
   ControlValueAccessor,
+  NG_VALUE_ACCESSOR,
   NgControl,
   ReactiveFormsModule,
   ValidationErrors,
@@ -28,12 +30,17 @@ let nextId = 0;
   styleUrls: ['input-field.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonIcon, ReactiveFormsModule],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => InputFieldComponent),
+    multi: true,
+  }],
 })
-export class InputFieldComponent implements ControlValueAccessor, OnInit, AfterViewInit {
+export class InputFieldComponent implements ControlValueAccessor, AfterViewInit {
   // ─── Inputs ───────────────────────────────────────────────────────────────
 
   readonly label = input.required<string>();
-  readonly variant = input<'floating' | 'fixed'>('floating');
+  readonly variant = input<'fixed'>('fixed');
   readonly type = input<string>('text');
   readonly placeholder = input<string>('');
   readonly autocomplete = input<string>('off');
@@ -49,9 +56,9 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit, AfterV
 
   readonly iconEndClick = output<void>();
 
-  // ─── NgControl (optional — only present when used inside a form) ──────────
+  // ─── Lazy NgControl — injected via Injector to avoid NG_VALUE_ACCESSOR circular dep ──
 
-  private readonly ngControl = inject(NgControl, { optional: true, self: true });
+  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
   // ─── Internal state ───────────────────────────────────────────────────────
@@ -90,14 +97,8 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit, AfterV
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
-  ngOnInit(): void {
-    if (this.ngControl) {
-      this.ngControl.valueAccessor = this;
-    }
-  }
-
   ngAfterViewInit(): void {
-    const ctrl = this.ngControl?.control;
+    const ctrl = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
     if (!ctrl) return;
 
     merge(ctrl.statusChanges, ctrl.valueChanges)
@@ -141,8 +142,7 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit, AfterV
   protected onBlur(): void {
     this.focused.set(false);
     this.onTouched();
-    // Sync touched state immediately on blur for faster error feedback
-    const ctrl = this.ngControl?.control;
+    const ctrl = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
     if (ctrl) {
       this.controlTouched.set(ctrl.touched);
       this.controlErrors.set(ctrl.errors);

@@ -17,8 +17,9 @@
         <!-- Email -->
         <app-input-field
           label="Email"
-          variant="floating"
+          variant="fixed"
           type="email"
+          placeholder="e.g. user@example.com"
           formControlName="email"
           autocomplete="email"
           [errorMessages]="{ required: 'Email is required.', email: 'Enter a valid email address.' }"
@@ -27,8 +28,9 @@
         <!-- Password -->
         <app-input-field
           label="Password"
-          variant="floating"
+          variant="fixed"
           [type]="showPassword() ? 'text' : 'password'"
+          placeholder="At least 6 characters"
           formControlName="password"
           autocomplete="current-password"
           [iconEnd]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
