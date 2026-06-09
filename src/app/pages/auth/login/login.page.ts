@@ -3,15 +3,14 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonContent,
-  IonInput,
   IonButton,
   IonIcon,
   IonSpinner,
-  IonNote,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { lockClosedOutline, eyeOutline, eyeOffOutline, logoApple } from 'ionicons/icons';
 import { AuthService } from '@core/services/auth.service';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 
 @Component({
   selector: 'app-login',
@@ -20,13 +19,12 @@ import { AuthService } from '@core/services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
-    IonInput,
     IonButton,
     IonIcon,
     IonSpinner,
-    IonNote,
     ReactiveFormsModule,
     RouterLink,
+    InputFieldComponent,
   ],
 })
 export class LoginPage {
@@ -45,14 +43,6 @@ export class LoginPage {
 
   constructor() {
     addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline, logoApple });
-  }
-
-  get emailCtrl() {
-    return this.form.controls.email;
-  }
-
-  get passwordCtrl() {
-    return this.form.controls.password;
   }
 
   togglePassword() {
@@ -76,7 +66,7 @@ export class LoginPage {
       const message = err instanceof Error ? err.message : '';
       if (message.includes('Email not confirmed')) {
         await this.router.navigate(['/confirm'], {
-          queryParams: { email: this.emailCtrl.value },
+          queryParams: { email: this.form.controls.email.value },
         });
         return;
       }

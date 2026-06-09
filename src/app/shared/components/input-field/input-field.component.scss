@@ -1,0 +1,177 @@
+// ─── Wrapper ──────────────────────────────────────────────────────────────────
+
+.input-field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+}
+
+// ─── Fixed variant label ─────────────────────────────────────────────────────
+
+.input-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-on-surface-variant);
+  text-transform: uppercase;
+}
+
+// ─── Input container ─────────────────────────────────────────────────────────
+
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field-wrapper.focused .input-container {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 2px rgba(0, 74, 198, 0.2);
+}
+
+.input-field-wrapper.has-error .input-container {
+  border-color: var(--ion-color-danger);
+}
+
+.input-field-wrapper.has-error.focused .input-container {
+  box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.2);
+}
+
+.input-field-wrapper.disabled .input-container {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+// ─── Native input ────────────────────────────────────────────────────────────
+
+.native-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: var(--spacing-md);
+  font-family: var(--ion-font-family, 'Inter', sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--color-on-surface);
+  min-width: 0;
+
+  &::placeholder {
+    color: var(--color-on-surface-variant);
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    color: var(--color-on-surface-variant);
+  }
+
+  // Remove default autofill styling
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 30px var(--color-surface-container-lowest) inset !important;
+    -webkit-text-fill-color: var(--color-on-surface) !important;
+    caret-color: var(--color-on-surface);
+  }
+}
+
+// ─── Floating label ──────────────────────────────────────────────────────────
+
+.floating-label {
+  position: absolute;
+  left: var(--spacing-md);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--ion-font-family, 'Inter', sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--color-on-surface-variant);
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: left center;
+  white-space: nowrap;
+  max-width: calc(100% - 48px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Move label up when focused or has value
+.input-field-wrapper.focused .floating-label,
+.input-field-wrapper.has-value .floating-label {
+  top: 0;
+  left: var(--spacing-sm);
+  transform: translateY(-50%) scale(0.75);
+  background: var(--color-surface-container-lowest);
+  padding: 0 var(--spacing-xs);
+  color: var(--ion-color-primary);
+}
+
+.input-field-wrapper.has-error.focused .floating-label,
+.input-field-wrapper.has-error.has-value .floating-label {
+  color: var(--ion-color-danger);
+}
+
+.input-field-wrapper.has-error .floating-label {
+  color: var(--ion-color-danger);
+}
+
+// ─── Icons ───────────────────────────────────────────────────────────────────
+
+.icon-start {
+  margin-left: var(--spacing-md);
+  font-size: 20px;
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.icon-end-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: var(--spacing-xs);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-on-surface-variant);
+  padding: 0;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  &:hover {
+    color: var(--color-on-surface);
+  }
+}
+
+// ─── Hint text ───────────────────────────────────────────────────────────────
+
+.hint-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+  margin-top: var(--spacing-xs);
+  padding-left: var(--spacing-xs);
+}
+
+// ─── Error text ──────────────────────────────────────────────────────────────
+
+.error-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--ion-color-danger);
+  margin-top: var(--spacing-xs);
+  padding-left: var(--spacing-xs);
+}

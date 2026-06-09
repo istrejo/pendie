@@ -1,0 +1,58 @@
+<div
+  class="input-field-wrapper"
+  [class.floating]="variant() === 'floating'"
+  [class.fixed]="variant() === 'fixed'"
+  [class.has-error]="!!resolvedError()"
+  [class.has-value]="hasValue()"
+  [class.focused]="focused()"
+  [class.disabled]="disabled() || isDisabled()"
+>
+  @if (variant() === 'fixed') {
+    <label [for]="id()" class="input-label">{{ label() }}</label>
+  }
+
+  <div class="input-container">
+    @if (iconStart()) {
+      <ion-icon slot="start" [name]="iconStart()!" class="icon-start"></ion-icon>
+    }
+
+    <input
+      [id]="id()"
+      [type]="type()"
+      [placeholder]="variant() === 'fixed' ? placeholder() : ''"
+      [autocomplete]="autocomplete()"
+      [value]="value()"
+      [disabled]="disabled() || isDisabled()"
+      [attr.aria-invalid]="!!resolvedError() || null"
+      [attr.aria-describedby]="resolvedError() ? id() + '-error' : hint() ? id() + '-hint' : null"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      (focus)="onFocus()"
+      class="native-input"
+    />
+
+    @if (variant() === 'floating') {
+      <label [for]="id()" class="floating-label">{{ label() }}</label>
+    }
+
+    @if (iconEnd()) {
+      <button
+        type="button"
+        class="icon-end-btn"
+        (click)="onIconEndClick()"
+        [attr.aria-label]="'Toggle ' + label()"
+        tabindex="-1"
+      >
+        <ion-icon [name]="iconEnd()!"></ion-icon>
+      </button>
+    }
+  </div>
+
+  @if (hint() && !resolvedError()) {
+    <span [id]="id() + '-hint'" class="hint-text">{{ hint() }}</span>
+  }
+
+  @if (resolvedError()) {
+    <span [id]="id() + '-error'" class="error-text">{{ resolvedError() }}</span>
+  }
+</div>

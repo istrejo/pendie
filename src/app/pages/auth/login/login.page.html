@@ -1,5 +1,5 @@
 <ion-content>
-  <div class="login-container">
+  <div class="auth-container">
 
     <!-- Brand header -->
     <div class="brand-header">
@@ -11,53 +11,30 @@
     </div>
 
     <!-- Login card -->
-    <div class="login-card">
+    <div class="auth-card">
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
         <!-- Email -->
-        <ion-input
+        <app-input-field
           label="Email"
-          label-placement="floating"
-          fill="outline"
+          variant="floating"
           type="email"
           formControlName="email"
           autocomplete="email"
-          [class.ion-invalid]="emailCtrl.invalid && emailCtrl.touched"
-          [class.ion-touched]="emailCtrl.touched"
-        >
-          <ion-note slot="error">
-            @if (emailCtrl.hasError('required')) { Email is required. }
-            @else if (emailCtrl.hasError('email')) { Enter a valid email address. }
-          </ion-note>
-        </ion-input>
+          [errorMessages]="{ required: 'Email is required.', email: 'Enter a valid email address.' }"
+        />
 
         <!-- Password -->
-        <ion-input
+        <app-input-field
           label="Password"
-          label-placement="floating"
-          fill="outline"
+          variant="floating"
           [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
           autocomplete="current-password"
-          [class.ion-invalid]="passwordCtrl.invalid && passwordCtrl.touched"
-          [class.ion-touched]="passwordCtrl.touched"
-        >
-          <ion-button
-            slot="end"
-            fill="clear"
-            (click)="togglePassword()"
-            aria-label="Toggle password visibility"
-          >
-            <ion-icon
-              slot="icon-only"
-              [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
-            ></ion-icon>
-          </ion-button>
-          <ion-note slot="error">
-            @if (passwordCtrl.hasError('required')) { Password is required. }
-            @else if (passwordCtrl.hasError('minlength')) { At least 6 characters. }
-          </ion-note>
-        </ion-input>
+          [iconEnd]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+          (iconEndClick)="togglePassword()"
+          [errorMessages]="{ required: 'Password is required.', minlength: 'At least 6 characters.' }"
+        />
 
         <!-- Forgot password -->
         <div class="forgot-row">
@@ -120,7 +97,7 @@
     </div>
 
     <!-- Sign up link -->
-    <p class="signup-link">
+    <p class="auth-footer-link">
       Don't have an account?
       <a routerLink="/signup">Sign Up</a>
     </p>

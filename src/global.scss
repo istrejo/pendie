@@ -36,18 +36,6 @@
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
 
-// ion-input fill="outline" — Ionic's internal scoped CSS uses a higher-specificity
-// selector to set --border-color, so !important is required to override it from outside.
-ion-input {
-  --border-color: var(--color-outline, #737686) !important;
-  --border-width: 1px;
-  --border-style: solid;
-}
-
-ion-input.has-focus {
-  --border-color: var(--ion-color-primary, #004ac6) !important;
-}
-
-ion-input.ion-touched.ion-invalid {
-  --border-color: var(--ion-color-danger, #ba1a1a) !important;
-}
+// Input-field custom component handles its own styling via CSS custom properties.
+// No global ion-input overrides are needed — the shared app-input-field
+// component reads design tokens directly from :root.
