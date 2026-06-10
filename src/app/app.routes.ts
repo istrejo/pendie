@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, noAuthGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -8,10 +9,12 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [noAuthGuard],
     loadComponent: () => import('./pages/auth/login/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'signup',
+    canActivate: [noAuthGuard],
     loadComponent: () => import('./pages/auth/signup/signup.page').then((m) => m.SignupPage),
   },
   {
@@ -20,6 +23,7 @@ export const routes: Routes = [
   },
   {
     path: 'forgot-password',
+    canActivate: [noAuthGuard],
     loadComponent: () =>
       import('./pages/auth/forgot-password/forgot-password.page').then(
         (m) => m.ForgotPasswordPage
@@ -27,6 +31,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    canActivate: [authGuard],
     loadChildren: () => import('./pages/tabs/tabs.routes').then((m) => m.routes),
   },
   {
