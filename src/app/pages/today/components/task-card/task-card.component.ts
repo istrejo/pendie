@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, ellipseOutline, pricetagOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
@@ -10,7 +10,7 @@ import { TaskViewModel } from '../../../../store/tasks.store';
   styleUrls: ['task-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon],
+  imports: [IonIcon, IonCheckbox],
 })
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();
