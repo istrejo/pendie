@@ -8,7 +8,7 @@ import {
   IonSpinner,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { lockClosedOutline, eyeOutline, eyeOffOutline, logoApple, sunnyOutline, moonOutline } from 'ionicons/icons';
+import { lockClosedOutline, eyeOutline, eyeOffOutline, sunnyOutline, moonOutline } from 'ionicons/icons';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ThemeService } from '@core/services/theme/theme.service';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
@@ -45,7 +45,7 @@ export class LoginPage implements OnInit {
   protected themeService = inject(ThemeService);
 
   constructor() {
-    addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline, logoApple, sunnyOutline, moonOutline });
+    addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline, sunnyOutline, moonOutline });
   }
 
   ngOnInit(): void {
@@ -82,28 +82,6 @@ export class LoginPage implements OnInit {
       }
       this.errorMessage.set(this.mapAuthError(message));
     } finally {
-      this.isLoading.set(false);
-    }
-  }
-
-  async signInWithGoogle() {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    try {
-      await this.authService.signInWithGoogle();
-    } catch {
-      this.errorMessage.set('Google sign-in failed. Please try again.');
-      this.isLoading.set(false);
-    }
-  }
-
-  async signInWithApple() {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    try {
-      await this.authService.signInWithApple();
-    } catch {
-      this.errorMessage.set('Apple sign-in failed. Please try again.');
       this.isLoading.set(false);
     }
   }

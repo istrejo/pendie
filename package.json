@@ -28,6 +28,8 @@
     "@capacitor/ios": "^8.4.0",
     "@capacitor/keyboard": "8.0.3",
     "@capacitor/status-bar": "8.0.2",
+    "@capawesome/capacitor-apple-sign-in": "^0.1.0",
+    "@capawesome/capacitor-google-sign-in": "^0.1.2",
     "@formkit/tempo": "^1.1.0",
     "@ionic/angular": "^8.0.0",
     "@ngrx/signals": "^20.1.0",

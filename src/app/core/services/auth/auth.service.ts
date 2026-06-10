@@ -3,6 +3,7 @@ import { supabase } from '../../api/supabase.client';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+
   async signIn(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
@@ -29,22 +30,6 @@ export class AuthService {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     return data.session;
-  }
-
-  async signInWithGoogle() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/tabs/today` },
-    });
-    if (error) throw error;
-  }
-
-  async signInWithApple() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'apple',
-      options: { redirectTo: `${window.location.origin}/tabs/today` },
-    });
-    if (error) throw error;
   }
 
   onAuthStateChange(callback: Parameters<typeof supabase.auth.onAuthStateChange>[0]) {

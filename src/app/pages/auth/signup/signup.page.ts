@@ -120,17 +120,6 @@ export class SignupPage implements OnInit {
     }
   }
 
-  async signUpWithGoogle(): Promise<void> {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    try {
-      await this.authService.signInWithGoogle();
-    } catch {
-      this.errorMessage.set('Google sign-up failed. Please try again.');
-      this.isLoading.set(false);
-    }
-  }
-
   private mapAuthError(message: string): string {
     if (message.includes('already registered') || message.includes('already exists')) {
       return 'An account with this email already exists.';
