@@ -1,26 +1,47 @@
-<header class="today-header">
-  <button class="icon-btn">
-    <ion-icon name="calendar-outline"></ion-icon>
-  </button>
-  <h1 class="app-title">Pendie</h1>
-  <button class="icon-btn">
-    <ion-icon name="person-circle-outline"></ion-icon>
-  </button>
-</header>
+  <ion-header class="today-header">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button fill="clear">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+
+      <ion-title class="app-title">Pendie</ion-title>
+
+      <ion-buttons slot="end">
+        <ion-button fill="clear">
+          <ion-icon name="person-circle-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
 
 <ion-content [fullscreen]="true" class="today-content">
+
   <div class="content-wrapper">
     <app-date-slider [(selectedDate)]="selectedDate" />
 
-    <app-collapsible-section title="Schedule" icon="calendar-outline" iconColor="primary">
+    <app-collapsible-section
+      title="Schedule"
+      icon="calendar-outline"
+      iconColor="primary"
+    >
       <app-schedule-section />
     </app-collapsible-section>
 
-    <app-collapsible-section title="Habits" icon="leaf-outline" iconColor="secondary">
+    <app-collapsible-section
+      title="Habits"
+      icon="leaf-outline"
+      iconColor="secondary"
+    >
       <app-habits-section />
     </app-collapsible-section>
 
-    <app-collapsible-section title="Tasks" icon="checkbox-outline" iconColor="primary">
+    <app-collapsible-section
+      title="Tasks"
+      icon="checkbox-outline"
+      iconColor="primary"
+    >
       <app-tasks-section />
     </app-collapsible-section>
   </div>

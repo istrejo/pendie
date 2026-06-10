@@ -1,13 +1,15 @@
 .today-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--ion-background-color);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  ion-toolbar {
+    --background: var(--ion-background-color);
 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  
+  
   .app-title {
     font-size: 32px;
     font-weight: 700;
