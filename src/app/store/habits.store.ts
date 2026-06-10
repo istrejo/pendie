@@ -1,59 +1,20 @@
+import { inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { computed } from '@angular/core';
-import { Tables } from '../shared/types/database.types';
+import { HabitsService, HabitWithCompletion } from '../core/services/habits/habits.service';
 
-type Habit = Tables<'habits'>;
-
-export interface HabitViewModel extends Habit {
-  completed: boolean;
-}
+export type HabitViewModel = HabitWithCompletion;
 
 interface HabitsState {
-  habits: Habit[];
-  habitCompletions: Record<string, boolean>;
+  habits: HabitWithCompletion[];
+  selectedDate: Date;
   isLoading: boolean;
   error: string | null;
 }
 
-const mockHabits: Habit[] = [
-  {
-    id: '1',
-    title: 'Drink Water',
-    color: null,
-    current_streak: 3,
-    frequency: 'daily',
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-  {
-    id: '2',
-    title: 'Read 20 pages',
-    color: null,
-    current_streak: 0,
-    frequency: 'daily',
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-  {
-    id: '3',
-    title: 'Stretch',
-    color: null,
-    current_streak: 1,
-    frequency: 'daily',
-    is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-];
-
 const initialState: HabitsState = {
-  habits: mockHabits,
-  habitCompletions: { '1': true, '2': false, '3': false },
+  habits: [],
+  selectedDate: new Date(),
   isLoading: false,
   error: null,
 };
@@ -62,17 +23,38 @@ export const HabitsStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
   withComputed((store) => ({
-    todayHabits: computed<HabitViewModel[]>(() =>
-      store.habits().map((habit) => ({
-        ...habit,
-        completed: store.habitCompletions()[habit.id] ?? false,
-      }))
-    ),
+    todayHabits: computed<HabitViewModel[]>(() => store.habits()),
   })),
-  withMethods((store) => ({
-    toggleHabitCompletion(id: string): void {
-      const current = store.habitCompletions();
-      patchState(store, { habitCompletions: { ...current, [id]: !current[id] } });
+  withMethods((store, habitsService = inject(HabitsService)) => ({
+    async loadHabitsForDate(date: Date): Promise<void> {
+      patchState(store, { isLoading: true, error: null, selectedDate: date });
+      try {
+        const habits = await habitsService.getHabitsForDate(date);
+        patchState(store, { habits, isLoading: false });
+      } catch (e) {
+        patchState(store, { error: String(e), isLoading: false });
+      }
+    },
+
+    async toggleHabitCompletion(habitId: string): Promise<void> {
+      const current = store.habits().find((h) => h.id === habitId);
+      if (!current) return;
+
+      patchState(store, {
+        habits: store.habits().map((h) =>
+          h.id === habitId ? { ...h, completed: !h.completed } : h
+        ),
+      });
+
+      try {
+        await habitsService.toggleCompletion(habitId, store.selectedDate());
+      } catch {
+        patchState(store, {
+          habits: store.habits().map((h) =>
+            h.id === habitId ? { ...h, completed: current.completed } : h
+          ),
+        });
+      }
     },
   }))
 );

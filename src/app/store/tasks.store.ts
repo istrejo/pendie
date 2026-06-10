@@ -1,80 +1,23 @@
+import { inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { computed } from '@angular/core';
+import { TasksService, CreateTaskDto } from '../core/services/tasks/tasks.service';
 import { Tables } from '../shared/types/database.types';
 
 type Task = Tables<'tasks'>;
 
-export interface TaskViewModel extends Task {
-  tag: string | null;
-}
+export type TaskViewModel = Task;
 
 interface TasksState {
-  tasks: TaskViewModel[];
+  tasks: Task[];
+  selectedDate: Date;
   isLoading: boolean;
   error: string | null;
 }
 
-const mockTasks: TaskViewModel[] = [
-  {
-    id: '1',
-    title: 'Finalize Q3 OKRs',
-    is_completed: false,
-    priority: 'high',
-    tag: 'Work',
-    description: null,
-    due_date: null,
-    completed_at: null,
-    parent_id: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-  {
-    id: '2',
-    title: 'Review PR #402',
-    is_completed: false,
-    priority: 'medium',
-    tag: null,
-    description: 'Check the new API endpoint implementation.',
-    due_date: null,
-    completed_at: null,
-    parent_id: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-  {
-    id: '3',
-    title: 'Send weekly report',
-    is_completed: true,
-    priority: 'low',
-    tag: null,
-    description: null,
-    due_date: null,
-    completed_at: new Date().toISOString(),
-    parent_id: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-  {
-    id: '4',
-    title: 'Book dentist appointment',
-    is_completed: false,
-    priority: 'low',
-    tag: 'Personal',
-    description: null,
-    due_date: null,
-    completed_at: null,
-    parent_id: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    user_id: 'mock',
-  },
-];
-
 const initialState: TasksState = {
-  tasks: mockTasks,
+  tasks: [],
+  selectedDate: new Date(),
   isLoading: false,
   error: null,
 };
@@ -85,13 +28,45 @@ export const TasksStore = signalStore(
   withComputed((store) => ({
     todayTasks: computed<TaskViewModel[]>(() => store.tasks()),
   })),
-  withMethods((store) => ({
-    toggleTaskCompletion(id: string): void {
+  withMethods((store, tasksService = inject(TasksService)) => ({
+    async loadTasksForDate(date: Date): Promise<void> {
+      patchState(store, { isLoading: true, error: null, selectedDate: date });
+      try {
+        const tasks = await tasksService.getTasksForDate(date);
+        patchState(store, { tasks, isLoading: false });
+      } catch (e) {
+        patchState(store, { error: String(e), isLoading: false });
+      }
+    },
+
+    async toggleTaskCompletion(taskId: string): Promise<void> {
+      const current = store.tasks().find((t) => t.id === taskId);
+      if (!current) return;
+
       patchState(store, {
-        tasks: store.tasks().map((task) =>
-          task.id === id ? { ...task, is_completed: !task.is_completed } : task
+        tasks: store.tasks().map((t) =>
+          t.id === taskId ? { ...t, is_completed: !t.is_completed } : t
         ),
       });
+
+      try {
+        await tasksService.toggleCompletion(taskId, current.is_completed);
+      } catch {
+        patchState(store, {
+          tasks: store.tasks().map((t) =>
+            t.id === taskId ? { ...t, is_completed: current.is_completed } : t
+          ),
+        });
+      }
+    },
+
+    async createTask(dto: CreateTaskDto): Promise<void> {
+      try {
+        const task = await tasksService.createTask(dto);
+        patchState(store, { tasks: [...store.tasks(), task] });
+      } catch (e) {
+        patchState(store, { error: String(e) });
+      }
     },
   }))
 );

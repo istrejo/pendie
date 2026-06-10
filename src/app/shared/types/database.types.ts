@@ -146,6 +146,7 @@ export type Database = {
           is_completed: boolean
           parent_id: string | null
           priority: Database["public"]["Enums"]["priority_level"]
+          tag: string | null
           title: string
           updated_at: string
           user_id: string
@@ -159,6 +160,7 @@ export type Database = {
           is_completed?: boolean
           parent_id?: string | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          tag?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -172,6 +174,7 @@ export type Database = {
           is_completed?: boolean
           parent_id?: string | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          tag?: string | null
           title?: string
           updated_at?: string
           user_id?: string

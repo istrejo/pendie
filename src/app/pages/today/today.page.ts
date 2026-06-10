@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -14,6 +14,8 @@ import { ScheduleSectionComponent } from './components/schedule-section/schedule
 import { HabitsSectionComponent } from './components/habits-section/habits-section.component';
 import { TasksSectionComponent } from './components/tasks-section/tasks-section.component';
 import { PomodoroTimerPillComponent } from '../../shared/components/pomodoro-timer-pill/pomodoro-timer-pill.component';
+import { HabitsStore } from '../../store/habits.store';
+import { TasksStore } from '../../store/tasks.store';
 
 @Component({
   selector: 'app-today',
@@ -37,12 +39,16 @@ export class TodayPage {
   calendarIcon = signal('calendar-outline');
   personIcon = signal('person-circle-outline');
 
+  private habitsStore = inject(HabitsStore);
+  private tasksStore = inject(TasksStore);
+
   constructor() {
-    addIcons({
-      calendarOutline,
-      personCircleOutline,
-      leafOutline,
-      checkboxOutline,
+    addIcons({ calendarOutline, personCircleOutline, leafOutline, checkboxOutline });
+
+    effect(() => {
+      const date = this.selectedDate();
+      this.habitsStore.loadHabitsForDate(date);
+      this.tasksStore.loadTasksForDate(date);
     });
   }
 }
