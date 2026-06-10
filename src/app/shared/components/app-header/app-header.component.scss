@@ -1,0 +1,20 @@
+ion-header {
+  ion-toolbar {
+    --background: var(--ion-background-color);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .app-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+}

@@ -1,13 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import {
-  IonContent,
-  IonIcon,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
-  IonButton,
-} from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   calendarOutline,
@@ -15,6 +7,7 @@ import {
   leafOutline,
   checkboxOutline,
 } from 'ionicons/icons';
+import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { DateSliderComponent } from './components/date-slider/date-slider.component';
 import { CollapsibleSectionComponent } from '../../shared/components/collapsible-section/collapsible-section.component';
 import { ScheduleSectionComponent } from './components/schedule-section/schedule-section.component';
@@ -30,12 +23,7 @@ import { PomodoroTimerPillComponent } from '../../shared/components/pomodoro-tim
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
-    IonButton,
-    IonIcon,
+    AppHeaderComponent,
     DateSliderComponent,
     CollapsibleSectionComponent,
     ScheduleSectionComponent,
@@ -46,6 +34,8 @@ import { PomodoroTimerPillComponent } from '../../shared/components/pomodoro-tim
 })
 export class TodayPage {
   selectedDate = signal(new Date());
+  calendarIcon = signal('calendar-outline');
+  personIcon = signal('person-circle-outline');
 
   constructor() {
     addIcons({

@@ -1,0 +1,21 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    @if (startIcon(); as icon) {
+      <ion-buttons slot="start">
+        <ion-button fill="clear" (click)="startClick.emit()">
+          <ion-icon [name]="icon"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+
+    <ion-title class="app-title">{{ title() }}</ion-title>
+
+    @if (endIcon(); as icon) {
+      <ion-buttons slot="end">
+        <ion-button fill="clear" (click)="endClick.emit()">
+          <ion-icon [name]="icon"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
