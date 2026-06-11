@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  QueryList,
+  ViewChildren,
+  afterNextRender,
+} from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -18,13 +27,55 @@ import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet
 export class TasksSectionComponent {
   store = inject(TasksStore);
   private modal = inject(ModalController);
+  private injector = inject(Injector);
+
+  @ViewChildren(TaskCardComponent, { read: ElementRef })
+  private taskCardRefs!: QueryList<ElementRef<HTMLElement>>;
 
   constructor() {
     addIcons({ addOutline });
   }
 
   onToggle(id: string): void {
+    // FLIP — First: snapshot positions keyed by task id
+    const tasks = this.store.todayTasks();
+    const refs = this.taskCardRefs.toArray();
+    const positions = new Map<string, DOMRect>();
+    refs.forEach((ref, i) => {
+      const taskId = tasks[i]?.id;
+      if (taskId) positions.set(taskId, ref.nativeElement.getBoundingClientRect());
+    });
+
     this.store.toggleTaskCompletion(id);
+
+    // FLIP — Last / Invert / Play after Angular updates the DOM
+    afterNextRender(() => {
+      const newTasks = this.store.todayTasks();
+      const newRefs = this.taskCardRefs.toArray();
+      const moves: { el: HTMLElement; dy: number }[] = [];
+
+      newRefs.forEach((ref, i) => {
+        const taskId = newTasks[i]?.id;
+        if (!taskId) return;
+        const prev = positions.get(taskId);
+        if (!prev) return;
+        const curr = ref.nativeElement.getBoundingClientRect();
+        const dy = prev.top - curr.top;
+        if (dy !== 0) moves.push({ el: ref.nativeElement, dy });
+      });
+
+      for (const { el, dy } of moves) {
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${dy}px)`;
+      }
+
+      requestAnimationFrame(() => {
+        for (const { el } of moves) {
+          el.style.transition = 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1)';
+          el.style.transform = '';
+        }
+      });
+    }, { injector: this.injector });
   }
 
   onEdit(id: string): void {

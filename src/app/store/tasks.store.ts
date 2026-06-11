@@ -8,6 +8,15 @@ type Task = Tables<'tasks'>;
 
 export type TaskViewModel = Task;
 
+const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
+function sortTasks(tasks: Task[]): Task[] {
+  return [...tasks].sort((a, b) => {
+    if (a.is_completed !== b.is_completed) return a.is_completed ? 1 : -1;
+    return (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
+  });
+}
+
 interface TasksState {
   tasks: Task[];
   selectedDate: Date;
@@ -52,18 +61,18 @@ export const TasksStore = signalStore(
       if (!current) return;
 
       patchState(store, {
-        tasks: store.tasks().map((t) =>
+        tasks: sortTasks(store.tasks().map((t) =>
           t.id === taskId ? { ...t, is_completed: !t.is_completed } : t
-        ),
+        )),
       });
 
       try {
         await tasksService.toggleCompletion(taskId, current.is_completed);
       } catch {
         patchState(store, {
-          tasks: store.tasks().map((t) =>
+          tasks: sortTasks(store.tasks().map((t) =>
             t.id === taskId ? { ...t, is_completed: current.is_completed } : t
-          ),
+          )),
         });
       }
     },
