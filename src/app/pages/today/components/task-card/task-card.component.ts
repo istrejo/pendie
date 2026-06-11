@@ -15,6 +15,7 @@ import { TaskViewModel } from '../../../../store/tasks.store';
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();
   toggled = output<string>();
+  selected = output<string>();
 
   toggleIcon = computed(() =>
     this.task().is_completed ? 'checkmark-circle' : 'ellipse-outline'
@@ -26,5 +27,9 @@ export class TaskCardComponent {
 
   onToggle(): void {
     this.toggled.emit(this.task().id);
+  }
+
+  onSelect(): void {
+    this.selected.emit(this.task().id);
   }
 }

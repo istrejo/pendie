@@ -13,6 +13,7 @@ interface TasksState {
   selectedDate: Date;
   isLoading: boolean;
   isCreating: boolean;
+  editingTask: Task | null;
   error: string | null;
 }
 
@@ -21,6 +22,7 @@ const initialState: TasksState = {
   selectedDate: new Date(),
   isLoading: false,
   isCreating: false,
+  editingTask: null,
   error: null,
 };
 
@@ -31,6 +33,10 @@ export const TasksStore = signalStore(
     todayTasks: computed<TaskViewModel[]>(() => store.tasks()),
   })),
   withMethods((store, tasksService = inject(TasksService)) => ({
+    setEditingTask(task: Task | null): void {
+      patchState(store, { editingTask: task });
+    },
+
     async loadTasksForDate(date: Date): Promise<void> {
       patchState(store, { isLoading: true, error: null, selectedDate: date });
       try {
@@ -59,6 +65,20 @@ export const TasksStore = signalStore(
             t.id === taskId ? { ...t, is_completed: current.is_completed } : t
           ),
         });
+      }
+    },
+
+    async updateTask(id: string, dto: Partial<CreateTaskDto>): Promise<void> {
+      patchState(store, { isCreating: true });
+      try {
+        const updated = await tasksService.updateTask(id, dto);
+        patchState(store, {
+          tasks: store.tasks().map((t) => (t.id === id ? updated : t)),
+          isCreating: false,
+        });
+      } catch (e) {
+        patchState(store, { isCreating: false, error: String(e) });
+        throw e;
       }
     },
 

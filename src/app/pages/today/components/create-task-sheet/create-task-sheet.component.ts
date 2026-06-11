@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
+  OnInit,
 } from '@angular/core';
 import {
   FormArray,
@@ -31,7 +33,7 @@ import { TasksService } from '../../../../core/services/tasks/tasks.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, IonIcon, IonSpinner],
 })
-export class CreateTaskSheetComponent {
+export class CreateTaskSheetComponent implements OnInit {
   private modalCtrl = inject(ModalController);
   protected store = inject(TasksStore);
   protected tasksService = inject(TasksService);
@@ -49,8 +51,25 @@ export class CreateTaskSheetComponent {
     addIcons({ calendarOutline, repeatOutline, listOutline, addOutline });
   }
 
+  ngOnInit(): void {
+    const t = this.store.editingTask();
+    if (t) {
+      this.form.patchValue({
+        title: t.title,
+        description: t.description ?? '',
+        due_date: t.due_date ?? null,
+        priority: (t.priority as 'high' | 'medium' | 'low') ?? 'medium',
+        tag: t.tag ?? '',
+      });
+    }
+  }
+
   get subtasks(): FormArray<FormControl<string>> {
     return this.form.get('subtasks') as FormArray<FormControl<string>>;
+  }
+
+  get isEditing(): boolean {
+    return this.store.editingTask() !== null;
   }
 
   setDueDate(): void {
@@ -67,13 +86,20 @@ export class CreateTaskSheetComponent {
     if (this.form.invalid) return;
 
     const { subtasks, ...dto } = this.form.getRawValue();
-    const task = await this.store.createTask(dto);
+    const editing = this.store.editingTask();
 
+    if (editing) {
+      await this.store.updateTask(editing.id, dto);
+      this.store.setEditingTask(null);
+      await this.modalCtrl.dismiss(null, 'confirm');
+      return;
+    }
+
+    const task = await this.store.createTask(dto);
     const nonBlankSubtasks = subtasks.filter((s) => s?.trim().length > 0);
     for (const title of nonBlankSubtasks) {
       await this.tasksService.createTask({ title: title.trim(), parent_id: task.id });
     }
-
     await this.modalCtrl.dismiss(task, 'confirm');
   }
 }

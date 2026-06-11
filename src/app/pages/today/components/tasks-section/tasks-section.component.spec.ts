@@ -70,7 +70,7 @@ describe('TasksSectionComponent', () => {
     const modalMock = makeModalMock('confirm');
     modalCtrlSpy.create.and.returnValue(Promise.resolve(modalMock));
 
-    component.openCreateSheet();
+    component.openSheet();
     tick();
 
     expect(storeSpy.loadTasksForDate).toHaveBeenCalledWith(selectedDate);
@@ -81,7 +81,7 @@ describe('TasksSectionComponent', () => {
     const modalMock = makeModalMock('backdrop');
     modalCtrlSpy.create.and.returnValue(Promise.resolve(modalMock));
 
-    component.openCreateSheet();
+    component.openSheet();
     tick();
 
     expect(storeSpy.loadTasksForDate).not.toHaveBeenCalled();

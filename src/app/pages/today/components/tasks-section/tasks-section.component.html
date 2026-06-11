@@ -1,9 +1,9 @@
 <div class="tasks-list">
   @for (task of store.todayTasks(); track task.id) {
-    <app-task-card [task]="task" (toggled)="onToggle($event)" />
+    <app-task-card [task]="task" (toggled)="onToggle($event)" (selected)="onEdit($event)" />
   }
 </div>
-<button class="add-task-btn" (click)="openCreateSheet()">
+<button class="add-task-btn" (click)="openSheet()">
   <ion-icon name="add-outline"></ion-icon>
   Add task
 </button>

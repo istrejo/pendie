@@ -3,7 +3,7 @@
 </div>
 
 <div class="sheet-header">
-  <h2 class="sheet-header__title">New Task</h2>
+  <h2 class="sheet-header__title">{{ isEditing ? 'Edit Task' : 'New Task' }}</h2>
   <button
     class="save-btn"
     [disabled]="!form.controls.title.value.trim() || store.isCreating()"

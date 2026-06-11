@@ -4,7 +4,7 @@
     [checked]="task().is_completed"
     (ionChange)="onToggle()">
   </ion-checkbox>
-  <div class="task-body">
+  <div class="task-body" (click)="onSelect()">
     <span class="task-title" [class.strikethrough]="task().is_completed">
       {{ task().title }}
     </span>
