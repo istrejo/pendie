@@ -212,6 +212,7 @@ export type Database = {
           id: string
           is_completed: boolean
           parent_id: string | null
+          position: number | null
           priority: Database["public"]["Enums"]["priority_level"]
           tag: string | null
           title: string
@@ -227,6 +228,7 @@ export type Database = {
           id?: string
           is_completed?: boolean
           parent_id?: string | null
+          position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
           tag?: string | null
           title: string
@@ -242,6 +244,7 @@ export type Database = {
           id?: string
           is_completed?: boolean
           parent_id?: string | null
+          position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
           tag?: string | null
           title?: string
@@ -291,6 +294,7 @@ export type Database = {
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<

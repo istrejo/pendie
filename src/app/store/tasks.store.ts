@@ -13,6 +13,9 @@ const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
 function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) => {
     if (a.is_completed !== b.is_completed) return a.is_completed ? 1 : -1;
+    const posA = a.position ?? Infinity;
+    const posB = b.position ?? Infinity;
+    if (posA !== posB) return posA - posB;
     return (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
   });
 }
@@ -94,12 +97,28 @@ export const TasksStore = signalStore(
     async createTask(dto: CreateTaskDto): Promise<Task> {
       patchState(store, { isCreating: true });
       try {
-        const task = await tasksService.createTask(dto);
-        patchState(store, { tasks: [...store.tasks(), task], isCreating: false });
+        const nextPosition = store.tasks().filter(t => !t.is_completed).length;
+        const task = await tasksService.createTask({ ...dto, position: nextPosition });
+        patchState(store, { tasks: sortTasks([...store.tasks(), task]), isCreating: false });
         return task;
       } catch (e) {
         patchState(store, { isCreating: false, error: String(e) });
         throw e;
+      }
+    },
+
+    async reorderTasks(reorderedTasks: Task[]): Promise<void> {
+      const withPositions = reorderedTasks.map((t, i) => ({ ...t, position: i }));
+      patchState(store, { tasks: withPositions });
+      const updates = withPositions.map(t => ({ id: t.id, position: t.position! }));
+      try {
+        await tasksService.reorderTasks(updates);
+      } catch (e) {
+        try {
+          const tasks = await tasksService.getTasksForDate(store.selectedDate());
+          patchState(store, { tasks });
+        } catch { /* ignore rollback failure */ }
+        patchState(store, { error: String(e) });
       }
     },
   }))

@@ -16,6 +16,16 @@
     opacity: 0.6;
   }
 
+  .drag-handle {
+    cursor: grab;
+    color: var(--color-outline);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    touch-action: none;
+  }
+
   .task-toggle {
     background: none;
     border: none;

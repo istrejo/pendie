@@ -7,7 +7,7 @@ type Task = Tables<'tasks'>;
 
 export type CreateTaskDto = Pick<
   TablesInsert<'tasks'>,
-  'title' | 'description' | 'priority' | 'due_date' | 'tag' | 'parent_id' | 'category_id'
+  'title' | 'description' | 'priority' | 'due_date' | 'tag' | 'parent_id' | 'category_id' | 'position'
 >;
 
 const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
@@ -46,6 +46,9 @@ export class TasksService {
     const combined = [...(dueOnDate.data ?? []), ...(undated.data ?? [])];
     return combined.sort((a, b) => {
       if (a.is_completed !== b.is_completed) return a.is_completed ? 1 : -1;
+      const posA = a.position ?? Infinity;
+      const posB = b.position ?? Infinity;
+      if (posA !== posB) return posA - posB;
       return (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
     });
   }
@@ -88,5 +91,13 @@ export class TasksService {
   async deleteTask(id: string): Promise<void> {
     const { error } = await supabase.from('tasks').delete().eq('id', id);
     if (error) throw error;
+  }
+
+  async reorderTasks(updates: Array<{ id: string; position: number }>): Promise<void> {
+    const results = await Promise.all(
+      updates.map(u => supabase.from('tasks').update({ position: u.position }).eq('id', u.id))
+    );
+    const failure = results.find(r => r.error);
+    if (failure?.error) throw failure.error;
   }
 }

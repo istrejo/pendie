@@ -7,9 +7,11 @@ import {
   QueryList,
   ViewChildren,
   afterNextRender,
+  signal,
 } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
+import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { addOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
@@ -22,12 +24,14 @@ import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet
   styleUrls: ['tasks-section.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, TaskCardComponent],
+  imports: [IonIcon, TaskCardComponent, CdkDropList, CdkDrag],
 })
 export class TasksSectionComponent {
   store = inject(TasksStore);
   private modal = inject(ModalController);
   private injector = inject(Injector);
+
+  isDragging = signal(false);
 
   @ViewChildren(TaskCardComponent, { read: ElementRef })
   private taskCardRefs!: QueryList<ElementRef<HTMLElement>>;
@@ -84,6 +88,16 @@ export class TasksSectionComponent {
       this.store.setEditingTask(task);
       this.openSheet();
     }
+  }
+
+  onDragStart(): void { this.isDragging.set(true); }
+  onDragEnd(): void { this.isDragging.set(false); }
+
+  onDrop(event: CdkDragDrop<TaskViewModel[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    const tasks = [...this.store.todayTasks()];
+    moveItemInArray(tasks, event.previousIndex, event.currentIndex);
+    this.store.reorderTasks(tasks);
   }
 
   async openSheet(): Promise<void> {

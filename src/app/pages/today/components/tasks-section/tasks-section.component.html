@@ -1,6 +1,18 @@
-<div class="tasks-list">
+<div
+  class="tasks-list"
+  [class.is-dragging]="isDragging()"
+  cdkDropList
+  (cdkDropListDropped)="onDrop($event)">
   @for (task of store.todayTasks(); track task.id) {
-    <app-task-card [task]="task" (toggled)="onToggle($event)" (selected)="onEdit($event)" />
+    <app-task-card
+      cdkDrag
+      [cdkDragDisabled]="task.is_completed"
+      [draggable]="!task.is_completed"
+      [task]="task"
+      (toggled)="onToggle($event)"
+      (selected)="onEdit($event)"
+      (cdkDragStarted)="onDragStart()"
+      (cdkDragEnded)="onDragEnd()" />
   }
 </div>
 <button class="add-task-btn" (click)="openSheet()">

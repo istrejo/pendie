@@ -23,3 +23,24 @@
     background: var(--color-surface-container-low);
   }
 }
+
+.tasks-list.is-dragging {
+  overflow: hidden;
+}
+
+.cdk-drag-placeholder {
+  background: var(--color-surface-container-low);
+  border: 1px dashed var(--color-outline-variant);
+  border-radius: 12px;
+  opacity: 0.5;
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  opacity: 0.9;
+}
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}

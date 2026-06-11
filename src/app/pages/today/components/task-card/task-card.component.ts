@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, ellipseOutline, pricetagOutline } from 'ionicons/icons';
+import { checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
 
 @Component({
@@ -10,10 +11,11 @@ import { TaskViewModel } from '../../../../store/tasks.store';
   styleUrls: ['task-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, IonCheckbox],
+  imports: [IonIcon, IonCheckbox, CdkDragHandle],
 })
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();
+  draggable = input<boolean>(false);
   toggled = output<string>();
   selected = output<string>();
 
@@ -22,7 +24,7 @@ export class TaskCardComponent {
   );
 
   constructor() {
-    addIcons({ checkmarkCircle, ellipseOutline, pricetagOutline });
+    addIcons({ checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline });
   }
 
   onToggle(): void {
