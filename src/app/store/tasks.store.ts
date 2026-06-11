@@ -1,10 +1,7 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { computed } from '@angular/core';
-import { TasksService, CreateTaskDto } from '../core/services/tasks/tasks.service';
-import { Tables } from '../shared/types/database.types';
-
-type Task = Tables<'tasks'>;
+import { TasksService, CreateTaskDto, Task } from '../core/services/tasks/tasks.service';
 
 export type TaskViewModel = Task;
 

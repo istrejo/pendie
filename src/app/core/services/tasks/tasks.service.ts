@@ -3,7 +3,7 @@ import { supabase } from '../../api/supabase.client';
 import { Tables, TablesInsert } from '../../../shared/types/database.types';
 import { AuthStore } from '../../../store/auth.store';
 
-type Task = Tables<'tasks'>;
+export type Task = Tables<'tasks'> & { subtasks?: Task[] | null };
 
 export type CreateTaskDto = Pick<
   TablesInsert<'tasks'>,
@@ -30,27 +30,9 @@ export class TasksService {
   }
   async getTasksForDate(date: Date): Promise<Task[]> {
     const dateStr = toLocalDateString(date);
-
-    const [dueOnDate, undated] = await Promise.all([
-      supabase
-        .from('tasks')
-        .select('*')
-        .gte('due_date', `${dateStr}T00:00:00`)
-        .lte('due_date', `${dateStr}T23:59:59`),
-      supabase.from('tasks').select('*').is('due_date', null).is('parent_id', null),
-    ]);
-
-    if (dueOnDate.error) throw dueOnDate.error;
-    if (undated.error) throw undated.error;
-
-    const combined = [...(dueOnDate.data ?? []), ...(undated.data ?? [])];
-    return combined.sort((a, b) => {
-      if (a.is_completed !== b.is_completed) return a.is_completed ? 1 : -1;
-      const posA = a.position ?? Infinity;
-      const posB = b.position ?? Infinity;
-      if (posA !== posB) return posA - posB;
-      return (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
-    });
+    const { data, error } = await supabase.rpc('get_tasks_for_date' as never, { p_date: dateStr } as never);
+    if (error) throw error;
+    return (data as Task[]) ?? [];
   }
 
   async toggleCompletion(taskId: string, currentState: boolean): Promise<void> {
@@ -77,9 +59,10 @@ export class TasksService {
   }
 
   async updateTask(id: string, updates: Partial<Task>): Promise<Task> {
+    const { subtasks: _, ...dbUpdates } = updates;
     const { data, error } = await supabase
       .from('tasks')
-      .update(updates)
+      .update(dbUpdates)
       .eq('id', id)
       .select()
       .single();

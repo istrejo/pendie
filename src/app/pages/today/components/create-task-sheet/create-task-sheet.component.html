@@ -1,19 +1,15 @@
-<div class="drag-handle">
-  <div class="drag-handle__pill"></div>
-</div>
+<!-- <div class="sheet-container"> -->
+
+
 
 <div class="sheet-header">
-  <h2 class="sheet-header__title">{{ isEditing ? 'Edit Task' : 'New Task' }}</h2>
+  <h2 class="sheet-header__title">New Task</h2>
   <button
     class="save-btn"
-    [disabled]="!form.controls.title.value.trim() || store.isCreating()"
+    [disabled]="!form.controls.title.value.trim()"
     (click)="save()"
   >
-    @if (store.isCreating()) {
-      <ion-spinner name="crescent" class="save-btn__spinner"></ion-spinner>
-    } @else {
-      Save
-    }
+    Save
   </button>
 </div>
 
@@ -70,3 +66,4 @@
     </button>
   </div>
 </div>
+<!-- </div> -->

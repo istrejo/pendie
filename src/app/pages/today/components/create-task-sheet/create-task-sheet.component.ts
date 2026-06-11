@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
   inject,
   OnInit,
 } from '@angular/core';
@@ -12,7 +11,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { IonIcon, IonSpinner, IonList, IonContent } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -29,9 +28,8 @@ import { TasksService } from '../../../../core/services/tasks/tasks.service';
   selector: 'app-create-task-sheet',
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, IonIcon, IonSpinner],
+  imports: [IonList, ReactiveFormsModule, IonIcon, IonSpinner, IonContent],
 })
 export class CreateTaskSheetComponent implements OnInit {
   private modalCtrl = inject(ModalController);
@@ -61,6 +59,9 @@ export class CreateTaskSheetComponent implements OnInit {
         priority: (t.priority as 'high' | 'medium' | 'low') ?? 'medium',
         tag: t.tag ?? '',
       });
+      for (const sub of t.subtasks ?? []) {
+        this.subtasks.push(new FormControl(sub.title, { nonNullable: true }));
+      }
     }
   }
 
