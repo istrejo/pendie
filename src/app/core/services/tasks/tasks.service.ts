@@ -7,7 +7,7 @@ type Task = Tables<'tasks'>;
 
 export type CreateTaskDto = Pick<
   TablesInsert<'tasks'>,
-  'title' | 'description' | 'priority' | 'due_date' | 'tag' | 'parent_id'
+  'title' | 'description' | 'priority' | 'due_date' | 'tag' | 'parent_id' | 'category_id'
 >;
 
 const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };

@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      categories: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       habit_logs: {
         Row: {
           completed_at: string | null
@@ -64,6 +102,7 @@ export type Database = {
       }
       habits: {
         Row: {
+          category_id: string | null
           color: string | null
           created_at: string
           current_streak: number
@@ -77,6 +116,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          category_id?: string | null
           color?: string | null
           created_at?: string
           current_streak?: number
@@ -90,6 +130,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          category_id?: string | null
           color?: string | null
           created_at?: string
           current_streak?: number
@@ -103,6 +144,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "habits_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "habits_user_id_fkey"
             columns: ["user_id"]
@@ -156,6 +204,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          category_id: string | null
           completed_at: string | null
           created_at: string
           description: string | null
@@ -170,6 +219,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          category_id?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string | null
@@ -184,6 +234,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          category_id?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string | null
@@ -198,6 +249,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_parent_id_fkey"
             columns: ["parent_id"]

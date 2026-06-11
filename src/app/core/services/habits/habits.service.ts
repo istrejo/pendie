@@ -10,7 +10,7 @@ export interface HabitWithCompletion extends Habit {
   logId: string | null;
 }
 
-export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency' | 'description' | 'scheduled_time'>;
+export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency' | 'description' | 'scheduled_time' | 'category_id'>;
 
 function toLocalDateString(date: Date): string {
   const y = date.getFullYear();

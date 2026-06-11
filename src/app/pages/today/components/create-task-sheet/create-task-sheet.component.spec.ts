@@ -14,6 +14,7 @@ const mockTask: Task = {
   due_date: null,
   priority: 'medium',
   tag: null,
+  category_id: null,
   is_completed: false,
   completed_at: null,
   parent_id: null,
