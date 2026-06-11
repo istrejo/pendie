@@ -1,6 +1,41 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Today</ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content></ion-content>
+  <app-header
+    title="Pendie"
+    [startIcon]="calendarIcon()"
+    [endIcon]="personIcon()"
+  />
+
+<ion-content [fullscreen]="true" class="today-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="content-wrapper">
+    <app-date-slider [(selectedDate)]="selectedDate" />
+
+    <app-collapsible-section
+      title="Schedule"
+      icon="calendar-outline"
+      iconColor="primary"
+    >
+      <app-schedule-section />
+    </app-collapsible-section>
+
+    <app-collapsible-section
+      title="Habits"
+      icon="leaf-outline"
+      iconColor="secondary"
+    >
+      <app-habits-section />
+    </app-collapsible-section>
+
+    <app-collapsible-section
+      title="Tasks"
+      icon="checkbox-outline"
+      iconColor="primary"
+    >
+      <app-tasks-section />
+    </app-collapsible-section>
+  </div>
+</ion-content>
+
+<app-pomodoro-timer-pill />

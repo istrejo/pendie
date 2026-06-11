@@ -1,0 +1,30 @@
+:host {
+  position: fixed;
+  bottom: calc(var(--ion-safe-area-bottom, 0px) + 72px);
+  right: 16px;
+  z-index: 40;
+}
+
+.timer-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 12px 16px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background 200ms ease;
+
+  .timer-icon {
+    color: var(--color-secondary-container);
+  }
+
+  .timer-display {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+}

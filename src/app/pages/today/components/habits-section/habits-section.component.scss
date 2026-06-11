@@ -1,0 +1,11 @@
+.habits-scroll {
+  display: flex;
+  gap: var(--spacing-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--spacing-md);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

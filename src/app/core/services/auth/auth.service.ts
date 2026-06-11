@@ -1,8 +1,14 @@
 import { Injectable } from '@angular/core';
 import { supabase } from '../../api/supabase.client';
+import {Capacitor} from '@capacitor/core';
+import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
+
+
+const GOOGLE_WEB_CLIENT_ID = '486844698196-tfujscr22tek22j3npdkqi6eqvs35mqk.apps.googleusercontent.com';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+
   async signIn(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
@@ -31,20 +37,20 @@ export class AuthService {
     return data.session;
   }
 
-  async signInWithGoogle() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/tabs/today` },
-    });
-    if (error) throw error;
-  }
-
-  async signInWithApple() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'apple',
-      options: { redirectTo: `${window.location.origin}/tabs/today` },
-    });
-    if (error) throw error;
+  async signInWithGoogle(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      await GoogleSignIn.initialize({ clientId: GOOGLE_WEB_CLIENT_ID });
+      const { idToken } = await GoogleSignIn.signIn();
+      if (!idToken) throw new Error('Google Sign-In did not return an ID token.');
+      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/tabs/today` },
+      });
+      if (error) throw error;
+    }
   }
 
   onAuthStateChange(callback: Parameters<typeof supabase.auth.onAuthStateChange>[0]) {

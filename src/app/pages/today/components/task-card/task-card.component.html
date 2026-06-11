@@ -1,0 +1,33 @@
+<div class="task-card" [class.completed]="task().is_completed" >
+
+  <ion-checkbox
+    class="task-toggle"
+    [checked]="task().is_completed"
+    (ionChange)="onToggle()">
+  </ion-checkbox>
+  <div class="task-body" (click)="onSelect()">
+    <span class="task-title" [class.strikethrough]="task().is_completed">
+      {{ task().title }}
+    </span>
+    @if (task().description) {
+      <span class="task-description">{{ task().description }}</span>
+    }
+    <div class="task-meta">
+      @if (task().priority === 'high') {
+        <span class="priority-badge">High Priority</span>
+      }
+      @if (task().tag) {
+        <span class="task-tag">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          {{ task().tag }}
+        </span>
+      }
+    </div>
+  </div>
+
+    @if (draggable()) {
+    <div class="drag-handle" cdkDragHandle>
+      <ion-icon name="reorder-two-outline"></ion-icon>
+    </div>
+  }
+</div>

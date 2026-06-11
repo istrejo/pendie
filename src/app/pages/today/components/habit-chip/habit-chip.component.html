@@ -1,0 +1,7 @@
+<button
+  class="habit-chip"
+  [class.completed]="habit().completed"
+  (click)="onToggle()">
+  <ion-icon [name]="icon()"></ion-icon>
+  <span class="chip-label">{{ habit().title }}</span>
+</button>

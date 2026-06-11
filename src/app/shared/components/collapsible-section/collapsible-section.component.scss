@@ -1,0 +1,46 @@
+.collapsible-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-on-surface);
+    margin: 0;
+  }
+
+  .chevron {
+    color: var(--color-on-surface-variant);
+    transition: transform 300ms ease-in-out;
+
+    &.rotated {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.collapsible-content {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 300ms ease-in-out, opacity 300ms ease-in-out;
+  margin-top: 0;
+
+  &.open {
+    max-height: 600px;
+    opacity: 1;
+    margin-top: var(--spacing-sm);
+  }
+}

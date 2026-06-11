@@ -1,0 +1,173 @@
+<ion-content>
+  <form [formGroup]="form">
+    <ion-list>
+      <div class="sheet-header">
+        <h2 class="sheet-header__title">{{ isEditing ? 'Edit Task' : 'New Task' }}</h2>
+        @if (!isEditing || form.dirty) {
+          <button
+            class="save-btn"
+            type="button"
+            [disabled]="!form.controls.title.value.trim()"
+            (click)="save()"
+          >
+            Save
+          </button>
+        }
+      </div>
+
+      <div class="sheet-content">
+        <div class="title-row">
+          <ion-checkbox
+            class="task-check"
+            [checked]="form.controls.is_completed.value"
+            (ionChange)="completeAndSave()"
+          ></ion-checkbox>
+          <input
+            class="title-input"
+            type="text"
+            placeholder="Task Title"
+            formControlName="title"
+          />
+        </div>
+
+        <textarea
+          class="note-textarea"
+          rows="2"
+          placeholder="Add note..."
+          formControlName="description"
+        ></textarea>
+
+        <div class="meta-chips">
+          <button
+            class="meta-chip"
+            [class.active]="form.controls.due_date.value !== null"
+            type="button"
+            (click)="setDueDate()"
+          >
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Today</span>
+          </button>
+
+          <button
+            class="meta-chip"
+            [class.active]="form.controls.frequency.value !== null"
+            type="button"
+            (click)="openFrequencyPanel()"
+          >
+            <ion-icon name="repeat-outline"></ion-icon>
+            <span>{{ frequencyLabel() }}</span>
+          </button>
+        </div>
+
+        <div class="subtasks-section">
+          <div class="subtasks-section__label">
+            <ion-icon name="list-outline"></ion-icon>
+            <span>Subtasks</span>
+          </div>
+
+          <div formArrayName="subtasks">
+            @for (ctrl of subtasks.controls; track $index) {
+              <div [formGroupName]="$index" class="subtask-row">
+                <ion-checkbox
+                  class="subtask-check"
+                  formControlName="is_completed"
+                  (ionChange)="onSubtaskToggle(ctrl)"
+                ></ion-checkbox>
+                <input
+                  #subtaskInput
+                  class="subtask-input"
+                  type="text"
+                  placeholder="Subtask..."
+                  formControlName="title"
+                  (keydown.enter)="$event.preventDefault(); addSubtask()"
+                />
+                <button
+                  class="subtask-delete-btn"
+                  type="button"
+                  (click)="deleteSubtask($index, ctrl.controls.id.value)"
+                >
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </div>
+            }
+          </div>
+
+          <button class="add-subtask-btn" type="button" (click)="addSubtask()">
+            <ion-icon name="add-outline"></ion-icon>
+            <span>Add subtask</span>
+          </button>
+        </div>
+      </div>
+    </ion-list>
+  </form>
+
+  @if (showFrequencyPanel()) {
+    <div class="frequency-panel">
+      <div class="frequency-panel__header">
+        <button class="frequency-panel__back" type="button" (click)="closeFrequencyPanel()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <span class="frequency-panel__title">Repeat</span>
+      </div>
+
+      <div class="frequency-panel__options">
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('none')"
+        >
+          <span>Never</span>
+          @if (panelOption() === 'none') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('daily')"
+        >
+          <span>Daily</span>
+          @if (panelOption() === 'daily') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        @if (panelOption() === 'daily') {
+          <div class="day-toggles">
+            @for (day of DAYS; track day.bit) {
+              <button
+                class="day-toggle"
+                type="button"
+                [class.day-toggle--active]="isDaySelected(day.bit)"
+                (click)="toggleDay(day.bit)"
+              >
+                {{ day.label }}
+              </button>
+            }
+          </div>
+        }
+
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('specific')"
+        >
+          <ion-icon name="calendar-number-outline"></ion-icon>
+          <span>Specific date</span>
+          @if (panelOption() === 'specific') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        @if (panelOption() === 'specific') {
+          <ion-datetime
+            presentation="date"
+            [value]="form.controls.due_date.value ?? undefined"
+            (ionChange)="onSpecificDateChange($event)"
+          ></ion-datetime>
+        }
+      </div>
+    </div>
+  }
+</ion-content>

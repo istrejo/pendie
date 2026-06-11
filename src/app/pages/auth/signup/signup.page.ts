@@ -97,6 +97,20 @@ export class SignupPage implements OnInit {
     this.showConfirmPassword.update((v) => !v);
   }
 
+  async signUpWithGoogle(): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.authService.signInWithGoogle();
+      await this.router.navigate(['/tabs/today']);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      this.errorMessage.set(this.mapAuthError(message));
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   async onSubmit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -116,17 +130,6 @@ export class SignupPage implements OnInit {
       const message = err instanceof Error ? err.message : '';
       this.errorMessage.set(this.mapAuthError(message));
     } finally {
-      this.isLoading.set(false);
-    }
-  }
-
-  async signUpWithGoogle(): Promise<void> {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    try {
-      await this.authService.signInWithGoogle();
-    } catch {
-      this.errorMessage.set('Google sign-up failed. Please try again.');
       this.isLoading.set(false);
     }
   }

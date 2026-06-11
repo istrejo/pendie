@@ -14,28 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
-      habit_logs: {
+      categories: {
         Row: {
-          completed_date: string
+          color: string | null
           created_at: string
-          habit_id: string
+          icon: string | null
           id: string
+          name: string
           updated_at: string
           user_id: string
         }
         Insert: {
-          completed_date: string
+          color?: string | null
           created_at?: string
-          habit_id: string
+          icon?: string | null
           id?: string
+          name: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      habit_logs: {
+        Row: {
+          completed_at: string | null
+          completed_date: string
+          created_at: string
+          habit_id: string
+          id: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_date: string
+          created_at?: string
+          habit_id: string
+          id?: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
           completed_date?: string
           created_at?: string
           habit_id?: string
           id?: string
+          notes?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -58,39 +102,55 @@ export type Database = {
       }
       habits: {
         Row: {
+          category_id: string | null
           color: string | null
           created_at: string
           current_streak: number
+          description: string | null
           frequency: Database["public"]["Enums"]["habit_frequency"]
           id: string
           is_active: boolean
+          scheduled_time: string | null
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          category_id?: string | null
           color?: string | null
           created_at?: string
           current_streak?: number
+          description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          scheduled_time?: string | null
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          category_id?: string | null
           color?: string | null
           created_at?: string
           current_streak?: number
+          description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          scheduled_time?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "habits_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "habits_user_id_fkey"
             columns: ["user_id"]
@@ -102,7 +162,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
+          full_name: string | null
           id: string
           pomodoro_long_break: number
           pomodoro_short_break: number
@@ -113,7 +175,9 @@ export type Database = {
           username: string | null
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
+          full_name?: string | null
           id: string
           pomodoro_long_break?: number
           pomodoro_short_break?: number
@@ -124,7 +188,9 @@ export type Database = {
           username?: string | null
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           pomodoro_long_break?: number
           pomodoro_short_break?: number
@@ -138,45 +204,67 @@ export type Database = {
       }
       tasks: {
         Row: {
+          category_id: string | null
           completed_at: string | null
           created_at: string
           description: string | null
           due_date: string | null
+          frequency: string | null
           id: string
           is_completed: boolean
           parent_id: string | null
+          position: number | null
           priority: Database["public"]["Enums"]["priority_level"]
+          recurrence_days: number | null
+          tag: string | null
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          category_id?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          frequency?: string | null
           id?: string
           is_completed?: boolean
           parent_id?: string | null
+          position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          recurrence_days?: number | null
+          tag?: string | null
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          category_id?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          frequency?: string | null
           id?: string
           is_completed?: boolean
           parent_id?: string | null
+          position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          recurrence_days?: number | null
+          tag?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_parent_id_fkey"
             columns: ["parent_id"]
@@ -198,7 +286,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_tasks_for_date: { Args: { p_date: string }; Returns: Json }
     }
     Enums: {
       habit_frequency: "daily" | "weekly"
@@ -212,6 +300,7 @@ export type Database = {
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
@@ -308,6 +397,23 @@ export type Enums<
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {

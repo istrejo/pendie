@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package com.istrejo.pendie;
 
 import com.getcapacitor.BridgeActivity;
 

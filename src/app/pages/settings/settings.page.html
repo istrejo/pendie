@@ -1,6 +1,18 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Settings</ion-title>
+    <ion-buttons slot="start">
+      <ion-button (click)="toggleTheme()">
+        <ion-icon slot="start" name="add">toggle theme</ion-icon>
+        Toggle theme
+      </ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" color="danger">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Log out
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 <ion-content></ion-content>

@@ -1,0 +1,11 @@
+.today-content {
+  --padding-bottom: 96px;
+}
+
+.content-wrapper {
+  padding: 0 var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding-bottom: var(--spacing-xl);
+}

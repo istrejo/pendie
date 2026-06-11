@@ -1,0 +1,11 @@
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.empty-state {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  margin: 0;
+}

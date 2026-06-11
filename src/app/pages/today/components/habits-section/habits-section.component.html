@@ -1,0 +1,5 @@
+<div class="habits-scroll">
+  @for (habit of store.todayHabits(); track habit.id) {
+    <app-habit-chip [habit]="habit" (toggled)="onToggle($event)" />
+  }
+</div>
