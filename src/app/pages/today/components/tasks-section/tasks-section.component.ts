@@ -30,9 +30,10 @@ export class TasksSectionComponent {
   async openCreateSheet(): Promise<void> {
     const modal = await this.modal.create({
       component: CreateTaskSheetComponent,
-      initialBreakpoint: 0.5,
-      breakpoints: [0, 0.5, 1],
-      handle: false,
+      initialBreakpoint: 1,
+      breakpoints: [0, 1],
+
+      handle: true,
       cssClass: 'create-task-sheet-modal',
     });
     await modal.present();

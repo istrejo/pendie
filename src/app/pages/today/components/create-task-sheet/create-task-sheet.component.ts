@@ -10,7 +10,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -29,10 +29,10 @@ import { TasksService } from '../../../../core/services/tasks/tasks.service';
   styleUrls: ['create-task-sheet.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, IonIcon],
+  imports: [ReactiveFormsModule, IonIcon, IonSpinner],
 })
 export class CreateTaskSheetComponent {
-  private modal = inject(ModalController);
+  private modalCtrl = inject(ModalController);
   protected store = inject(TasksStore);
   protected tasksService = inject(TasksService);
 
@@ -74,6 +74,6 @@ export class CreateTaskSheetComponent {
       await this.tasksService.createTask({ title: title.trim(), parent_id: task.id });
     }
 
-    await this.modal.dismiss(task, 'confirm');
+    await this.modalCtrl.dismiss(task, 'confirm');
   }
 }

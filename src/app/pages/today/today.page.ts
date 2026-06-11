@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   calendarOutline,
@@ -25,6 +25,8 @@ import { TasksStore } from '../../store/tasks.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
+    IonRefresher,
+    IonRefresherContent,
     AppHeaderComponent,
     DateSliderComponent,
     CollapsibleSectionComponent,
@@ -50,5 +52,14 @@ export class TodayPage {
       this.habitsStore.loadHabitsForDate(date);
       this.tasksStore.loadTasksForDate(date);
     });
+  }
+
+  async handleRefresh(event: CustomEvent): Promise<void> {
+    const date = this.selectedDate();
+    await Promise.all([
+      this.habitsStore.loadHabitsForDate(date),
+      this.tasksStore.loadTasksForDate(date),
+    ]);
+    (event.target as HTMLIonRefresherElement).complete();
   }
 }

@@ -12,6 +12,7 @@ interface TasksState {
   tasks: Task[];
   selectedDate: Date;
   isLoading: boolean;
+  isCreating: boolean;
   error: string | null;
 }
 
@@ -19,6 +20,7 @@ const initialState: TasksState = {
   tasks: [],
   selectedDate: new Date(),
   isLoading: false,
+  isCreating: false,
   error: null,
 };
 
@@ -61,9 +63,15 @@ export const TasksStore = signalStore(
     },
 
     async createTask(dto: CreateTaskDto): Promise<Task> {
-      const task = await tasksService.createTask(dto);
-      patchState(store, { tasks: [...store.tasks(), task] });
-      return task;
+      patchState(store, { isCreating: true });
+      try {
+        const task = await tasksService.createTask(dto);
+        patchState(store, { tasks: [...store.tasks(), task], isCreating: false });
+        return task;
+      } catch (e) {
+        patchState(store, { isCreating: false, error: String(e) });
+        throw e;
+      }
     },
   }))
 );

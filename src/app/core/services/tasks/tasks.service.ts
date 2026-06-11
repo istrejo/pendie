@@ -37,7 +37,7 @@ export class TasksService {
         .select('*')
         .gte('due_date', `${dateStr}T00:00:00`)
         .lte('due_date', `${dateStr}T23:59:59`),
-      supabase.from('tasks').select('*').is('due_date', null).eq('is_completed', false),
+      supabase.from('tasks').select('*').is('due_date', null).is('parent_id', null),
     ]);
 
     if (dueOnDate.error) throw dueOnDate.error;
