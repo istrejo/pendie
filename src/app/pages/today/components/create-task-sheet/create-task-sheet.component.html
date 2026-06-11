@@ -48,9 +48,14 @@
             <span>Today</span>
           </button>
 
-          <button class="meta-chip meta-chip--disabled" type="button" disabled>
+          <button
+            class="meta-chip"
+            [class.active]="form.controls.frequency.value !== null"
+            type="button"
+            (click)="openFrequencyPanel()"
+          >
             <ion-icon name="repeat-outline"></ion-icon>
-            <span>Frequency</span>
+            <span>{{ frequencyLabel() }}</span>
           </button>
         </div>
 
@@ -95,4 +100,74 @@
       </div>
     </ion-list>
   </form>
+
+  @if (showFrequencyPanel()) {
+    <div class="frequency-panel">
+      <div class="frequency-panel__header">
+        <button class="frequency-panel__back" type="button" (click)="closeFrequencyPanel()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <span class="frequency-panel__title">Repeat</span>
+      </div>
+
+      <div class="frequency-panel__options">
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('none')"
+        >
+          <span>Never</span>
+          @if (panelOption() === 'none') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('daily')"
+        >
+          <span>Daily</span>
+          @if (panelOption() === 'daily') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        @if (panelOption() === 'daily') {
+          <div class="day-toggles">
+            @for (day of DAYS; track day.bit) {
+              <button
+                class="day-toggle"
+                type="button"
+                [class.day-toggle--active]="isDaySelected(day.bit)"
+                (click)="toggleDay(day.bit)"
+              >
+                {{ day.label }}
+              </button>
+            }
+          </div>
+        }
+
+        <button
+          class="frequency-option"
+          type="button"
+          (click)="selectPanelOption('specific')"
+        >
+          <ion-icon name="calendar-number-outline"></ion-icon>
+          <span>Specific date</span>
+          @if (panelOption() === 'specific') {
+            <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+          }
+        </button>
+
+        @if (panelOption() === 'specific') {
+          <ion-datetime
+            presentation="date"
+            [value]="form.controls.due_date.value ?? undefined"
+            (ionChange)="onSpecificDateChange($event)"
+          ></ion-datetime>
+        }
+      </div>
+    </div>
+  }
 </ion-content>

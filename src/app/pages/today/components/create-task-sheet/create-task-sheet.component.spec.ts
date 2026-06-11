@@ -12,6 +12,8 @@ const mockTask: Task = {
   title: 'Buy milk',
   description: null,
   due_date: null,
+  frequency: null,
+  recurrence_days: null,
   priority: 'medium',
   tag: null,
   category_id: null,
@@ -76,9 +78,8 @@ describe('CreateTaskSheetComponent', () => {
     expect(saveBtn.disabled).toBeFalse();
   });
 
-  // 4. "Today" chip sets due_date to today's ISO date string
-  it('sets due_date to today when Today chip is clicked', () => {
-    component.setDueDate();
+  // 4. due_date defaults to today on new task
+  it('defaults due_date to today for new tasks', () => {
     const today = new Date();
     const y = today.getFullYear();
     const m = String(today.getMonth() + 1).padStart(2, '0');
@@ -87,11 +88,16 @@ describe('CreateTaskSheetComponent', () => {
     expect(component.form.controls.due_date.value).toBe(todayStr);
   });
 
-  // 5. "Today" chip clicked twice clears due_date (toggle)
-  it('clears due_date when Today chip is clicked twice', () => {
-    component.setDueDate();
+  // 5. "Today" chip toggles due_date: click once clears, click again restores
+  it('clears due_date on first click and restores on second click', () => {
     component.setDueDate();
     expect(component.form.controls.due_date.value).toBeNull();
+    component.setDueDate();
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const d = String(today.getDate()).padStart(2, '0');
+    expect(component.form.controls.due_date.value).toBe(`${y}-${m}-${d}`);
   });
 
   // 6. "Add subtask" appends new control to subtasks FormArray

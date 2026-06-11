@@ -1,11 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   OnInit,
+  Signal,
+  signal,
   viewChildren,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormArray,
   FormControl,
@@ -13,7 +17,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { IonIcon, IonSpinner, IonList, IonContent, IonCheckbox } from '@ionic/angular/standalone';
+import { IonIcon, IonList, IonContent, IonCheckbox, IonDatetime } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -22,10 +26,21 @@ import {
   listOutline,
   addOutline,
   trashOutline,
+  arrowBackOutline,
+  checkmarkOutline,
+  calendarNumberOutline,
 } from 'ionicons/icons';
 import { format } from '@formkit/tempo';
 import { TasksStore } from '../../../../store/tasks.store';
 import { TasksService } from '../../../../core/services/tasks/tasks.service';
+
+type TaskFrequency = 'daily';
+type PanelOption = 'none' | 'daily' | 'specific';
+
+interface DayConfig {
+  label: string;
+  bit: number;
+}
 
 type SubtaskGroup = FormGroup<{
   id: FormControl<string | null>;
@@ -33,12 +48,15 @@ type SubtaskGroup = FormGroup<{
   is_completed: FormControl<boolean>;
 }>;
 
+const ALL_DAYS = 127;
+const WEEKDAYS = 62;
+
 @Component({
   selector: 'app-create-task-sheet',
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonList, ReactiveFormsModule, IonIcon, IonSpinner, IonContent, IonCheckbox],
+  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, IonDatetime],
 })
 export class CreateTaskSheetComponent implements OnInit {
   private modalCtrl = inject(ModalController);
@@ -48,18 +66,57 @@ export class CreateTaskSheetComponent implements OnInit {
   private subtaskInputs = viewChildren<ElementRef<HTMLInputElement>>('subtaskInput');
   private alreadySaved = false;
 
+  protected readonly today = format(new Date(), 'YYYY-MM-DD');
+
+  protected readonly DAYS: DayConfig[] = [
+    { label: 'Mon', bit: 2 },
+    { label: 'Tue', bit: 4 },
+    { label: 'Wed', bit: 8 },
+    { label: 'Thu', bit: 16 },
+    { label: 'Fri', bit: 32 },
+    { label: 'Sat', bit: 64 },
+    { label: 'Sun', bit: 1 },
+  ];
+
   form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     description: new FormControl('', { nonNullable: true }),
-    due_date: new FormControl<string | null>(null),
+    due_date: new FormControl<string | null>(this.today),
+    frequency: new FormControl<TaskFrequency | null>(null),
+    recurrence_days: new FormControl<number | null>(null),
     priority: new FormControl<'high' | 'medium' | 'low'>('medium', { nonNullable: true }),
     tag: new FormControl('', { nonNullable: true }),
     is_completed: new FormControl(false, { nonNullable: true }),
     subtasks: new FormArray<SubtaskGroup>([]),
   });
 
+  protected showFrequencyPanel = signal(false);
+  protected panelOption = signal<PanelOption>('none');
+
+  protected frequencyLabel!: Signal<string>;
+
+  private frequencyValue!: Signal<TaskFrequency | null | undefined>;
+  private recurrenceDaysValue!: Signal<number | null | undefined>;
+
   constructor() {
-    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline, trashOutline });
+    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline, trashOutline, arrowBackOutline, checkmarkOutline, calendarNumberOutline });
+
+    this.frequencyValue = toSignal(this.form.controls.frequency.valueChanges, {
+      initialValue: this.form.controls.frequency.value,
+    });
+    this.recurrenceDaysValue = toSignal(this.form.controls.recurrence_days.valueChanges, {
+      initialValue: this.form.controls.recurrence_days.value,
+    });
+    this.frequencyLabel = computed(() => {
+      const freq = this.frequencyValue();
+      if (freq === 'daily') {
+        const days = this.recurrenceDaysValue() ?? ALL_DAYS;
+        if (days === ALL_DAYS) return 'Every day';
+        if (days === WEEKDAYS) return 'Mon – Fri';
+        return 'Custom';
+      }
+      return 'Frequency';
+    });
   }
 
   ngOnInit(): void {
@@ -69,6 +126,8 @@ export class CreateTaskSheetComponent implements OnInit {
         title: t.title,
         description: t.description ?? '',
         due_date: t.due_date ?? null,
+        frequency: (t.frequency as TaskFrequency) ?? null,
+        recurrence_days: t.recurrence_days ?? null,
         priority: (t.priority as 'high' | 'medium' | 'low') ?? 'medium',
         tag: t.tag ?? '',
         is_completed: t.is_completed,
@@ -95,9 +154,65 @@ export class CreateTaskSheetComponent implements OnInit {
   }
 
   setDueDate(): void {
-    const today = format(new Date(), 'YYYY-MM-DD');
     const current = this.form.controls.due_date.value;
-    this.form.controls.due_date.setValue(current === today ? null : today);
+    this.form.controls.due_date.setValue(current === this.today ? null : this.today);
+    this.form.markAsDirty();
+  }
+
+  openFrequencyPanel(): void {
+    const freq = this.form.controls.frequency.value;
+    const due = this.form.controls.due_date.value;
+
+    if (freq === 'daily') {
+      this.panelOption.set('daily');
+    } else if (due && due !== this.today) {
+      this.panelOption.set('specific');
+    } else {
+      this.panelOption.set('none');
+    }
+
+    this.showFrequencyPanel.set(true);
+  }
+
+  closeFrequencyPanel(): void {
+    this.showFrequencyPanel.set(false);
+  }
+
+  selectPanelOption(option: PanelOption): void {
+    this.panelOption.set(option);
+
+    if (option === 'none') {
+      this.form.controls.frequency.setValue(null);
+      this.form.controls.recurrence_days.setValue(null);
+    } else if (option === 'daily') {
+      this.form.controls.frequency.setValue('daily');
+      if (!this.form.controls.recurrence_days.value) {
+        this.form.controls.recurrence_days.setValue(ALL_DAYS);
+      }
+    } else if (option === 'specific') {
+      this.form.controls.frequency.setValue(null);
+      this.form.controls.recurrence_days.setValue(null);
+    }
+
+    this.form.markAsDirty();
+  }
+
+  toggleDay(bit: number): void {
+    const current = this.form.controls.recurrence_days.value ?? ALL_DAYS;
+    this.form.controls.recurrence_days.setValue(current ^ bit);
+    this.form.markAsDirty();
+  }
+
+  isDaySelected(bit: number): boolean {
+    return ((this.recurrenceDaysValue() ?? 0) & bit) !== 0;
+  }
+
+  onSpecificDateChange(event: CustomEvent): void {
+    const value = event.detail.value as string;
+    if (value) {
+      this.form.controls.due_date.setValue(value.split('T')[0]);
+      this.form.markAsDirty();
+    }
   }
 
   addSubtask(): void {

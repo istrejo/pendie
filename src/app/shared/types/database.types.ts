@@ -209,11 +209,13 @@ export type Database = {
           created_at: string
           description: string | null
           due_date: string | null
+          frequency: string | null
           id: string
           is_completed: boolean
           parent_id: string | null
           position: number | null
           priority: Database["public"]["Enums"]["priority_level"]
+          recurrence_days: number | null
           tag: string | null
           title: string
           updated_at: string
@@ -225,11 +227,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          frequency?: string | null
           id?: string
           is_completed?: boolean
           parent_id?: string | null
           position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          recurrence_days?: number | null
           tag?: string | null
           title: string
           updated_at?: string
@@ -241,11 +245,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          frequency?: string | null
           id?: string
           is_completed?: boolean
           parent_id?: string | null
           position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
+          recurrence_days?: number | null
           tag?: string | null
           title?: string
           updated_at?: string
@@ -280,7 +286,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_tasks_for_date: { Args: { p_date: string }; Returns: Json }
     }
     Enums: {
       habit_frequency: "daily" | "weekly"
