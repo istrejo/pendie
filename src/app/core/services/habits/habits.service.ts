@@ -10,7 +10,7 @@ export interface HabitWithCompletion extends Habit {
   logId: string | null;
 }
 
-export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency'>;
+export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency' | 'description' | 'scheduled_time'>;
 
 function toLocalDateString(date: Date): string {
   const y = date.getFullYear();
@@ -48,7 +48,7 @@ export class HabitsService {
     }));
   }
 
-  async toggleCompletion(habitId: string, date: Date): Promise<void> {
+  async toggleCompletion(habitId: string, date: Date, notes?: string): Promise<void> {
     const dateStr = toLocalDateString(date);
     const { data: existing } = await supabase
       .from('habit_logs')
@@ -63,7 +63,7 @@ export class HabitsService {
     } else {
       const { error } = await supabase
         .from('habit_logs')
-        .insert({ habit_id: habitId, user_id: this.userId, completed_date: dateStr });
+        .insert({ habit_id: habitId, user_id: this.userId, completed_date: dateStr, notes });
       if (error) throw error;
     }
   }

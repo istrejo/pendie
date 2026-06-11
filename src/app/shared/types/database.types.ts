@@ -16,26 +16,32 @@ export type Database = {
     Tables: {
       habit_logs: {
         Row: {
+          completed_at: string | null
           completed_date: string
           created_at: string
           habit_id: string
           id: string
+          notes: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          completed_at?: string | null
           completed_date: string
           created_at?: string
           habit_id: string
           id?: string
+          notes?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          completed_at?: string | null
           completed_date?: string
           created_at?: string
           habit_id?: string
           id?: string
+          notes?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -61,9 +67,11 @@ export type Database = {
           color: string | null
           created_at: string
           current_streak: number
+          description: string | null
           frequency: Database["public"]["Enums"]["habit_frequency"]
           id: string
           is_active: boolean
+          scheduled_time: string | null
           title: string
           updated_at: string
           user_id: string
@@ -72,9 +80,11 @@ export type Database = {
           color?: string | null
           created_at?: string
           current_streak?: number
+          description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          scheduled_time?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -83,9 +93,11 @@ export type Database = {
           color?: string | null
           created_at?: string
           current_streak?: number
+          description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          scheduled_time?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -102,7 +114,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
+          full_name: string | null
           id: string
           pomodoro_long_break: number
           pomodoro_short_break: number
@@ -113,7 +127,9 @@ export type Database = {
           username: string | null
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
+          full_name?: string | null
           id: string
           pomodoro_long_break?: number
           pomodoro_short_break?: number
@@ -124,7 +140,9 @@ export type Database = {
           username?: string | null
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           pomodoro_long_break?: number
           pomodoro_short_break?: number
@@ -311,6 +329,23 @@ export type Enums<
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
