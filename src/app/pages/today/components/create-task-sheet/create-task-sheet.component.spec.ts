@@ -141,7 +141,7 @@ describe('CreateTaskSheetComponent', () => {
   it('creates subtask rows with parent_id for non-blank subtasks', fakeAsync(() => {
     component.form.controls.title.setValue('Buy milk');
     component.addSubtask();
-    component.subtasks.controls[0].setValue('Subtask one');
+    component.subtasks.controls[0].setValue({ id: null, title: 'Subtask one', is_completed: false });
     component.save();
     tick();
     expect(serviceSpy.createTask).toHaveBeenCalledWith(
@@ -153,7 +153,7 @@ describe('CreateTaskSheetComponent', () => {
   it('skips blank subtask entries when saving', fakeAsync(() => {
     component.form.controls.title.setValue('Buy milk');
     component.addSubtask();
-    component.subtasks.controls[0].setValue('');
+    component.subtasks.controls[0].setValue({ id: null, title: '', is_completed: false });
     component.save();
     tick();
     expect(serviceSpy.createTask).not.toHaveBeenCalled();

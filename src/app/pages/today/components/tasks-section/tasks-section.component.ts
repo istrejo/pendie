@@ -109,10 +109,8 @@ export class TasksSectionComponent {
       cssClass: 'create-task-sheet-modal',
     });
     await modal.present();
-    const { role } = await modal.onWillDismiss();
+    await modal.onWillDismiss();
     this.store.setEditingTask(null);
-    if (role === 'confirm') {
-      await this.store.loadTasksForDate(this.store.selectedDate());
-    }
+    await this.store.loadTasksForDate(this.store.selectedDate());
   }
 }
