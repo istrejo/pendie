@@ -1,0 +1,79 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+} from '@angular/core';
+import {
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { IonIcon } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  calendarOutline,
+  repeatOutline,
+  listOutline,
+  addOutline,
+} from 'ionicons/icons';
+import { format } from '@formkit/tempo';
+import { TasksStore } from '../../../../store/tasks.store';
+import { TasksService } from '../../../../core/services/tasks/tasks.service';
+
+@Component({
+  selector: 'app-create-task-sheet',
+  templateUrl: 'create-task-sheet.component.html',
+  styleUrls: ['create-task-sheet.component.scss'],
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, IonIcon],
+})
+export class CreateTaskSheetComponent {
+  private modal = inject(ModalController);
+  protected store = inject(TasksStore);
+  protected tasksService = inject(TasksService);
+
+  form = new FormGroup({
+    title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl('', { nonNullable: true }),
+    due_date: new FormControl<string | null>(null),
+    priority: new FormControl<'high' | 'medium' | 'low'>('medium', { nonNullable: true }),
+    tag: new FormControl('', { nonNullable: true }),
+    subtasks: new FormArray<FormControl<string>>([]),
+  });
+
+  constructor() {
+    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline });
+  }
+
+  get subtasks(): FormArray<FormControl<string>> {
+    return this.form.get('subtasks') as FormArray<FormControl<string>>;
+  }
+
+  setDueDate(): void {
+    const today = format(new Date(), 'YYYY-MM-DD');
+    const current = this.form.controls.due_date.value;
+    this.form.controls.due_date.setValue(current === today ? null : today);
+  }
+
+  addSubtask(): void {
+    this.subtasks.push(new FormControl('', { nonNullable: true }));
+  }
+
+  async save(): Promise<void> {
+    if (this.form.invalid) return;
+
+    const { subtasks, ...dto } = this.form.getRawValue();
+    const task = await this.store.createTask(dto);
+
+    const nonBlankSubtasks = subtasks.filter((s) => s?.trim().length > 0);
+    for (const title of nonBlankSubtasks) {
+      await this.tasksService.createTask({ title: title.trim(), parent_id: task.id });
+    }
+
+    await this.modal.dismiss(task, 'confirm');
+  }
+}

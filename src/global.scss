@@ -39,3 +39,10 @@
 // Input-field custom component handles its own styling via CSS custom properties.
 // No global ion-input overrides are needed — the shared app-input-field
 // component reads design tokens directly from :root.
+
+.create-task-sheet-modal {
+  --height: 50vh;
+  --border-radius: 24px 24px 0 0;
+  --box-shadow: 0px -10px 25px -5px rgba(0, 0, 0, 0.15);
+  align-items: flex-end;
+}

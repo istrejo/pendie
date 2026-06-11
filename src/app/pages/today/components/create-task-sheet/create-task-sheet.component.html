@@ -1,0 +1,68 @@
+<div class="drag-handle">
+  <div class="drag-handle__pill"></div>
+</div>
+
+<div class="sheet-header">
+  <h2 class="sheet-header__title">New Task</h2>
+  <button
+    class="save-btn"
+    [disabled]="!form.controls.title.value.trim()"
+    (click)="save()"
+  >
+    Save
+  </button>
+</div>
+
+<div class="sheet-content">
+  <input
+    class="title-input"
+    type="text"
+    placeholder="Task Title"
+    [formControl]="form.controls.title"
+  />
+
+  <textarea
+    class="note-textarea"
+    rows="2"
+    placeholder="Add note..."
+    [formControl]="form.controls.description"
+  ></textarea>
+
+  <div class="meta-chips">
+    <button
+      class="meta-chip"
+      [class.active]="form.controls.due_date.value !== null"
+      type="button"
+      (click)="setDueDate()"
+    >
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>Today</span>
+    </button>
+
+    <button class="meta-chip meta-chip--disabled" type="button" disabled>
+      <ion-icon name="repeat-outline"></ion-icon>
+      <span>Frequency</span>
+    </button>
+  </div>
+
+  <div class="subtasks-section">
+    <div class="subtasks-section__label">
+      <ion-icon name="list-outline"></ion-icon>
+      <span>Subtasks</span>
+    </div>
+
+    @for (ctrl of subtasks.controls; track $index) {
+      <input
+        class="subtask-input"
+        type="text"
+        placeholder="Subtask..."
+        [formControl]="ctrl"
+      />
+    }
+
+    <button class="add-subtask-btn" type="button" (click)="addSubtask()">
+      <ion-icon name="add-outline"></ion-icon>
+      <span>Add subtask</span>
+    </button>
+  </div>
+</div>

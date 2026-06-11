@@ -60,13 +60,10 @@ export const TasksStore = signalStore(
       }
     },
 
-    async createTask(dto: CreateTaskDto): Promise<void> {
-      try {
-        const task = await tasksService.createTask(dto);
-        patchState(store, { tasks: [...store.tasks(), task] });
-      } catch (e) {
-        patchState(store, { error: String(e) });
-      }
+    async createTask(dto: CreateTaskDto): Promise<Task> {
+      const task = await tasksService.createTask(dto);
+      patchState(store, { tasks: [...store.tasks(), task] });
+      return task;
     },
   }))
 );

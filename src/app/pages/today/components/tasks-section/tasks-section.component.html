@@ -3,7 +3,7 @@
     <app-task-card [task]="task" (toggled)="onToggle($event)" />
   }
 </div>
-<button class="add-task-btn">
+<button class="add-task-btn" (click)="openCreateSheet()">
   <ion-icon name="add-outline"></ion-icon>
   Add task
 </button>
