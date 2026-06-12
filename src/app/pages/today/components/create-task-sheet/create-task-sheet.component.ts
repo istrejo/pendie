@@ -17,22 +17,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { IonIcon, IonList, IonContent, IonCheckbox, IonDatetime } from '@ionic/angular/standalone';
+import { IonIcon, IonList, IonContent, IonCheckbox } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import {
-  calendarOutline,
-  repeatOutline,
-  listOutline,
-  addOutline,
-  trashOutline,
-  arrowBackOutline,
-  checkmarkOutline,
-  calendarNumberOutline,
-} from 'ionicons/icons';
+import { calendarOutline, repeatOutline, listOutline, addOutline, trashOutline } from 'ionicons/icons';
 import { format } from '@formkit/tempo';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
+import { FrequencyPanelComponent } from './frequency-panel/frequency-panel.component';
 
 type TaskFrequency = 'daily';
 type PanelOption = 'none' | 'daily' | 'specific';
@@ -53,7 +45,7 @@ type SubtaskGroup = FormGroup<{
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, IonDatetime],
+  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, FrequencyPanelComponent],
   providers: [CreateTaskService],
 })
 export class CreateTaskSheetComponent implements OnInit {
@@ -97,7 +89,7 @@ export class CreateTaskSheetComponent implements OnInit {
   private recurrenceDaysValue!: Signal<number | null | undefined>;
 
   constructor() {
-    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline, trashOutline, arrowBackOutline, checkmarkOutline, calendarNumberOutline });
+    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline, trashOutline });
 
     this.frequencyValue = toSignal(this.form.controls.frequency.valueChanges, {
       initialValue: this.form.controls.frequency.value,
