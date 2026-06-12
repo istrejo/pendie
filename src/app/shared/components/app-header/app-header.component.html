@@ -2,7 +2,7 @@
   <ion-toolbar>
     @if (startIcon(); as icon) {
       <ion-buttons slot="start">
-        <ion-button fill="clear" (click)="startClick.emit()">
+        <ion-button fill="clear" (click)="startClick.emit($event)">
           <ion-icon [name]="icon"></ion-icon>
         </ion-button>
       </ion-buttons>

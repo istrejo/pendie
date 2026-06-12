@@ -1,0 +1,40 @@
+<div class="empty-state">
+  <ion-icon class="empty-state__icon" name="calendar-outline" />
+
+  @if (isPast()) {
+    <p class="empty-state__title">Nothing logged for this day</p>
+    <p class="empty-state__subtitle">This day has no recorded tasks or habits.</p>
+
+    <div class="empty-state__actions">
+      <ion-button fill="outline" (click)="backToToday.emit()">
+        <ion-icon slot="start" name="calendar-outline" />
+        Back to Today
+      </ion-button>
+
+      <ion-button fill="clear" (click)="browseHabits.emit()">
+        <ion-icon slot="start" name="time-outline" />
+        View Habits Log
+      </ion-button>
+    </div>
+  } @else {
+    <p class="empty-state__title">Nothing scheduled</p>
+    <p class="empty-state__subtitle">No tasks or habits for this day. Start adding some!</p>
+
+    <div class="empty-state__actions">
+      <ion-button (click)="addTask.emit()">
+        <ion-icon slot="start" name="add-circle-outline" />
+        Add a Task
+      </ion-button>
+
+      <ion-button fill="outline" (click)="browseHabits.emit()">
+        <ion-icon slot="start" name="leaf-outline" />
+        Add a Habit
+      </ion-button>
+
+      <ion-button fill="clear" (click)="backToToday.emit()">
+        <ion-icon slot="start" name="calendar-outline" />
+        Back to Today
+      </ion-button>
+    </div>
+  }
+</div>

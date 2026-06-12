@@ -1,9 +1,10 @@
-  <app-header
-    title="Pendie"
-    [startIcon]="calendarIcon()"
-    [endIcon]="addTaskIcon()"
-    (endClick)="taskSection()?.openSheet()"
-  />
+<app-header
+  title="Pendie"
+  [startIcon]="calendarIcon()"
+  [endIcon]="isPastDate() ? undefined : addTaskIcon()"
+  (startClick)="openDatePicker($event)"
+  (endClick)="taskSection()?.openSheet()"
+/>
 
 <ion-content [fullscreen]="true" class="today-content">
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
@@ -13,29 +14,38 @@
   <div class="content-wrapper">
     <app-date-slider [(selectedDate)]="selectedDate" />
 
-    <app-collapsible-section
-      title="Schedule"
-      icon="calendar-outline"
-      iconColor="primary"
-    >
-      <app-schedule-section />
-    </app-collapsible-section>
+    @if (isEmptyState()) {
+      <app-today-empty-state
+        [isPast]="isPastDate()"
+        (addTask)="taskSection()?.openSheet()"
+        (browseHabits)="goToHabits()"
+        (backToToday)="resetToToday()"
+      />
+    } @else {
+      <app-collapsible-section
+        title="Schedule"
+        icon="calendar-outline"
+        iconColor="primary"
+      >
+        <app-schedule-section />
+      </app-collapsible-section>
 
-    <app-collapsible-section
-      title="Habits"
-      icon="leaf-outline"
-      iconColor="secondary"
-    >
-      <app-habits-section />
-    </app-collapsible-section>
+      <app-collapsible-section
+        title="Habits"
+        icon="leaf-outline"
+        iconColor="secondary"
+      >
+        <app-habits-section />
+      </app-collapsible-section>
 
-    <app-collapsible-section
-      title="Tasks"
-      icon="checkbox-outline"
-      iconColor="primary"
-    >
-      <app-tasks-section />
-    </app-collapsible-section>
+      <app-collapsible-section
+        title="Tasks"
+        icon="checkbox-outline"
+        iconColor="primary"
+      >
+        <app-tasks-section />
+      </app-collapsible-section>
+    }
   </div>
 </ion-content>
 

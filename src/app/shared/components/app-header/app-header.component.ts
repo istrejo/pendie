@@ -14,6 +14,6 @@ export class AppHeaderComponent {
   startIcon = input<string>();
   endIcon = input<string>();
 
-  startClick = output<void>();
+  startClick = output<MouseEvent>();
   endClick = output<void>();
 }

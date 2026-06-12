@@ -13,7 +13,7 @@ export class DateSliderComponent {
   selectedDate = model<Date>(new Date());
 
   days = computed(() => {
-    const base = new Date();
+    const base = this.selectedDate();
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(base);
       d.setDate(base.getDate() + (i - 3));

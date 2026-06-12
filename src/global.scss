@@ -40,6 +40,18 @@
 // No global ion-input overrides are needed — the shared app-input-field
 // component reads design tokens directly from :root.
 
+.date-picker-popover {
+  --width: 320px;
+  --max-width: 320px;
+  --background: var(--ion-background-color);
+  --backdrop-opacity: 0.4;
+
+  ion-datetime {
+    --background: var(--ion-background-color);
+    color: var(--ion-text-color);
+  }
+}
+
 .create-task-sheet-modal {
   --height: 50vh;
   --border-radius: 24px;
