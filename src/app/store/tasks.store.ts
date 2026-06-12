@@ -82,7 +82,7 @@ export const TasksStore = signalStore(
       try {
         const updated = await tasksService.updateTask(id, dto);
         patchState(store, {
-          tasks: store.tasks().map((t) => (t.id === id ? updated : t)),
+          tasks: store.tasks().map((t) => (t.id === id ? { ...updated, subtasks: t.subtasks } : t)),
           isCreating: false,
         });
       } catch (e) {
