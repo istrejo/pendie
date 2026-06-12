@@ -32,7 +32,7 @@ import {
 } from 'ionicons/icons';
 import { format } from '@formkit/tempo';
 import { TasksStore } from '../../../../store/tasks.store';
-import { TasksService } from '../../../../core/services/tasks/tasks.service';
+import { CreateTaskService } from '../../services/create-task.service';
 
 type TaskFrequency = 'daily';
 type PanelOption = 'none' | 'daily' | 'specific';
@@ -48,20 +48,18 @@ type SubtaskGroup = FormGroup<{
   is_completed: FormControl<boolean>;
 }>;
 
-const ALL_DAYS = 127;
-const WEEKDAYS = 62;
-
 @Component({
   selector: 'app-create-task-sheet',
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, IonDatetime],
+  providers: [CreateTaskService],
 })
 export class CreateTaskSheetComponent implements OnInit {
   private modalCtrl = inject(ModalController);
   protected store = inject(TasksStore);
-  protected tasksService = inject(TasksService);
+  private createTaskService = inject(CreateTaskService);
 
   private subtaskInputs = viewChildren<ElementRef<HTMLInputElement>>('subtaskInput');
   private alreadySaved = false;
@@ -107,16 +105,9 @@ export class CreateTaskSheetComponent implements OnInit {
     this.recurrenceDaysValue = toSignal(this.form.controls.recurrence_days.valueChanges, {
       initialValue: this.form.controls.recurrence_days.value,
     });
-    this.frequencyLabel = computed(() => {
-      const freq = this.frequencyValue();
-      if (freq === 'daily') {
-        const days = this.recurrenceDaysValue() ?? ALL_DAYS;
-        if (days === ALL_DAYS) return 'Every day';
-        if (days === WEEKDAYS) return 'Mon – Fri';
-        return 'Custom';
-      }
-      return 'Frequency';
-    });
+    this.frequencyLabel = computed(() =>
+      this.createTaskService.getFrequencyLabel(this.frequencyValue(), this.recurrenceDaysValue())
+    );
   }
 
   ngOnInit(): void {
@@ -142,7 +133,7 @@ export class CreateTaskSheetComponent implements OnInit {
     if (this.alreadySaved) return;
     if (!this.form.dirty) return;
     if (!this.form.controls.title.value.trim()) return;
-    await this.performSave();
+    await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
   }
 
   get subtasks(): FormArray<SubtaskGroup> {
@@ -187,7 +178,7 @@ export class CreateTaskSheetComponent implements OnInit {
     } else if (option === 'daily') {
       this.form.controls.frequency.setValue('daily');
       if (!this.form.controls.recurrence_days.value) {
-        this.form.controls.recurrence_days.setValue(ALL_DAYS);
+        this.form.controls.recurrence_days.setValue(127);
       }
     } else if (option === 'specific') {
       this.form.controls.frequency.setValue(null);
@@ -198,13 +189,13 @@ export class CreateTaskSheetComponent implements OnInit {
   }
 
   toggleDay(bit: number): void {
-    const current = this.form.controls.recurrence_days.value ?? ALL_DAYS;
-    this.form.controls.recurrence_days.setValue(current ^ bit);
+    const next = this.createTaskService.toggleDay(this.form.controls.recurrence_days.value, bit);
+    this.form.controls.recurrence_days.setValue(next);
     this.form.markAsDirty();
   }
 
   isDaySelected(bit: number): boolean {
-    return ((this.recurrenceDaysValue() ?? 0) & bit) !== 0;
+    return this.createTaskService.isDaySelected(this.recurrenceDaysValue() ?? null, bit);
   }
 
   onSpecificDateChange(event: CustomEvent): void {
@@ -224,14 +215,14 @@ export class CreateTaskSheetComponent implements OnInit {
   }
 
   async deleteSubtask(index: number, id: string | null): Promise<void> {
-    if (id) await this.tasksService.deleteTask(id);
+    if (id) await this.createTaskService.deleteSubtask(id);
     this.subtasks.removeAt(index);
   }
 
   async onSubtaskToggle(ctrl: SubtaskGroup): Promise<void> {
     const id = ctrl.controls.id.value;
     if (!id) return;
-    await this.tasksService.updateTask(id, { is_completed: ctrl.controls.is_completed.value });
+    await this.createTaskService.toggleSubtaskCompletion(id, ctrl.controls.is_completed.value);
   }
 
   async completeAndSave(): Promise<void> {
@@ -242,37 +233,8 @@ export class CreateTaskSheetComponent implements OnInit {
   async save(): Promise<void> {
     if (this.form.invalid) return;
     this.alreadySaved = true;
-    await this.performSave();
-    await this.modalCtrl.dismiss(null, 'confirm');
-  }
-
-  private async performSave(): Promise<void> {
-    const { subtasks, ...dto } = this.form.getRawValue();
-    const editing = this.store.editingTask();
-
-    if (editing) {
-      await this.store.updateTask(editing.id, dto);
-      const newSubtasks = subtasks.filter(s => s.id === null && s.title.trim().length > 0);
-      for (const sub of newSubtasks) {
-        await this.tasksService.createTask({
-          title: sub.title.trim(),
-          parent_id: editing.id,
-          is_completed: sub.is_completed,
-        });
-      }
-      this.store.setEditingTask(null);
-      return;
-    }
-
-    const task = await this.store.createTask(dto);
-    const nonBlank = subtasks.filter(s => s.title?.trim().length > 0);
-    for (const sub of nonBlank) {
-      await this.tasksService.createTask({
-        title: sub.title.trim(),
-        parent_id: task.id,
-        is_completed: sub.is_completed,
-      });
-    }
+    const task = await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
+    await this.modalCtrl.dismiss(task, 'confirm');
   }
 
   private makeSubtaskGroup(id: string | null, title: string, is_completed: boolean): SubtaskGroup {

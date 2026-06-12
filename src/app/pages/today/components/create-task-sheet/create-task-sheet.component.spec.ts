@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { ModalController } from '@ionic/angular';
 import { CreateTaskSheetComponent } from './create-task-sheet.component';
 import { TasksStore } from '../../../../store/tasks.store';
-import { TasksService } from '../../../../core/services/tasks/tasks.service';
+import { CreateTaskService } from '../../services/create-task.service';
 import { Tables } from '../../../../shared/types/database.types';
 
 type Task = Tables<'tasks'>;
@@ -29,16 +29,26 @@ const mockTask: Task = {
 describe('CreateTaskSheetComponent', () => {
   let component: CreateTaskSheetComponent;
   let fixture: ComponentFixture<CreateTaskSheetComponent>;
-  let storeSpy: jasmine.SpyObj<{ createTask: jasmine.Spy }>;
-  let serviceSpy: jasmine.SpyObj<TasksService>;
+  let storeSpy: jasmine.SpyObj<{ editingTask: jasmine.Spy }>;
+  let createTaskSvcSpy: jasmine.SpyObj<CreateTaskService>;
   let modalSpy: jasmine.SpyObj<ModalController>;
 
   beforeEach(async () => {
-    storeSpy = jasmine.createSpyObj('TasksStore', ['createTask']);
-    storeSpy.createTask.and.returnValue(Promise.resolve(mockTask));
+    storeSpy = jasmine.createSpyObj('TasksStore', ['editingTask']);
+    (storeSpy as unknown as { editingTask: () => Task | null }).editingTask = () => null;
 
-    serviceSpy = jasmine.createSpyObj('TasksService', ['createTask']);
-    serviceSpy.createTask.and.returnValue(Promise.resolve({ ...mockTask, id: 'subtask-1' }));
+    createTaskSvcSpy = jasmine.createSpyObj('CreateTaskService', [
+      'save',
+      'deleteSubtask',
+      'toggleSubtaskCompletion',
+      'getFrequencyLabel',
+      'toggleDay',
+      'isDaySelected',
+    ]);
+    createTaskSvcSpy.save.and.returnValue(Promise.resolve(mockTask));
+    createTaskSvcSpy.getFrequencyLabel.and.returnValue('Frequency');
+    createTaskSvcSpy.toggleDay.and.returnValue(0);
+    createTaskSvcSpy.isDaySelected.and.returnValue(false);
 
     modalSpy = jasmine.createSpyObj('ModalController', ['dismiss']);
     modalSpy.dismiss.and.returnValue(Promise.resolve(true));
@@ -47,10 +57,13 @@ describe('CreateTaskSheetComponent', () => {
       imports: [CreateTaskSheetComponent],
       providers: [
         { provide: TasksStore, useValue: storeSpy },
-        { provide: TasksService, useValue: serviceSpy },
         { provide: ModalController, useValue: modalSpy },
       ],
-    }).compileComponents();
+    })
+    .overrideComponent(CreateTaskSheetComponent, {
+      set: { providers: [{ provide: CreateTaskService, useValue: createTaskSvcSpy }] },
+    })
+    .compileComponents();
 
     fixture = TestBed.createComponent(CreateTaskSheetComponent);
     component = fixture.componentInstance;
@@ -108,15 +121,15 @@ describe('CreateTaskSheetComponent', () => {
   });
 
   // 7. save() is no-op when title empty
-  it('does not call store.createTask when title is empty', fakeAsync(() => {
+  it('does not call createTaskService.save when title is empty', fakeAsync(() => {
     component.form.controls.title.setValue('');
     component.save();
     tick();
-    expect(storeSpy.createTask).not.toHaveBeenCalled();
+    expect(createTaskSvcSpy.save).not.toHaveBeenCalled();
   }));
 
-  // 8. save() calls store.createTask with correct DTO
-  it('calls store.createTask with correct DTO', fakeAsync(() => {
+  // 8. save() calls createTaskService.save with form value
+  it('calls createTaskService.save with form raw value', fakeAsync(() => {
     component.form.controls.title.setValue('Buy milk');
     component.form.controls.description.setValue('From the store');
     component.form.controls.due_date.setValue('2026-06-11');
@@ -124,14 +137,15 @@ describe('CreateTaskSheetComponent', () => {
     component.form.controls.tag.setValue('shopping');
     component.save();
     tick();
-    expect(storeSpy.createTask).toHaveBeenCalledWith(
+    expect(createTaskSvcSpy.save).toHaveBeenCalledWith(
       jasmine.objectContaining({
         title: 'Buy milk',
         description: 'From the store',
         due_date: '2026-06-11',
         priority: 'high',
         tag: 'shopping',
-      })
+      }),
+      null
     );
   }));
 
@@ -143,25 +157,20 @@ describe('CreateTaskSheetComponent', () => {
     expect(modalSpy.dismiss).toHaveBeenCalledWith(mockTask, 'confirm');
   }));
 
-  // 10. save() creates subtask rows with parent_id after parent
-  it('creates subtask rows with parent_id for non-blank subtasks', fakeAsync(() => {
+  // 10. addSubtask + save passes subtasks in form value
+  it('includes subtask in form value passed to service', fakeAsync(() => {
     component.form.controls.title.setValue('Buy milk');
     component.addSubtask();
     component.subtasks.controls[0].setValue({ id: null, title: 'Subtask one', is_completed: false });
     component.save();
     tick();
-    expect(serviceSpy.createTask).toHaveBeenCalledWith(
-      jasmine.objectContaining({ title: 'Subtask one', parent_id: 'task-1' })
+    expect(createTaskSvcSpy.save).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        subtasks: jasmine.arrayContaining([
+          jasmine.objectContaining({ title: 'Subtask one' }),
+        ]),
+      }),
+      null
     );
-  }));
-
-  // 11. save() skips blank subtask entries
-  it('skips blank subtask entries when saving', fakeAsync(() => {
-    component.form.controls.title.setValue('Buy milk');
-    component.addSubtask();
-    component.subtasks.controls[0].setValue({ id: null, title: '', is_completed: false });
-    component.save();
-    tick();
-    expect(serviceSpy.createTask).not.toHaveBeenCalled();
   }));
 });

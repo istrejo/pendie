@@ -1,0 +1,100 @@
+import { inject, Injectable } from '@angular/core';
+import { TasksStore } from '../../../store/tasks.store';
+import { CreateTaskDto, Task, TasksService } from '../../../core/services/tasks/tasks.service';
+
+const ALL_DAYS = 127;
+const WEEKDAYS = 62;
+
+export interface SubtaskFormValue {
+  id: string | null;
+  title: string;
+  is_completed: boolean;
+}
+
+export interface TaskFormValue {
+  title: string;
+  description: string;
+  due_date: string | null;
+  frequency: 'daily' | null;
+  recurrence_days: number | null;
+  priority: 'high' | 'medium' | 'low';
+  tag: string;
+  is_completed: boolean;
+  subtasks: SubtaskFormValue[];
+}
+
+@Injectable()
+export class CreateTaskService {
+  private readonly store = inject(TasksStore);
+  private readonly tasksService = inject(TasksService);
+
+  getFrequencyLabel(
+    frequency: 'daily' | null | undefined,
+    recurrenceDays: number | null | undefined,
+  ): string {
+    if (frequency === 'daily') {
+      const days = recurrenceDays ?? ALL_DAYS;
+      if (days === ALL_DAYS) return 'Every day';
+      if (days === WEEKDAYS) return 'Mon – Fri';
+      return 'Custom';
+    }
+    return 'Frequency';
+  }
+
+  toggleDay(current: number | null, bit: number): number {
+    return (current ?? ALL_DAYS) ^ bit;
+  }
+
+  isDaySelected(current: number | null, bit: number): boolean {
+    return ((current ?? 0) & bit) !== 0;
+  }
+
+  buildTaskDto(formValue: Omit<TaskFormValue, 'subtasks'>): CreateTaskDto {
+    return {
+      title: formValue.title,
+      description: formValue.description,
+      due_date: formValue.due_date,
+      frequency: formValue.frequency,
+      recurrence_days: formValue.recurrence_days,
+      priority: formValue.priority,
+      tag: formValue.tag,
+      is_completed: formValue.is_completed,
+    };
+  }
+
+  async save(formValue: TaskFormValue, editingTask: Task | null): Promise<Task> {
+    const { subtasks, ...rest } = formValue;
+    const dto = this.buildTaskDto(rest);
+
+    if (editingTask) {
+      await this.store.updateTask(editingTask.id, dto);
+      const newSubtasks = subtasks.filter(s => s.id === null);
+      await this.createSubtasks(editingTask.id, newSubtasks);
+      this.store.setEditingTask(null);
+      return { ...editingTask, ...dto } as Task;
+    }
+
+    const task = await this.store.createTask(dto);
+    await this.createSubtasks(task.id, subtasks);
+    return task;
+  }
+
+  async createSubtasks(parentId: string, subtasks: SubtaskFormValue[]): Promise<void> {
+    const nonBlank = subtasks.filter(s => s.title?.trim().length > 0);
+    for (const sub of nonBlank) {
+      await this.tasksService.createTask({
+        title: sub.title.trim(),
+        parent_id: parentId,
+        is_completed: sub.is_completed,
+      });
+    }
+  }
+
+  async deleteSubtask(id: string): Promise<void> {
+    await this.tasksService.deleteTask(id);
+  }
+
+  async toggleSubtaskCompletion(id: string, isCompleted: boolean): Promise<Task> {
+    return this.tasksService.updateTask(id, { is_completed: isCompleted });
+  }
+}
