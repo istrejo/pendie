@@ -1,7 +1,8 @@
   <app-header
     title="Pendie"
     [startIcon]="calendarIcon()"
-    [endIcon]="personIcon()"
+    [endIcon]="addTaskIcon()"
+    (endClick)="taskSection()?.openSheet()"
   />
 
 <ion-content [fullscreen]="true" class="today-content">
