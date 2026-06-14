@@ -43,7 +43,9 @@ describe('CalendarService', () => {
   // --- getEventsForDate: request shape ---
 
   it('requests local midnight-to-midnight bounds for the given date', async () => {
-    invokeSpy.and.returnValue(Promise.resolve({ data: { connected: true, events: [] }, error: null }));
+    invokeSpy.and.returnValue(
+      Promise.resolve({ data: { connected: true, events: [] }, error: null }),
+    );
 
     const date = new Date(2026, 5, 12, 15, 30);
     await service.getEventsForDate(date);
@@ -63,7 +65,10 @@ describe('CalendarService', () => {
 
   it('formats a timed event with a display time', async () => {
     invokeSpy.and.returnValue(
-      Promise.resolve({ data: { connected: true, events: [remoteEvent()] }, error: null })
+      Promise.resolve({
+        data: { connected: true, events: [remoteEvent()] },
+        error: null,
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -78,10 +83,16 @@ describe('CalendarService', () => {
       Promise.resolve({
         data: {
           connected: true,
-          events: [remoteEvent({ isAllDay: true, start: '2026-06-12', end: '2026-06-13' })],
+          events: [
+            remoteEvent({
+              isAllDay: true,
+              start: '2026-06-12',
+              end: '2026-06-13',
+            }),
+          ],
         },
         error: null,
-      })
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -98,7 +109,7 @@ describe('CalendarService', () => {
           events: [remoteEvent({ hangoutLink: 'https://meet.google.com/abc' })],
         },
         error: null,
-      })
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -110,9 +121,12 @@ describe('CalendarService', () => {
   it('maps a physical location', async () => {
     invokeSpy.and.returnValue(
       Promise.resolve({
-        data: { connected: true, events: [remoteEvent({ location: 'Blue Bottle Cafe' })] },
+        data: {
+          connected: true,
+          events: [remoteEvent({ location: 'Blue Bottle Cafe' })],
+        },
         error: null,
-      })
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -126,7 +140,7 @@ describe('CalendarService', () => {
       Promise.resolve({
         data: { connected: true, events: [remoteEvent(), remoteEvent()] },
         error: null,
-      })
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -138,7 +152,7 @@ describe('CalendarService', () => {
 
   it('passes through a disconnected response', async () => {
     invokeSpy.and.returnValue(
-      Promise.resolve({ data: { connected: false, events: [] }, error: null })
+      Promise.resolve({ data: { connected: false, events: [] }, error: null }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -153,7 +167,7 @@ describe('CalendarService', () => {
       Promise.resolve({
         data: { connected: false, needsReconnect: true, events: [] },
         error: null,
-      })
+      }),
     );
 
     const result = await service.getEventsForDate(new Date(2026, 5, 12));
@@ -162,8 +176,12 @@ describe('CalendarService', () => {
   });
 
   it('throws when the edge function returns an error', async () => {
-    invokeSpy.and.returnValue(Promise.resolve({ data: null, error: new Error('boom') }));
+    invokeSpy.and.returnValue(
+      Promise.resolve({ data: null, error: new Error('boom') }),
+    );
 
-    await expectAsync(service.getEventsForDate(new Date(2026, 5, 12))).toBeRejected();
+    await expectAsync(
+      service.getEventsForDate(new Date(2026, 5, 12)),
+    ).toBeRejected();
   });
 });
