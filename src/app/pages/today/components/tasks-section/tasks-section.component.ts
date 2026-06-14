@@ -9,7 +9,7 @@ import {
   afterNextRender,
   signal,
 } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon, IonSkeletonText } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
@@ -24,7 +24,7 @@ import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet
   styleUrls: ['tasks-section.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, TaskCardComponent, CdkDropList, CdkDrag],
+  imports: [IonIcon, IonSkeletonText, TaskCardComponent, CdkDropList, CdkDrag],
 })
 export class TasksSectionComponent {
   store = inject(TasksStore);
@@ -32,6 +32,7 @@ export class TasksSectionComponent {
   private injector = inject(Injector);
 
   isDragging = signal(false);
+  readonly skeletonItems = [1, 2, 3];
 
   @ViewChildren(TaskCardComponent, { read: ElementRef })
   private taskCardRefs!: QueryList<ElementRef<HTMLElement>>;

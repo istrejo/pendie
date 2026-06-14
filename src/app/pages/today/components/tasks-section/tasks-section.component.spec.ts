@@ -11,6 +11,7 @@ describe('TasksSectionComponent', () => {
   let storeSpy: jasmine.SpyObj<{
     todayTasks: ReturnType<typeof signal<never[]>>;
     selectedDate: ReturnType<typeof signal<Date>>;
+    isLoading: ReturnType<typeof signal<boolean>>;
     loadTasksForDate: jasmine.Spy;
     toggleTaskCompletion: jasmine.Spy;
     setEditingTask: jasmine.Spy;
@@ -33,6 +34,7 @@ describe('TasksSectionComponent', () => {
     storeSpy = {
       todayTasks: signal([]),
       selectedDate: signal(selectedDate),
+      isLoading: signal(false),
       loadTasksForDate: jasmine.createSpy('loadTasksForDate').and.returnValue(Promise.resolve()),
       toggleTaskCompletion: jasmine.createSpy('toggleTaskCompletion').and.returnValue(Promise.resolve()),
       setEditingTask: jasmine.createSpy('setEditingTask'),
