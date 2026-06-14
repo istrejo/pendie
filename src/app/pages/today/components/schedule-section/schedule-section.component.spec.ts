@@ -90,6 +90,16 @@ describe('ScheduleSectionComponent', () => {
     expect(cards.length).toBe(1);
   });
 
+  it('shows spinner when loading even if previous events exist', () => {
+    mockStore.connected.set(true);
+    mockStore.events.set([mockEvent]);
+    mockStore.isLoading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ion-spinner')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('app-event-card').length).toBe(0);
+  });
+
   it('shows the connected email and a disconnect action', () => {
     mockStore.connected.set(true);
     mockStore.email.set('user@gmail.com');

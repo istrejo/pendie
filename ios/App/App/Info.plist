@@ -54,7 +54,6 @@
                 <key>CFBundleURLSchemes</key>
                 <array>
                     <string>com.googleusercontent.apps.486844698196-814ehanrvd7hfv0qekfc90verb20r8qm</string>
-                    <string>com.istrejo.pendie</string>
                 </array>
             </dict>
         </array>
