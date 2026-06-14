@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { IonIcon, IonSkeletonText } from '@ionic/angular/standalone';
-import { ModalController } from '@ionic/angular';
+import { AlertController, ModalController } from '@ionic/angular';
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { addOutline } from 'ionicons/icons';
@@ -29,6 +29,7 @@ import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet
 export class TasksSectionComponent {
   store = inject(TasksStore);
   private modal = inject(ModalController);
+  private alert = inject(AlertController);
   private injector = inject(Injector);
 
   isDragging = signal(false);
@@ -89,6 +90,22 @@ export class TasksSectionComponent {
       this.store.setEditingTask(task);
       this.openSheet();
     }
+  }
+
+  async onDelete(id: string): Promise<void> {
+    const alert = await this.alert.create({
+      header: 'Delete task',
+      message: 'This action cannot be undone.',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: () => this.store.deleteTask(id),
+        },
+      ],
+    });
+    await alert.present();
   }
 
   onDragStart(): void { this.isDragging.set(true); }

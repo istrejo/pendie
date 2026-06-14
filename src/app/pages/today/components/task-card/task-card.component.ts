@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline } from 'ionicons/icons';
+import { checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline, trashOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
 
 @Component({
@@ -18,13 +18,14 @@ export class TaskCardComponent {
   draggable = input<boolean>(false);
   toggled = output<string>();
   selected = output<string>();
+  deleted = output<string>();
 
   toggleIcon = computed(() =>
     this.task().is_completed ? 'checkmark-circle' : 'ellipse-outline'
   );
 
   constructor() {
-    addIcons({ checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline });
+    addIcons({ checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline, trashOutline });
   }
 
   onToggle(): void {
@@ -33,5 +34,10 @@ export class TaskCardComponent {
 
   onSelect(): void {
     this.selected.emit(this.task().id);
+  }
+
+  onDelete(event: Event): void {
+    event.stopPropagation();
+    this.deleted.emit(this.task().id);
   }
 }

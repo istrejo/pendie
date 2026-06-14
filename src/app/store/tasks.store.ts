@@ -104,6 +104,16 @@ export const TasksStore = signalStore(
       }
     },
 
+    async deleteTask(id: string): Promise<void> {
+      const snapshot = store.tasks();
+      patchState(store, { tasks: snapshot.filter(t => t.id !== id) });
+      try {
+        await tasksService.deleteTask(id);
+      } catch (e) {
+        patchState(store, { tasks: snapshot, error: String(e) });
+      }
+    },
+
     async reorderTasks(reorderedTasks: Task[]): Promise<void> {
       const withPositions = reorderedTasks.map((t, i) => ({ ...t, position: i }));
       patchState(store, { tasks: withPositions });

@@ -58,3 +58,23 @@
   --box-shadow: 0px -10px 25px -5px rgba(0, 0, 0, 0.15);
   align-items: flex-end;
 }
+
+.dark ion-alert {
+  --background: var(--color-surface-container);
+
+  .alert-title {
+    color: var(--color-on-surface);
+  }
+
+  .alert-message {
+    color: var(--color-on-surface-variant);
+  }
+
+  .alert-button {
+    color: var(--ion-color-primary);
+
+    &.alert-button-role-destructive {
+      color: var(--ion-color-danger);
+    }
+  }
+}

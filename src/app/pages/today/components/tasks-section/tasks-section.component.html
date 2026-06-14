@@ -24,6 +24,7 @@
         [task]="task"
         (toggled)="onToggle($event)"
         (selected)="onEdit($event)"
+        (deleted)="onDelete($event)"
         (cdkDragStarted)="onDragStart()"
         (cdkDragEnded)="onDragEnd()" />
     }
