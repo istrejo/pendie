@@ -11,4 +11,5 @@ export interface ScheduleEvent {
   locationType: EventLocationType;
   locationDetail: string;
   colorRole: EventColorRole;
+  meetUrl?: string;
 }

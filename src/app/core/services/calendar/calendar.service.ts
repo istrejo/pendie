@@ -116,6 +116,11 @@ export class CalendarService {
       locationType: isMeet ? 'meet' : 'location',
       locationDetail: isMeet ? 'Google Meet' : (event.location ?? ''),
       colorRole: colorRoleFor(event.id),
+      meetUrl: event.hangoutLink ?? undefined,
     };
+  }
+
+  openMeetUrl(url: string): void {
+    window.open(url, '_system');
   }
 }

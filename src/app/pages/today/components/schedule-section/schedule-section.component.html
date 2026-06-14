@@ -21,7 +21,7 @@
 } @else {
   <div class="events-list">
     @for (event of calendarStore.events(); track event.id) {
-      <app-event-card [event]="event" />
+      <app-event-card [event]="event" (meetTapped)="onMeetTapped($event)" />
     }
   </div>
 }
