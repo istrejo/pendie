@@ -17,6 +17,7 @@ import { addOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
 import { TaskCardComponent } from '../task-card/task-card.component';
 import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet.component';
+import { TasksSectionService } from './services/tasks-section.service';
 
 @Component({
   selector: 'app-tasks-section',
@@ -25,9 +26,11 @@ import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonIcon, IonSkeletonText, TaskCardComponent, CdkDropList, CdkDrag],
+  providers: [TasksSectionService],
 })
 export class TasksSectionComponent {
   store = inject(TasksStore);
+  private sectionService = inject(TasksSectionService);
   private modal = inject(ModalController);
   private alert = inject(AlertController);
 
@@ -39,30 +42,11 @@ export class TasksSectionComponent {
   }
 
   onToggle(id: string): void {
-    const task = this.store.todayTasks().find((t) => t.id === id);
-    const newState = task ? !task.is_completed : true;
-    this.store.toggleTaskCompletion(id);
-    if (task?.subtasks?.length) {
-      this.store.setAllSubtasksCompletion(id, newState);
-    }
+    this.sectionService.handleTaskToggle(id);
   }
 
-  onSubtaskToggle(
-    parentId: string,
-    subtaskId: string,
-    currentState: boolean,
-  ): void {
-    this.store.toggleSubtaskCompletion(parentId, subtaskId, currentState);
-
-    // patchState is sync — read updated subtask state immediately
-    const parent = this.store.todayTasks().find((t) => t.id === parentId);
-    const subtasks = parent?.subtasks ?? [];
-    if (!subtasks.length) return;
-
-    const allComplete = subtasks.every((s) => s.is_completed);
-    if (allComplete !== parent!.is_completed) {
-      this.store.toggleTaskCompletion(parentId);
-    }
+  onSubtaskToggle(parentId: string, subtaskId: string, currentState: boolean): void {
+    this.sectionService.handleSubtaskToggle(parentId, subtaskId, currentState);
   }
 
   onEdit(id: string): void {
@@ -92,6 +76,7 @@ export class TasksSectionComponent {
   onDragStart(): void {
     this.isDragging.set(true);
   }
+
   onDragEnd(): void {
     this.isDragging.set(false);
   }
@@ -115,19 +100,6 @@ export class TasksSectionComponent {
     await modal.present();
     await modal.onWillDismiss();
     this.store.setEditingTask(null);
-    await this.store.silentRefresh(this.store.selectedDate());
-    this.store.preserveDisplayOrder(currentOrder);
-    this.reconcileParentCompletion();
-  }
-
-  private reconcileParentCompletion(): void {
-    for (const task of this.store.todayTasks()) {
-      const subtasks = task.subtasks ?? [];
-      if (!subtasks.length) continue;
-      const allComplete = subtasks.every((s) => s.is_completed);
-      if (allComplete !== task.is_completed) {
-        this.store.toggleTaskCompletion(task.id);
-      }
-    }
+    await this.sectionService.afterSheetDismiss(currentOrder);
   }
 }
