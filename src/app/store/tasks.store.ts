@@ -77,6 +77,57 @@ export const TasksStore = signalStore(
       }
     },
 
+    async toggleSubtaskCompletion(parentId: string, subtaskId: string, currentState: boolean): Promise<void> {
+      patchState(store, {
+        tasks: store.tasks().map((t) =>
+          t.id === parentId
+            ? { ...t, subtasks: (t.subtasks ?? []).map((s) => s.id === subtaskId ? { ...s, is_completed: !currentState } : s) }
+            : t
+        ),
+      });
+
+      try {
+        await tasksService.toggleCompletion(subtaskId, currentState);
+      } catch {
+        patchState(store, {
+          tasks: store.tasks().map((t) =>
+            t.id === parentId
+              ? { ...t, subtasks: (t.subtasks ?? []).map((s) => s.id === subtaskId ? { ...s, is_completed: currentState } : s) }
+              : t
+          ),
+        });
+      }
+    },
+
+    async setAllSubtasksCompletion(parentId: string, isCompleted: boolean): Promise<void> {
+      const parent = store.tasks().find((t) => t.id === parentId);
+      if (!parent?.subtasks?.length) return;
+
+      const snapshot = parent.subtasks;
+
+      patchState(store, {
+        tasks: store.tasks().map((t) =>
+          t.id === parentId
+            ? { ...t, subtasks: snapshot.map((s) => ({ ...s, is_completed: isCompleted })) }
+            : t
+        ),
+      });
+
+      try {
+        await Promise.all(
+          snapshot
+            .filter((s) => s.is_completed !== isCompleted)
+            .map((s) => tasksService.toggleCompletion(s.id, s.is_completed))
+        );
+      } catch {
+        patchState(store, {
+          tasks: store.tasks().map((t) =>
+            t.id === parentId ? { ...t, subtasks: snapshot } : t
+          ),
+        });
+      }
+    },
+
     async updateTask(id: string, dto: Partial<CreateTaskDto>): Promise<void> {
       patchState(store, { isCreating: true });
       try {

@@ -19,6 +19,17 @@ export class TaskCardComponent {
   toggled = output<string>();
   selected = output<string>();
   deleted = output<string>();
+  subtaskToggled = output<{ subtaskId: string; currentState: boolean }>();
+
+  subtasks = computed(() => this.task().subtasks ?? []);
+  hasSubtasks = computed(() => this.subtasks().length > 0);
+  completedCount = computed(() => this.subtasks().filter((s) => s.is_completed).length);
+  allComplete = computed(() => this.hasSubtasks() && this.completedCount() === this.subtasks().length);
+  progressOffset = computed(() => {
+    const circumference = 2 * Math.PI * 14;
+    if (!this.hasSubtasks()) return circumference;
+    return circumference * (1 - this.completedCount() / this.subtasks().length);
+  });
 
   toggleIcon = computed(() =>
     this.task().is_completed ? 'checkmark-circle' : 'ellipse-outline'
@@ -39,5 +50,9 @@ export class TaskCardComponent {
   onDelete(event: Event): void {
     event.stopPropagation();
     this.deleted.emit(this.task().id);
+  }
+
+  onSubtaskToggle(subtaskId: string, currentState: boolean): void {
+    this.subtaskToggled.emit({ subtaskId, currentState });
   }
 }

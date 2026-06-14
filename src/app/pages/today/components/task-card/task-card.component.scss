@@ -4,7 +4,8 @@
   border-radius: var(--radius-md);
   padding: 12px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   gap: var(--spacing-md);
   transition: background 150ms ease;
 
@@ -40,8 +41,55 @@
     }
   }
 
+  .progress-ring {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+    margin-top: 2px;
+    overflow: visible;
+
+    .track {
+      fill: none;
+      stroke: var(--color-outline-variant);
+      stroke-width: 2.5;
+    }
+
+    .progress-arc {
+      fill: none;
+      stroke: var(--ion-color-primary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 87.96;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: rotate(-90deg);
+      transition: stroke-dashoffset 300ms ease;
+    }
+
+    .check-mark {
+      fill: none;
+      stroke: var(--ion-color-primary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 200ms ease;
+
+      &.visible {
+        opacity: 1;
+        transition-delay: 280ms;
+      }
+    }
+
+    &.all-complete {
+      animation: ring-pulse 400ms ease 280ms both;
+    }
+  }
+
   .task-body {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -103,4 +151,39 @@
       color: var(--ion-color-danger);
     }
   }
+
+  .subtask-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    // indent to align with task title (checkbox width + gap)
+    padding-left: calc(24px + var(--spacing-md));
+  }
+
+  .subtask-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    span {
+      font-size: 14px;
+      color: var(--color-on-surface-variant);
+      transition: opacity 150ms ease;
+
+      &.strikethrough {
+        text-decoration: line-through;
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+@keyframes ring-pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
 }

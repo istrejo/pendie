@@ -45,6 +45,7 @@ export class TasksSectionComponent {
   onToggle(id: string): void {
     // FLIP — First: snapshot positions keyed by task id
     const tasks = this.store.todayTasks();
+    const task = tasks.find((t) => t.id === id);
     const refs = this.taskCardRefs.toArray();
     const positions = new Map<string, DOMRect>();
     refs.forEach((ref, i) => {
@@ -52,7 +53,12 @@ export class TasksSectionComponent {
       if (taskId) positions.set(taskId, ref.nativeElement.getBoundingClientRect());
     });
 
+    const newState = task ? !task.is_completed : true;
     this.store.toggleTaskCompletion(id);
+
+    if (task?.subtasks?.length) {
+      this.store.setAllSubtasksCompletion(id, newState);
+    }
 
     // FLIP — Last / Invert / Play after Angular updates the DOM
     afterNextRender(() => {
@@ -82,6 +88,10 @@ export class TasksSectionComponent {
         }
       });
     }, { injector: this.injector });
+  }
+
+  onSubtaskToggle(parentId: string, subtaskId: string, currentState: boolean): void {
+    this.store.toggleSubtaskCompletion(parentId, subtaskId, currentState);
   }
 
   onEdit(id: string): void {
