@@ -1,4 +1,9 @@
-<div class="event-card" [style.border-left-color]="borderColor()">
+<div
+  class="event-card"
+  [style.border-left-color]="borderColor()"
+  [style.cursor]="event().meetUrl ? 'pointer' : 'default'"
+  (click)="onCardClick()"
+>
   <div class="event-header">
     <span class="event-title">{{ event().title }}</span>
     <span class="event-time">{{ event().time }}</span>

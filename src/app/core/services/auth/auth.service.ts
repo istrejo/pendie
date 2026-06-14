@@ -4,7 +4,7 @@ import {Capacitor} from '@capacitor/core';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 
 
-const GOOGLE_WEB_CLIENT_ID = '486844698196-tfujscr22tek22j3npdkqi6eqvs35mqk.apps.googleusercontent.com';
+const GOOGLE_WEB_CLIENT_ID = '486844698196-4bi8in3k5dsugqqi63gub7g89f6p3ffd.apps.googleusercontent.com';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

@@ -1,21 +1,35 @@
-<div
-  class="tasks-list"
-  [class.is-dragging]="isDragging()"
-  cdkDropList
-  (cdkDropListDropped)="onDrop($event)">
-  @for (task of store.todayTasks(); track task.id) {
-    <app-task-card
-      cdkDrag
-      [cdkDragDisabled]="task.is_completed"
-      [draggable]="!task.is_completed"
-      [task]="task"
-      (toggled)="onToggle($event)"
-      (selected)="onEdit($event)"
-      (cdkDragStarted)="onDragStart()"
-      (cdkDragEnded)="onDragEnd()" />
-  }
-</div>
-<button class="add-task-btn" (click)="openSheet()">
-  <ion-icon name="add-outline"></ion-icon>
-  Add task
-</button>
+@if (store.isLoading()) {
+  <div class="tasks-skeleton">
+    @for (item of skeletonItems; track item) {
+      <div class="skeleton-card">
+        <div class="skeleton-checkbox"></div>
+        <div class="skeleton-body">
+          <ion-skeleton-text animated class="skeleton-title"></ion-skeleton-text>
+          <ion-skeleton-text animated class="skeleton-meta"></ion-skeleton-text>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div
+    class="tasks-list"
+    [class.is-dragging]="isDragging()"
+    cdkDropList
+    (cdkDropListDropped)="onDrop($event)">
+    @for (task of store.todayTasks(); track task.id) {
+      <app-task-card
+        cdkDrag
+        [cdkDragDisabled]="task.is_completed"
+        [draggable]="!task.is_completed"
+        [task]="task"
+        (toggled)="onToggle($event)"
+        (selected)="onEdit($event)"
+        (cdkDragStarted)="onDragStart()"
+        (cdkDragEnded)="onDragEnd()" />
+    }
+  </div>
+  <button class="add-task-btn" (click)="openSheet()">
+    <ion-icon name="add-outline"></ion-icon>
+    Add task
+  </button>
+}

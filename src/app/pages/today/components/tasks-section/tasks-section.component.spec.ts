@@ -11,8 +11,10 @@ describe('TasksSectionComponent', () => {
   let storeSpy: jasmine.SpyObj<{
     todayTasks: ReturnType<typeof signal<never[]>>;
     selectedDate: ReturnType<typeof signal<Date>>;
+    isLoading: ReturnType<typeof signal<boolean>>;
     loadTasksForDate: jasmine.Spy;
     toggleTaskCompletion: jasmine.Spy;
+    setEditingTask: jasmine.Spy;
   }>;
   let modalCtrlSpy: jasmine.SpyObj<ModalController>;
 
@@ -32,8 +34,10 @@ describe('TasksSectionComponent', () => {
     storeSpy = {
       todayTasks: signal([]),
       selectedDate: signal(selectedDate),
+      isLoading: signal(false),
       loadTasksForDate: jasmine.createSpy('loadTasksForDate').and.returnValue(Promise.resolve()),
       toggleTaskCompletion: jasmine.createSpy('toggleTaskCompletion').and.returnValue(Promise.resolve()),
+      setEditingTask: jasmine.createSpy('setEditingTask'),
     } as unknown as typeof storeSpy;
 
     modalCtrlSpy = jasmine.createSpyObj('ModalController', ['create']);
@@ -76,14 +80,15 @@ describe('TasksSectionComponent', () => {
     expect(storeSpy.loadTasksForDate).toHaveBeenCalledWith(selectedDate);
   }));
 
-  // 14. After modal dismisses with other role, does NOT call store.loadTasksForDate
-  it('does NOT reload tasks after modal dismisses with non-confirm role', fakeAsync(() => {
+  // 14. After modal dismisses with any role, clears the editing task and reloads
+  it('clears the editing task and reloads after modal dismisses with non-confirm role', fakeAsync(() => {
     const modalMock = makeModalMock('backdrop');
     modalCtrlSpy.create.and.returnValue(Promise.resolve(modalMock));
 
     component.openSheet();
     tick();
 
-    expect(storeSpy.loadTasksForDate).not.toHaveBeenCalled();
+    expect(storeSpy.setEditingTask).toHaveBeenCalledWith(null);
+    expect(storeSpy.loadTasksForDate).toHaveBeenCalledWith(selectedDate);
   }));
 });

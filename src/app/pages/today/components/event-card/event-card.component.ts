@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { videocamOutline, locationOutline } from 'ionicons/icons';
@@ -14,6 +14,7 @@ import { ScheduleEvent } from '../../../../core/models/schedule-event.model';
 })
 export class EventCardComponent {
   event = input.required<ScheduleEvent>();
+  meetTapped = output<string>();
 
   borderColor = computed(() => {
     switch (this.event().colorRole) {
@@ -36,5 +37,10 @@ export class EventCardComponent {
 
   constructor() {
     addIcons({ videocamOutline, locationOutline });
+  }
+
+  onCardClick(): void {
+    const url = this.event().meetUrl;
+    if (url) this.meetTapped.emit(url);
   }
 }

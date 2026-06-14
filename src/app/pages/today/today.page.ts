@@ -15,6 +15,7 @@ import { DatePickerModalComponent } from './components/date-picker-modal/date-pi
 import { TodayEmptyStateComponent } from './components/today-empty-state/today-empty-state.component';
 import { HabitsStore } from '../../store/habits.store';
 import { TasksStore } from '../../store/tasks.store';
+import { CalendarStore } from '../../store/calendar.store';
 
 @Component({
   selector: 'app-today',
@@ -45,6 +46,7 @@ export class TodayPage {
 
   private habitsStore = inject(HabitsStore);
   private tasksStore = inject(TasksStore);
+  private calendarStore = inject(CalendarStore);
   private popoverCtrl = inject(PopoverController);
   private router = inject(Router);
 
@@ -60,17 +62,26 @@ export class TodayPage {
     () =>
       !this.tasksStore.isLoading() &&
       !this.habitsStore.isLoading() &&
+      !this.calendarStore.isLoading() &&
       this.tasksStore.todayTasks().length === 0 &&
-      this.habitsStore.todayHabits().length === 0
+      this.habitsStore.todayHabits().length === 0 &&
+      this.calendarStore.events().length === 0
   );
 
   constructor() {
     addIcons({ calendarOutline, leafOutline, checkboxOutline, addOutline });
 
+    this.calendarStore.checkStatus();
+    this.handleCalendarReturn();
+
     effect(() => {
       const date = this.selectedDate();
       this.habitsStore.loadHabitsForDate(date);
       this.tasksStore.loadTasksForDate(date);
+      // Wait for the connection status check so disconnected users skip the fetch
+      if (this.calendarStore.statusChecked()) {
+        this.calendarStore.loadEventsForDate(date);
+      }
     });
   }
 
@@ -79,8 +90,22 @@ export class TodayPage {
     await Promise.all([
       this.habitsStore.loadHabitsForDate(date),
       this.tasksStore.loadTasksForDate(date),
+      this.calendarStore.loadEventsForDate(date),
     ]);
     (event.target as HTMLIonRefresherElement).complete();
+  }
+
+  private handleCalendarReturn(): void {
+    const params = new URLSearchParams(window.location.search);
+    const calendarParam = params.get('calendar');
+    if (!calendarParam) return;
+
+    if (calendarParam === 'connected') {
+      void this.calendarStore.markConnected();
+    } else if (calendarParam === 'error') {
+      this.calendarStore.setError(params.get('reason') ?? 'calendar_connection_failed');
+    }
+    void this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
   async openDatePicker(event: MouseEvent): Promise<void> {
