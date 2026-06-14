@@ -1,26 +1,31 @@
 <div class="task-card" [class.completed]="task().is_completed">
-
   @if (hasSubtasks()) {
     <svg
       class="progress-ring"
       [class.all-complete]="allComplete()"
       viewBox="0 0 36 36"
-      (click)="onToggle()">
+      (click)="onToggle()"
+    >
       <circle class="track" cx="18" cy="18" r="14" />
       <circle
         class="progress-arc"
-        cx="18" cy="18" r="14"
-        [style.stroke-dashoffset]="progressOffset()" />
+        cx="18"
+        cy="18"
+        r="14"
+        [style.stroke-dashoffset]="progressOffset()"
+      />
       <path
         class="check-mark"
         [class.visible]="allComplete()"
-        d="M11 19 l5 5 l9-10" />
+        d="M11 19 l5 5 l9-10"
+      />
     </svg>
   } @else {
     <ion-checkbox
       class="task-toggle"
       [checked]="task().is_completed"
-      (ionChange)="onToggle()">
+      (ionChange)="onToggle()"
+    >
     </ion-checkbox>
   }
 
@@ -32,7 +37,7 @@
       <span class="task-description">{{ task().description }}</span>
     }
     <div class="task-meta">
-      @if (task().priority === 'high') {
+      @if (task().priority === "high") {
         <span class="priority-badge">High Priority</span>
       }
       @if (task().tag) {
@@ -60,12 +65,12 @@
         <li class="subtask-row" [class.completed]="sub.is_completed">
           <ion-checkbox
             [checked]="sub.is_completed"
-            (ionChange)="onSubtaskToggle(sub.id, sub.is_completed)">
+            (ionChange)="onSubtaskToggle(sub.id, sub.is_completed)"
+          >
           </ion-checkbox>
           <span [class.strikethrough]="sub.is_completed">{{ sub.title }}</span>
         </li>
       }
     </ul>
   }
-
 </div>
