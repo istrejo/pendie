@@ -9,3 +9,43 @@
   font-size: 14px;
   margin: 0;
 }
+
+.connect-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.connect-error {
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  margin: 0;
+}
+
+.schedule-spinner {
+  display: block;
+  margin: var(--spacing-sm) auto;
+}
+
+.connection-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--spacing-sm);
+}
+
+.connected-email {
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+}
+
+.disconnect-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}

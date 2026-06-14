@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_connections: {
+        Row: {
+          access_expires_at: string | null
+          access_token: string | null
+          created_at: string
+          google_email: string | null
+          provider: string
+          refresh_token: string
+          scopes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_expires_at?: string | null
+          access_token?: string | null
+          created_at?: string
+          google_email?: string | null
+          provider?: string
+          refresh_token: string
+          scopes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_expires_at?: string | null
+          access_token?: string | null
+          created_at?: string
+          google_email?: string | null
+          provider?: string
+          refresh_token?: string
+          scopes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           color: string | null
@@ -160,6 +196,27 @@ export type Database = {
           },
         ]
       }
+      oauth_states: {
+        Row: {
+          created_at: string
+          platform: string
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          platform: string
+          state?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          platform?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -283,7 +340,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      calendar_connection_status: {
+        Row: {
+          created_at: string | null
+          google_email: string | null
+          provider: string | null
+          scopes: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          google_email?: string | null
+          provider?: string | null
+          scopes?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          google_email?: string | null
+          provider?: string | null
+          scopes?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_tasks_for_date: { Args: { p_date: string }; Returns: Json }

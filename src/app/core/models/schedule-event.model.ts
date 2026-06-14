@@ -4,6 +4,9 @@ export type EventLocationType = 'meet' | 'location';
 export interface ScheduleEvent {
   id: string;
   title: string;
+  start: string;
+  end: string;
+  isAllDay: boolean;
   time: string;
   locationType: EventLocationType;
   locationDetail: string;
