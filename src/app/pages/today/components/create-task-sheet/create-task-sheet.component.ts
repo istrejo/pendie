@@ -118,6 +118,7 @@ export class CreateTaskSheetComponent implements OnInit {
       for (const sub of t.subtasks ?? []) {
         this.subtasks.push(this.makeSubtaskGroup(sub.id, sub.title, sub.is_completed));
       }
+      this.form.markAsPristine();
     }
   }
 

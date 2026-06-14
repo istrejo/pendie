@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline, trashOutline } from 'ionicons/icons';
+import { pricetagOutline, reorderTwoOutline, trashOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
 
 @Component({
@@ -24,19 +24,19 @@ export class TaskCardComponent {
   subtasks = computed(() => this.task().subtasks ?? []);
   hasSubtasks = computed(() => this.subtasks().length > 0);
   completedCount = computed(() => this.subtasks().filter((s) => s.is_completed).length);
-  allComplete = computed(() => this.hasSubtasks() && this.completedCount() === this.subtasks().length);
+  allComplete = computed(() =>
+    this.hasSubtasks()
+      ? this.completedCount() === this.subtasks().length
+      : this.task().is_completed
+  );
   progressOffset = computed(() => {
     const circumference = 2 * Math.PI * 14;
-    if (!this.hasSubtasks()) return circumference;
+    if (!this.hasSubtasks()) return this.task().is_completed ? 0 : circumference;
     return circumference * (1 - this.completedCount() / this.subtasks().length);
   });
 
-  toggleIcon = computed(() =>
-    this.task().is_completed ? 'checkmark-circle' : 'ellipse-outline'
-  );
-
   constructor() {
-    addIcons({ checkmarkCircle, ellipseOutline, pricetagOutline, reorderTwoOutline, trashOutline });
+    addIcons({ pricetagOutline, reorderTwoOutline, trashOutline });
   }
 
   onToggle(): void {
