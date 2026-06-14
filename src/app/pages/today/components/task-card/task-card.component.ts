@@ -1,8 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { pricetagOutline, reorderTwoOutline, trashOutline } from 'ionicons/icons';
+import {
+  pricetagOutline,
+  reorderTwoOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
 import { ProgressRingComponent } from '../../../../shared/components/progress-ring/progress-ring.component';
 
@@ -24,7 +34,9 @@ export class TaskCardComponent {
 
   subtasks = computed(() => this.task().subtasks ?? []);
   hasSubtasks = computed(() => this.subtasks().length > 0);
-  completedCount = computed(() => this.subtasks().filter((s) => s.is_completed).length);
+  completedCount = computed(
+    () => this.subtasks().filter((s) => s.is_completed).length,
+  );
   progress = computed(() => {
     if (!this.hasSubtasks()) return this.task().is_completed ? 1 : 0;
     return this.completedCount() / this.subtasks().length;

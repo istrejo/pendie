@@ -150,6 +150,13 @@ addIcons({ checkmark, close });
 | App-wide interface | `core/models/` |
 | Shared state store | `store/` |
 
+## Documentation
+
+- Classes with non-obvious purpose → one-line JSDoc on the class.
+- Complex methods (multi-step logic, domain rules, non-obvious side effects) → concise JSDoc. One sentence per method; two max.
+- Simple getters, trivial wrappers, self-explanatory names → no comment.
+- Never describe WHAT the code does — only WHY or the non-obvious constraint.
+
 ## Ionic-specific
 
 - Layout handled by Ionic components (`ion-header`, `ion-content`, `ion-tabs`, `ion-menu`) — no `layout/` folder needed.
