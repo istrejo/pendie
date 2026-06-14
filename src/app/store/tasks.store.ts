@@ -56,23 +56,32 @@ export const TasksStore = signalStore(
       }
     },
 
+    async silentRefresh(date: Date): Promise<void> {
+      try {
+        const tasks = await tasksService.getTasksForDate(date);
+        patchState(store, { tasks });
+      } catch (e) {
+        patchState(store, { error: String(e) });
+      }
+    },
+
     async toggleTaskCompletion(taskId: string): Promise<void> {
       const current = store.tasks().find((t) => t.id === taskId);
       if (!current) return;
 
       patchState(store, {
-        tasks: sortTasks(store.tasks().map((t) =>
+        tasks: store.tasks().map((t) =>
           t.id === taskId ? { ...t, is_completed: !t.is_completed } : t
-        )),
+        ),
       });
 
       try {
         await tasksService.toggleCompletion(taskId, current.is_completed);
       } catch {
         patchState(store, {
-          tasks: sortTasks(store.tasks().map((t) =>
+          tasks: store.tasks().map((t) =>
             t.id === taskId ? { ...t, is_completed: current.is_completed } : t
-          )),
+          ),
         });
       }
     },
@@ -163,6 +172,13 @@ export const TasksStore = signalStore(
       } catch (e) {
         patchState(store, { tasks: snapshot, error: String(e) });
       }
+    },
+
+    preserveDisplayOrder(orderedIds: string[]): void {
+      const taskMap = new Map(store.tasks().map((t) => [t.id, t]));
+      const ordered = orderedIds.filter((id) => taskMap.has(id)).map((id) => taskMap.get(id)!);
+      const incoming = store.tasks().filter((t) => !orderedIds.includes(t.id));
+      patchState(store, { tasks: [...ordered, ...incoming] });
     },
 
     async reorderTasks(reorderedTasks: Task[]): Promise<void> {

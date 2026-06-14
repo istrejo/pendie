@@ -1,17 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   inject,
-  Injector,
-  QueryList,
-  ViewChildren,
-  afterNextRender,
   signal,
 } from '@angular/core';
 import { IonIcon, IonSkeletonText } from '@ionic/angular/standalone';
 import { AlertController, ModalController } from '@ionic/angular';
-import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import {
+  CdkDropList,
+  CdkDrag,
+  CdkDragDrop,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { addOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
@@ -30,68 +30,39 @@ export class TasksSectionComponent {
   store = inject(TasksStore);
   private modal = inject(ModalController);
   private alert = inject(AlertController);
-  private injector = inject(Injector);
 
   isDragging = signal(false);
   readonly skeletonItems = [1, 2, 3];
-
-  @ViewChildren(TaskCardComponent, { read: ElementRef })
-  private taskCardRefs!: QueryList<ElementRef<HTMLElement>>;
 
   constructor() {
     addIcons({ addOutline });
   }
 
   onToggle(id: string): void {
-    // FLIP — First: snapshot positions keyed by task id
-    const tasks = this.store.todayTasks();
-    const task = tasks.find((t) => t.id === id);
-    const refs = this.taskCardRefs.toArray();
-    const positions = new Map<string, DOMRect>();
-    refs.forEach((ref, i) => {
-      const taskId = tasks[i]?.id;
-      if (taskId) positions.set(taskId, ref.nativeElement.getBoundingClientRect());
-    });
-
+    const task = this.store.todayTasks().find((t) => t.id === id);
     const newState = task ? !task.is_completed : true;
     this.store.toggleTaskCompletion(id);
-
     if (task?.subtasks?.length) {
       this.store.setAllSubtasksCompletion(id, newState);
     }
-
-    // FLIP — Last / Invert / Play after Angular updates the DOM
-    afterNextRender(() => {
-      const newTasks = this.store.todayTasks();
-      const newRefs = this.taskCardRefs.toArray();
-      const moves: { el: HTMLElement; dy: number }[] = [];
-
-      newRefs.forEach((ref, i) => {
-        const taskId = newTasks[i]?.id;
-        if (!taskId) return;
-        const prev = positions.get(taskId);
-        if (!prev) return;
-        const curr = ref.nativeElement.getBoundingClientRect();
-        const dy = prev.top - curr.top;
-        if (dy !== 0) moves.push({ el: ref.nativeElement, dy });
-      });
-
-      for (const { el, dy } of moves) {
-        el.style.transition = 'none';
-        el.style.transform = `translateY(${dy}px)`;
-      }
-
-      requestAnimationFrame(() => {
-        for (const { el } of moves) {
-          el.style.transition = 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1)';
-          el.style.transform = '';
-        }
-      });
-    }, { injector: this.injector });
   }
 
-  onSubtaskToggle(parentId: string, subtaskId: string, currentState: boolean): void {
+  onSubtaskToggle(
+    parentId: string,
+    subtaskId: string,
+    currentState: boolean,
+  ): void {
     this.store.toggleSubtaskCompletion(parentId, subtaskId, currentState);
+
+    // patchState is sync — read updated subtask state immediately
+    const parent = this.store.todayTasks().find((t) => t.id === parentId);
+    const subtasks = parent?.subtasks ?? [];
+    if (!subtasks.length) return;
+
+    const allComplete = subtasks.every((s) => s.is_completed);
+    if (allComplete !== parent!.is_completed) {
+      this.store.toggleTaskCompletion(parentId);
+    }
   }
 
   onEdit(id: string): void {
@@ -118,8 +89,12 @@ export class TasksSectionComponent {
     await alert.present();
   }
 
-  onDragStart(): void { this.isDragging.set(true); }
-  onDragEnd(): void { this.isDragging.set(false); }
+  onDragStart(): void {
+    this.isDragging.set(true);
+  }
+  onDragEnd(): void {
+    this.isDragging.set(false);
+  }
 
   onDrop(event: CdkDragDrop<TaskViewModel[]>): void {
     if (event.previousIndex === event.currentIndex) return;
@@ -129,6 +104,7 @@ export class TasksSectionComponent {
   }
 
   async openSheet(): Promise<void> {
+    const currentOrder = this.store.todayTasks().map((t) => t.id);
     const modal = await this.modal.create({
       component: CreateTaskSheetComponent,
       initialBreakpoint: 1,
@@ -139,6 +115,19 @@ export class TasksSectionComponent {
     await modal.present();
     await modal.onWillDismiss();
     this.store.setEditingTask(null);
-    await this.store.loadTasksForDate(this.store.selectedDate());
+    await this.store.silentRefresh(this.store.selectedDate());
+    this.store.preserveDisplayOrder(currentOrder);
+    this.reconcileParentCompletion();
+  }
+
+  private reconcileParentCompletion(): void {
+    for (const task of this.store.todayTasks()) {
+      const subtasks = task.subtasks ?? [];
+      if (!subtasks.length) continue;
+      const allComplete = subtasks.every((s) => s.is_completed);
+      if (allComplete !== task.is_completed) {
+        this.store.toggleTaskCompletion(task.id);
+      }
+    }
   }
 }

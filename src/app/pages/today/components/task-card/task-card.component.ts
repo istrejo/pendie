@@ -4,6 +4,7 @@ import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { pricetagOutline, reorderTwoOutline, trashOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
+import { ProgressRingComponent } from '../../../../shared/components/progress-ring/progress-ring.component';
 
 @Component({
   selector: 'app-task-card',
@@ -11,7 +12,7 @@ import { TaskViewModel } from '../../../../store/tasks.store';
   styleUrls: ['task-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, IonCheckbox, CdkDragHandle],
+  imports: [IonIcon, IonCheckbox, CdkDragHandle, ProgressRingComponent],
 })
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();
@@ -24,15 +25,9 @@ export class TaskCardComponent {
   subtasks = computed(() => this.task().subtasks ?? []);
   hasSubtasks = computed(() => this.subtasks().length > 0);
   completedCount = computed(() => this.subtasks().filter((s) => s.is_completed).length);
-  allComplete = computed(() =>
-    this.hasSubtasks()
-      ? this.completedCount() === this.subtasks().length
-      : this.task().is_completed
-  );
-  progressOffset = computed(() => {
-    const circumference = 2 * Math.PI * 14;
-    if (!this.hasSubtasks()) return this.task().is_completed ? 0 : circumference;
-    return circumference * (1 - this.completedCount() / this.subtasks().length);
+  progress = computed(() => {
+    if (!this.hasSubtasks()) return this.task().is_completed ? 1 : 0;
+    return this.completedCount() / this.subtasks().length;
   });
 
   constructor() {

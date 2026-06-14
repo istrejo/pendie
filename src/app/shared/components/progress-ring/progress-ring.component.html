@@ -1,0 +1,15 @@
+<svg
+  class="progress-ring"
+  [class.all-complete]="isComplete()"
+  viewBox="0 0 36 36"
+  (click)="onClick()">
+  <circle class="track" cx="18" cy="18" r="14" />
+  <circle
+    class="progress-arc"
+    cx="18" cy="18" r="14"
+    [style.stroke-dashoffset]="offset()" />
+  <path
+    class="check-mark"
+    [class.visible]="isComplete()"
+    d="M11 19 l5 5 l9-10" />
+</svg>

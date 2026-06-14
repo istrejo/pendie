@@ -1,0 +1,51 @@
+.progress-ring {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-top: 2px;
+  overflow: visible;
+
+  .track {
+    fill: none;
+    stroke: var(--color-outline-variant);
+    stroke-width: 2.5;
+  }
+
+  .progress-arc {
+    fill: none;
+    stroke: var(--ion-color-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 87.96;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset 300ms ease;
+  }
+
+  .check-mark {
+    fill: none;
+    stroke: var(--ion-color-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 200ms ease;
+
+    &.visible {
+      opacity: 1;
+      transition-delay: 280ms;
+    }
+  }
+
+  &.all-complete {
+    animation: ring-pulse 400ms ease 280ms both;
+  }
+}
+
+@keyframes ring-pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
