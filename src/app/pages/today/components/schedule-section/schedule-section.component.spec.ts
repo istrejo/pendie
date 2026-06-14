@@ -18,6 +18,7 @@ const mockEvent: ScheduleEvent = {
 
 interface MockCalendarStore {
   connected: WritableSignal<boolean>;
+  statusChecked: WritableSignal<boolean>;
   email: WritableSignal<string | null>;
   events: WritableSignal<ScheduleEvent[]>;
   isLoading: WritableSignal<boolean>;
@@ -36,6 +37,7 @@ describe('ScheduleSectionComponent', () => {
     const events = signal<ScheduleEvent[]>([]);
     mockStore = {
       connected: signal(false),
+      statusChecked: signal(true),
       email: signal<string | null>(null),
       events,
       isLoading: signal(false),

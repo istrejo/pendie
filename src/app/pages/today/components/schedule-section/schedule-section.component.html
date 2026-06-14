@@ -1,4 +1,6 @@
-@if (!calendarStore.connected()) {
+@if (!calendarStore.statusChecked()) {
+  <ion-spinner name="dots" class="schedule-spinner"></ion-spinner>
+} @else if (!calendarStore.connected()) {
   <div class="connect-state">
     <p class="empty-state">Connect your Google Calendar to see your events here</p>
     <ion-button
