@@ -15,36 +15,36 @@
     <app-date-slider [(selectedDate)]="selectedDate" />
 
     @if (isEmptyState()) {
-      <app-today-empty-state
-        [isPast]="isPastDate()"
-        (addTask)="taskSection()?.openSheet()"
-        (browseHabits)="goToHabits()"
-        (backToToday)="resetToToday()"
-      />
+    <app-today-empty-state
+      [isPast]="isPastDate()"
+      (addTask)="taskSection()?.openSheet()"
+      (browseHabits)="goToHabits()"
+      (backToToday)="resetToToday()"
+    />
     } @else {
-      <app-collapsible-section
-        title="Schedule"
-        icon="calendar-outline"
-        iconColor="primary"
-      >
-        <app-schedule-section />
-      </app-collapsible-section>
+    <app-collapsible-section
+      title="Schedule"
+      icon="calendar-outline"
+      iconColor="primary"
+    >
+      <app-schedule-section />
+    </app-collapsible-section>
 
-      <app-collapsible-section
-        title="Habits"
-        icon="leaf-outline"
-        iconColor="secondary"
-      >
-        <app-habits-section />
-      </app-collapsible-section>
+    <app-collapsible-section
+      title="Tasks"
+      icon="checkbox-outline"
+      iconColor="primary"
+    >
+      <app-tasks-section />
+    </app-collapsible-section>
 
-      <app-collapsible-section
-        title="Tasks"
-        icon="checkbox-outline"
-        iconColor="primary"
-      >
-        <app-tasks-section />
-      </app-collapsible-section>
+    <app-collapsible-section
+      title="Habits"
+      icon="leaf-outline"
+      iconColor="secondary"
+    >
+      <app-habits-section />
+    </app-collapsible-section>
     }
   </div>
 </ion-content>
