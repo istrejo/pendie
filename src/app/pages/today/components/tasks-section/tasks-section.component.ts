@@ -4,7 +4,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { IonIcon, IonSkeletonText } from '@ionic/angular/standalone';
+import {
+  IonIcon, IonSkeletonText,
+  IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
+} from '@ionic/angular/standalone';
 import { AlertController, ModalController } from '@ionic/angular';
 import {
   CdkDropList,
@@ -13,7 +16,7 @@ import {
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { addOutline } from 'ionicons/icons';
+import { addOutline, trashOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
 import { TaskCardComponent } from '../task-card/task-card.component';
 import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet.component';
@@ -25,7 +28,11 @@ import { TasksSectionService } from './services/tasks-section.service';
   styleUrls: ['tasks-section.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, IonSkeletonText, TaskCardComponent, CdkDropList, CdkDrag],
+  imports: [
+    IonIcon, IonSkeletonText,
+    IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
+    TaskCardComponent, CdkDropList, CdkDrag,
+  ],
   providers: [TasksSectionService],
 })
 export class TasksSectionComponent {
@@ -38,7 +45,7 @@ export class TasksSectionComponent {
   readonly skeletonItems = [1, 2, 3];
 
   constructor() {
-    addIcons({ addOutline });
+    addIcons({ addOutline, trashOutline });
   }
 
   onToggle(id: string): void {

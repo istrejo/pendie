@@ -22,24 +22,19 @@
     </div>
   </div>
 
-  <button class="delete-btn" (click)="onDelete($event)">
-    <ion-icon name="trash-outline"></ion-icon>
-  </button>
-
-  @if (draggable()) {
-    <div class="drag-handle" cdkDragHandle>
-      <ion-icon name="reorder-two-outline"></ion-icon>
-    </div>
-  }
-
   @if (hasSubtasks()) {
     <ul class="subtask-list">
       @for (sub of subtasks(); track sub.id) {
-        <li class="subtask-row" [class.completed]="sub.is_completed">
-          <ion-checkbox
-            [checked]="sub.is_completed"
-            (ionChange)="onSubtaskToggle(sub.id, sub.is_completed)">
-          </ion-checkbox>
+        <li class="subtask-row">
+          <button
+            class="subtask-check"
+            [class.subtask-check--done]="sub.is_completed"
+            type="button"
+            (click)="onSubtaskToggle(sub.id, sub.is_completed)">
+            @if (sub.is_completed) {
+              <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+            }
+          </button>
           <span [class.strikethrough]="sub.is_completed">{{ sub.title }}</span>
         </li>
       }

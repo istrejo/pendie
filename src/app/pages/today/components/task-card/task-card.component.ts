@@ -5,14 +5,9 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonIcon, IonCheckbox } from '@ionic/angular/standalone';
-import { CdkDragHandle } from '@angular/cdk/drag-drop';
+import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import {
-  pricetagOutline,
-  reorderTwoOutline,
-  trashOutline,
-} from 'ionicons/icons';
+import { pricetagOutline, checkmarkOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
 import { ProgressRingComponent } from '../../../../shared/components/progress-ring/progress-ring.component';
 
@@ -22,14 +17,12 @@ import { ProgressRingComponent } from '../../../../shared/components/progress-ri
   styleUrls: ['task-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, IonCheckbox, CdkDragHandle, ProgressRingComponent],
+  imports: [IonIcon, ProgressRingComponent],
 })
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();
-  draggable = input<boolean>(false);
   toggled = output<string>();
   selected = output<string>();
-  deleted = output<string>();
   subtaskToggled = output<{ subtaskId: string; currentState: boolean }>();
 
   subtasks = computed(() => this.task().subtasks ?? []);
@@ -43,7 +36,7 @@ export class TaskCardComponent {
   });
 
   constructor() {
-    addIcons({ pricetagOutline, reorderTwoOutline, trashOutline });
+    addIcons({ pricetagOutline, checkmarkOutline });
   }
 
   onToggle(): void {
@@ -52,11 +45,6 @@ export class TaskCardComponent {
 
   onSelect(): void {
     this.selected.emit(this.task().id);
-  }
-
-  onDelete(event: Event): void {
-    event.stopPropagation();
-    this.deleted.emit(this.task().id);
   }
 
   onSubtaskToggle(subtaskId: string, currentState: boolean): void {

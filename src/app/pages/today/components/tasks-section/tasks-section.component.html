@@ -11,25 +11,33 @@
     }
   </div>
 } @else {
-  <div
+  <ion-list
     class="tasks-list"
     [class.is-dragging]="isDragging()"
     cdkDropList
     (cdkDropListDropped)="onDrop($event)">
     @for (task of store.todayTasks(); track task.id) {
-      <app-task-card
+      <ion-item-sliding
         cdkDrag
+        [cdkDragStartDelay]="{touch: 400, mouse: 0}"
         [cdkDragDisabled]="task.is_completed"
-        [draggable]="!task.is_completed"
-        [task]="task"
-        (toggled)="onToggle($event)"
-        (selected)="onEdit($event)"
-        (deleted)="onDelete($event)"
-        (subtaskToggled)="onSubtaskToggle(task.id, $event.subtaskId, $event.currentState)"
         (cdkDragStarted)="onDragStart()"
-        (cdkDragEnded)="onDragEnd()" />
+        (cdkDragEnded)="onDragEnd()">
+        <ion-item lines="none" class="task-item">
+          <app-task-card
+            [task]="task"
+            (toggled)="onToggle($event)"
+            (selected)="onEdit($event)"
+            (subtaskToggled)="onSubtaskToggle(task.id, $event.subtaskId, $event.currentState)" />
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="onDelete(task.id)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
     }
-  </div>
+  </ion-list>
   <button class="add-task-btn" (click)="openSheet()">
     <ion-icon name="add-outline"></ion-icon>
     Add task

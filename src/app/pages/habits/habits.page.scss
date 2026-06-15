@@ -17,6 +17,8 @@
 }
 
 .habit-list {
+  --background: transparent;
+  --ion-item-border-color: transparent;
   display: flex;
   flex-direction: column;
   gap: 10px;

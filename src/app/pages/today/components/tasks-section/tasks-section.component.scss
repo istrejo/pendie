@@ -1,8 +1,33 @@
 
 .tasks-list {
+  --background: transparent;
+  --ion-item-border-color: transparent;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 10px;
+}
+
+ion-item-sliding {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.task-item {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --inner-padding-end: 0;
+  --inner-padding-start: 0;
+  --background: transparent;
+  --border-width: 0;
+  --min-height: auto;
+}
+
+ion-item-options {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  overflow: hidden;
 }
 
 .add-task-btn {

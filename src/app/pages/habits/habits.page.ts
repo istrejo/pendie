@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { IonContent, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
@@ -19,6 +19,7 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
+    IonList,
     IonItem,
     IonItemSliding,
     IonItemOptions,
