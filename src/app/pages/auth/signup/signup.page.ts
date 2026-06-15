@@ -18,11 +18,10 @@ import { Router, RouterLink } from '@angular/router';
 import {
   IonContent,
   IonButton,
-  IonIcon,
   IonSpinner,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { lockClosedOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
+import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { AuthService } from '@core/services/auth/auth.service';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 
@@ -34,7 +33,6 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
   imports: [
     IonContent,
     IonButton,
-    IonIcon,
     IonSpinner,
     ReactiveFormsModule,
     RouterLink,
@@ -59,7 +57,7 @@ export class SignupPage implements OnInit {
   }>;
 
   constructor() {
-    addIcons({ lockClosedOutline, eyeOutline, eyeOffOutline });
+    addIcons({ eyeOutline, eyeOffOutline });
   }
 
   ngOnInit(): void {

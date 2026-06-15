@@ -25,13 +25,20 @@ ion-content {
 
 .brand-logo {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
   color: var(--ion-color-primary);
   margin-bottom: var(--spacing-sm);
 
-  ion-icon {
-    font-size: 32px;
+  .logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+  }
+
+  .logo-dark {
+    display: none;
   }
 
   h1 {
@@ -41,6 +48,11 @@ ion-content {
     letter-spacing: -0.02em;
     margin: 0;
   }
+}
+
+:host-context(body.dark) .brand-logo {
+  .logo-light { display: none; }
+  .logo-dark  { display: block; }
 }
 
 .brand-header h2 {
