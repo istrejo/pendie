@@ -120,13 +120,18 @@ export class HabitsService {
     const start = toLocalDateString(startDate);
     const end = toLocalDateString(endDate);
 
-    const [habitsRes, logsRes] = await Promise.all([
-      supabase.from('habits').select('id', { count: 'exact', head: true }).eq('is_active', true),
-      supabase.from('habit_logs').select('completed_date').gte('completed_date', start).lte('completed_date', end),
-    ]);
+    const habitsRes = await supabase.from('habits').select('id').eq('is_active', true);
+    const activeIds = (habitsRes.data ?? []).map(h => h.id);
+    const totalHabits = activeIds.length;
 
-    const totalHabits = habitsRes.count ?? 0;
     if (totalHabits === 0) return WEEK_DAY_LABELS.map(day => ({ day, pct: 0 }));
+
+    const logsRes = await supabase
+      .from('habit_logs')
+      .select('completed_date')
+      .gte('completed_date', start)
+      .lte('completed_date', end)
+      .in('habit_id', activeIds);
 
     const countByDate = new Map<string, number>();
     for (const log of logsRes.data ?? []) {
