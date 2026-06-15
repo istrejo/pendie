@@ -44,7 +44,7 @@ export class HabitsService {
     const dateStr = toLocalDateString(date);
 
     const [habitsRes, logsRes] = await Promise.all([
-      supabase.from('habits').select('*').eq('is_active', true).order('created_at', { ascending: true }),
+      supabase.from('habits').select('*').eq('is_active', true).order('position', { ascending: true, nullsFirst: false }),
       supabase.from('habit_logs').select('id, habit_id').eq('completed_date', dateStr),
     ]);
 
@@ -101,6 +101,14 @@ export class HabitsService {
 
     if (error) throw error;
     return data;
+  }
+
+  async reorderHabits(updates: Array<{ id: string; position: number }>): Promise<void> {
+    const results = await Promise.all(
+      updates.map(u => supabase.from('habits').update({ position: u.position }).eq('id', u.id))
+    );
+    const failure = results.find(r => r.error);
+    if (failure?.error) throw failure.error;
   }
 
   async deactivateHabit(id: string): Promise<void> {

@@ -35,6 +35,7 @@ const MOCK_HABIT: Habit = {
   description: null,
   scheduled_time: null,
   category_id: null,
+  position: null,
 };
 
 describe('HabitsService', () => {

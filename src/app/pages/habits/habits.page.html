@@ -22,9 +22,17 @@
       <p class="state-text">Loading habits...</p>
     </div>
     } @else {
-    <div class="habit-list">
+    <div
+      class="habit-list"
+      [class.is-dragging]="isDragging()"
+      cdkDropList
+      (cdkDropListDropped)="onDrop($event)">
       @for (habit of habitsStore.todayHabits(); track habit.id) {
-      <ion-item-sliding>
+      <ion-item-sliding
+        cdkDrag
+        [cdkDragStartDelay]="{touch: 400, mouse: 0}"
+        (cdkDragStarted)="onDragStart()"
+        (cdkDragEnded)="onDragEnd()">
         <ion-item lines="none" class="habit-item">
           <app-habit-card
             [habit]="habit"

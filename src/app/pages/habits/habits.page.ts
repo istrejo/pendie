@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { IonContent, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
+import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { addOutline, trashOutline } from 'ionicons/icons';
 import { HabitsStore } from '../../store/habits.store';
+import { HabitWithCompletion } from '../../core/services/habits/habits.service';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { WeeklyProgressChartComponent } from './components/weekly-progress-chart/weekly-progress-chart.component';
 import { HabitCardComponent } from './components/habit-card/habit-card.component';
@@ -22,6 +24,8 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
     IonItemOptions,
     IonItemOption,
     IonIcon,
+    CdkDropList,
+    CdkDrag,
     AppHeaderComponent,
     WeeklyProgressChartComponent,
     HabitCardComponent,
@@ -30,6 +34,8 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
 export class HabitsPage implements OnInit {
   habitsStore = inject(HabitsStore);
   private modalCtrl = inject(ModalController);
+
+  isDragging = signal(false);
 
   constructor() {
     addIcons({ addOutline, trashOutline });
@@ -48,6 +54,15 @@ export class HabitsPage implements OnInit {
   async onDeleteHabit(habitId: string): Promise<void> {
     await this.habitsStore.deleteHabit(habitId);
   }
+
+  onDrop(event: CdkDragDrop<HabitWithCompletion[]>): void {
+    const habits = [...this.habitsStore.todayHabits()];
+    moveItemInArray(habits, event.previousIndex, event.currentIndex);
+    this.habitsStore.reorderHabits(habits);
+  }
+
+  onDragStart(): void { this.isDragging.set(true); }
+  onDragEnd(): void { this.isDragging.set(false); }
 
   async openCreateModal(): Promise<void> {
     const modal = await this.modalCtrl.create({

@@ -17,6 +17,14 @@
   }
 }
 
+.drag-handle {
+  cursor: grab;
+  color: var(--color-on-surface-variant);
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
 .habit-info {
   display: flex;
   align-items: center;

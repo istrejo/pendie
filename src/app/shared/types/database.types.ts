@@ -146,6 +146,7 @@ export type Database = {
           frequency: Database["public"]["Enums"]["habit_frequency"]
           id: string
           is_active: boolean
+          position: number | null
           scheduled_time: string | null
           title: string
           updated_at: string
@@ -160,6 +161,7 @@ export type Database = {
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          position?: number | null
           scheduled_time?: string | null
           title: string
           updated_at?: string
@@ -174,6 +176,7 @@ export type Database = {
           frequency?: Database["public"]["Enums"]["habit_frequency"]
           id?: string
           is_active?: boolean
+          position?: number | null
           scheduled_time?: string | null
           title?: string
           updated_at?: string
