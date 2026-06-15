@@ -18,22 +18,33 @@
     <h2 class="section-title">My Habits</h2>
 
     @if (habitsStore.isLoading()) {
-      <div class="loading-state">
-        <p class="state-text">Loading habits...</p>
-      </div>
+    <div class="loading-state">
+      <p class="state-text">Loading habits...</p>
+    </div>
     } @else {
-      <div class="habit-list">
-        @for (habit of habitsStore.todayHabits(); track habit.id) {
+    <div class="habit-list">
+      @for (habit of habitsStore.todayHabits(); track habit.id) {
+      <ion-item-sliding>
+        <ion-item lines="none" class="habit-item">
           <app-habit-card
             [habit]="habit"
             (checked)="onToggleHabit(habit.id)"
           ></app-habit-card>
-        } @empty {
-          <div class="empty-state">
-            <p class="state-text">No habits yet. Tap <strong>+</strong> to add your first one.</p>
-          </div>
-        }
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="onDeleteHabit(habit.id)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+      } @empty {
+      <div class="empty-state">
+        <p class="state-text">
+          No habits yet. Tap <strong>+</strong> to add your first one.
+        </p>
       </div>
+      }
+    </div>
     }
   </section>
 </ion-content>

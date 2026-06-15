@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline } from 'ionicons/icons';
+import { addOutline, trashOutline } from 'ionicons/icons';
 import { HabitsStore } from '../../store/habits.store';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { WeeklyProgressChartComponent } from './components/weekly-progress-chart/weekly-progress-chart.component';
@@ -17,6 +17,11 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
+    IonItem,
+    IonItemSliding,
+    IonItemOptions,
+    IonItemOption,
+    IonIcon,
     AppHeaderComponent,
     WeeklyProgressChartComponent,
     HabitCardComponent,
@@ -27,7 +32,7 @@ export class HabitsPage implements OnInit {
   private modalCtrl = inject(ModalController);
 
   constructor() {
-    addIcons({ addOutline });
+    addIcons({ addOutline, trashOutline });
   }
 
   ngOnInit(): void {
@@ -38,6 +43,10 @@ export class HabitsPage implements OnInit {
   async onToggleHabit(habitId: string): Promise<void> {
     await this.habitsStore.toggleHabitCompletion(habitId);
     this.habitsStore.loadWeeklyProgress();
+  }
+
+  async onDeleteHabit(habitId: string): Promise<void> {
+    await this.habitsStore.deleteHabit(habitId);
   }
 
   async openCreateModal(): Promise<void> {

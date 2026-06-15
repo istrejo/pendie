@@ -80,5 +80,15 @@ export const HabitsStore = signalStore(
       const habit = await habitsService.createHabit(dto);
       patchState(store, { habits: [...store.habits(), { ...habit, completed: false, logId: null }] });
     },
+
+    async deleteHabit(id: string): Promise<void> {
+      const snapshot = store.habits();
+      patchState(store, { habits: snapshot.filter(h => h.id !== id) });
+      try {
+        await habitsService.deactivateHabit(id);
+      } catch {
+        patchState(store, { habits: snapshot });
+      }
+    },
   }))
 );
