@@ -1,13 +1,13 @@
-import { inject } from '@angular/core';
+import { inject, computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { computed } from '@angular/core';
-import { HabitsService, HabitWithCompletion } from '../core/services/habits/habits.service';
+import { HabitsService, HabitWithCompletion, CreateHabitDto, WeekDay } from '../core/services/habits/habits.service';
 
 export type HabitViewModel = HabitWithCompletion;
 
 interface HabitsState {
   habits: HabitWithCompletion[];
   selectedDate: Date;
+  weeklyProgress: WeekDay[];
   isLoading: boolean;
   error: string | null;
 }
@@ -15,6 +15,7 @@ interface HabitsState {
 const initialState: HabitsState = {
   habits: [],
   selectedDate: new Date(),
+  weeklyProgress: [],
   isLoading: false,
   error: null,
 };
@@ -24,6 +25,13 @@ export const HabitsStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
     todayHabits: computed<HabitViewModel[]>(() => store.habits()),
+    weeklyAvg: computed<number>(() => {
+      const progress = store.weeklyProgress();
+      if (!progress.length) return 0;
+      const filled = progress.filter(d => d.pct > 0);
+      if (!filled.length) return 0;
+      return Math.round(filled.reduce((sum, d) => sum + d.pct, 0) / filled.length);
+    }),
   })),
   withMethods((store, habitsService = inject(HabitsService)) => ({
     async loadHabitsForDate(date: Date): Promise<void> {
@@ -36,25 +44,41 @@ export const HabitsStore = signalStore(
       }
     },
 
+    async loadWeeklyProgress(): Promise<void> {
+      const today = new Date();
+      // Start from Monday of current week
+      const day = today.getDay(); // 0=Sun, 1=Mon...
+      const diff = day === 0 ? -6 : 1 - day;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() + diff);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      try {
+        const weeklyProgress = await habitsService.getWeeklyProgress(monday, sunday);
+        patchState(store, { weeklyProgress });
+      } catch {
+        // non-critical, swallow
+      }
+    },
+
     async toggleHabitCompletion(habitId: string): Promise<void> {
       const current = store.habits().find((h) => h.id === habitId);
       if (!current) return;
-
       patchState(store, {
-        habits: store.habits().map((h) =>
-          h.id === habitId ? { ...h, completed: !h.completed } : h
-        ),
+        habits: store.habits().map((h) => h.id === habitId ? { ...h, completed: !h.completed } : h),
       });
-
       try {
         await habitsService.toggleCompletion(habitId, store.selectedDate());
       } catch {
         patchState(store, {
-          habits: store.habits().map((h) =>
-            h.id === habitId ? { ...h, completed: current.completed } : h
-          ),
+          habits: store.habits().map((h) => h.id === habitId ? { ...h, completed: current.completed } : h),
         });
       }
+    },
+
+    async createHabit(dto: CreateHabitDto): Promise<void> {
+      const habit = await habitsService.createHabit(dto);
+      patchState(store, { habits: [...store.habits(), { ...habit, completed: false, logId: null }] });
     },
   }))
 );

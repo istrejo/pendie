@@ -10,6 +10,8 @@ export interface HabitWithCompletion extends Habit {
   logId: string | null;
 }
 
+export interface WeekDay { day: string; pct: number; }
+
 export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency' | 'description' | 'scheduled_time' | 'category_id'>;
 
 function toLocalDateString(date: Date): string {
@@ -17,6 +19,16 @@ function toLocalDateString(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+const WEEK_DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function buildWeekDays(startDate: Date): { day: string; dateStr: string }[] {
+  return WEEK_DAY_LABELS.map((day, i) => {
+    const d = new Date(startDate);
+    d.setDate(d.getDate() + i);
+    return { day, dateStr: toLocalDateString(d) };
+  });
 }
 
 @Injectable({ providedIn: 'root' })
@@ -94,5 +106,28 @@ export class HabitsService {
   async deactivateHabit(id: string): Promise<void> {
     const { error } = await supabase.from('habits').update({ is_active: false }).eq('id', id);
     if (error) throw error;
+  }
+
+  async getWeeklyProgress(startDate: Date, endDate: Date): Promise<WeekDay[]> {
+    const start = toLocalDateString(startDate);
+    const end = toLocalDateString(endDate);
+
+    const [habitsRes, logsRes] = await Promise.all([
+      supabase.from('habits').select('id', { count: 'exact', head: true }).eq('is_active', true),
+      supabase.from('habit_logs').select('completed_date').gte('completed_date', start).lte('completed_date', end),
+    ]);
+
+    const totalHabits = habitsRes.count ?? 0;
+    if (totalHabits === 0) return WEEK_DAY_LABELS.map(day => ({ day, pct: 0 }));
+
+    const countByDate = new Map<string, number>();
+    for (const log of logsRes.data ?? []) {
+      countByDate.set(log.completed_date, (countByDate.get(log.completed_date) ?? 0) + 1);
+    }
+
+    return buildWeekDays(startDate).map(({ day, dateStr }) => ({
+      day,
+      pct: Math.round(((countByDate.get(dateStr) ?? 0) / totalHabits) * 100),
+    }));
   }
 }

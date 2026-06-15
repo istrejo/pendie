@@ -1,6 +1,39 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Habits</ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content></ion-content>
+<app-header
+  title="Habits"
+  endIcon="add-outline"
+  (endClick)="openCreateModal()"
+></app-header>
+
+<ion-content class="page-content">
+  <!-- Weekly Progress -->
+  <section class="section">
+    <app-weekly-progress-chart
+      [progress]="habitsStore.weeklyProgress()"
+      [avg]="habitsStore.weeklyAvg()"
+    ></app-weekly-progress-chart>
+  </section>
+
+  <!-- Habit List -->
+  <section class="section">
+    <h2 class="section-title">My Habits</h2>
+
+    @if (habitsStore.isLoading()) {
+      <div class="loading-state">
+        <p class="state-text">Loading habits...</p>
+      </div>
+    } @else {
+      <div class="habit-list">
+        @for (habit of habitsStore.todayHabits(); track habit.id) {
+          <app-habit-card
+            [habit]="habit"
+            (checked)="onToggleHabit(habit.id)"
+          ></app-habit-card>
+        } @empty {
+          <div class="empty-state">
+            <p class="state-text">No habits yet. Tap <strong>+</strong> to add your first one.</p>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</ion-content>

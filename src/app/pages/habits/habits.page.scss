@@ -1,0 +1,35 @@
+.page-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 16px;
+  --padding-bottom: 32px;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  margin: 0 0 12px;
+}
+
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty-state,
+.loading-state {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.state-text {
+  font-size: 15px;
+  color: var(--color-on-surface-variant);
+  margin: 0;
+}

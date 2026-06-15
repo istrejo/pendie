@@ -1,0 +1,38 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline,
+  repeatOutline, checkmarkOutline,
+} from 'ionicons/icons';
+import { HabitWithCompletion } from '../../../../core/services/habits/habits.service';
+import { getCategoryIcon, getFrequencyLabel } from '../../habits.constants';
+
+@Component({
+  selector: 'app-habit-card',
+  templateUrl: 'habit-card.component.html',
+  styleUrls: ['habit-card.component.scss'],
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IonIcon],
+})
+export class HabitCardComponent {
+  habit = input.required<HabitWithCompletion>();
+  checked = output<void>();
+
+  constructor() {
+    addIcons({ barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline, repeatOutline, checkmarkOutline });
+  }
+
+  get icon(): string {
+    return getCategoryIcon(this.habit().color);
+  }
+
+  get frequencyLabel(): string {
+    return getFrequencyLabel(this.habit().frequency);
+  }
+
+  onCheck(): void {
+    this.checked.emit();
+  }
+}
