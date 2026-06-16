@@ -5,42 +5,6 @@
   background: var(--ion-background-color);
 }
 
-.modal-header {
-  display: flex;
-  align-items: center;
-  height: 56px;
-  padding: 0 16px;
-  background: var(--ion-background-color);
-  border-bottom: 1px solid var(--ion-border-color, transparent);
-  flex-shrink: 0;
-}
-
-.back-btn {
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: transparent;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--color-on-surface-variant);
-  font-size: 22px;
-}
-
-.modal-title {
-  flex: 1;
-  text-align: center;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--ion-color-primary);
-  margin: 0;
-}
-
-.header-spacer {
-  width: 40px;
-}
 
 .modal-content {
   --padding-start: 16px;

@@ -91,6 +91,23 @@ export const HabitsStore = signalStore(
       }
     },
 
+    async updateHabit(id: string, updates: CreateHabitDto): Promise<void> {
+      const snapshot = store.habits();
+      patchState(store, {
+        habits: snapshot.map(h => h.id === id ? { ...h, ...updates } : h),
+      });
+      try {
+        const updated = await habitsService.updateHabit(id, updates);
+        patchState(store, {
+          habits: store.habits().map(h =>
+            h.id === id ? { ...updated, completed: h.completed, logId: h.logId } : h
+          ),
+        });
+      } catch {
+        patchState(store, { habits: snapshot });
+      }
+    },
+
     async reorderHabits(reordered: HabitWithCompletion[]): Promise<void> {
       const snapshot = store.habits();
       patchState(store, { habits: reordered });

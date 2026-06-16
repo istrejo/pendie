@@ -20,6 +20,7 @@ import { getCategoryIcon, getFrequencyLabel } from '../../habits.constants';
 export class HabitCardComponent {
   habit = input.required<HabitWithCompletion>();
   checked = output<void>();
+  edit = output<void>();
 
   constructor() {
     addIcons({ barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline, repeatOutline, checkmarkOutline, reorderThreeOutline });
@@ -35,5 +36,9 @@ export class HabitCardComponent {
 
   onCheck(): void {
     this.checked.emit();
+  }
+
+  onEdit(): void {
+    this.edit.emit();
   }
 }

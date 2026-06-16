@@ -1,5 +1,5 @@
 <div class="habit-card" [class.habit-card--completed]="habit().completed">
-  <div class="habit-info">
+  <div class="habit-info" (click)="onEdit()">
     <div class="habit-icon">
       <ion-icon [name]="icon" aria-hidden="true"></ion-icon>
     </div>

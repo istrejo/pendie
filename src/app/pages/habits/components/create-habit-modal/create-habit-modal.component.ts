@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
-import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import {
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
+  IonContent, IonIcon, IonSpinner,
+} from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -8,7 +11,7 @@ import {
   cashOutline, leafOutline, notificationsOutline,
 } from 'ionicons/icons';
 import { HabitsStore } from '../../../../store/habits.store';
-import { CreateHabitDto } from '../../../../core/services/habits/habits.service';
+import { CreateHabitDto, HabitWithCompletion } from '../../../../core/services/habits/habits.service';
 import { HABIT_CATEGORIES, CategoryKey } from '../../habits.constants';
 
 @Component({
@@ -17,11 +20,18 @@ import { HABIT_CATEGORIES, CategoryKey } from '../../habits.constants';
   styleUrls: ['create-habit-modal.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, IonContent, IonIcon, IonSpinner],
+  imports: [
+    ReactiveFormsModule,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
+    IonContent, IonIcon, IonSpinner,
+  ],
 })
 export class CreateHabitModalComponent {
   private modalCtrl = inject(ModalController);
   private habitsStore = inject(HabitsStore);
+
+  habitToEdit = input<HabitWithCompletion | null>(null);
+  isEditMode = computed(() => !!this.habitToEdit());
 
   categories = HABIT_CATEGORIES;
   days = signal([true, true, true, true, true, true, true]);
@@ -37,6 +47,22 @@ export class CreateHabitModalComponent {
 
   constructor() {
     addIcons({ arrowBackOutline, barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline, notificationsOutline });
+
+    effect(() => {
+      const habit = this.habitToEdit();
+      if (!habit) return;
+      this.form.patchValue({
+        title: habit.title ?? '',
+        category: (habit.color as CategoryKey) ?? 'health',
+        reminderOn: !!habit.scheduled_time,
+        scheduledTime: habit.scheduled_time ?? null,
+      });
+      this.days.set(
+        habit.frequency === 'daily'
+          ? [true, true, true, true, true, true, true]
+          : [false, false, false, false, false, false, false]
+      );
+    });
   }
 
   get isEveryday(): boolean {
@@ -55,11 +81,10 @@ export class CreateHabitModalComponent {
     if (this.form.invalid || this.isSubmitting()) return;
     this.isSubmitting.set(true);
 
-    const allDays = this.isEveryday;
     const dto: CreateHabitDto = {
       title: this.form.controls.title.value,
       color: this.form.controls.category.value,
-      frequency: allDays ? 'daily' : 'weekly',
+      frequency: this.isEveryday ? 'daily' : 'weekly',
       scheduled_time: this.form.controls.reminderOn.value
         ? this.form.controls.scheduledTime.value
         : null,
@@ -68,8 +93,13 @@ export class CreateHabitModalComponent {
     };
 
     try {
-      await this.habitsStore.createHabit(dto);
-      await this.modalCtrl.dismiss({ created: true });
+      if (this.isEditMode()) {
+        await this.habitsStore.updateHabit(this.habitToEdit()!.id, dto);
+        await this.modalCtrl.dismiss({ updated: true });
+      } else {
+        await this.habitsStore.createHabit(dto);
+        await this.modalCtrl.dismiss({ created: true });
+      }
     } catch {
       this.isSubmitting.set(false);
     }

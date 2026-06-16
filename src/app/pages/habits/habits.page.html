@@ -37,6 +37,7 @@
           <app-habit-card
             [habit]="habit"
             (checked)="onToggleHabit(habit.id)"
+            (edit)="onEditHabit(habit)"
           ></app-habit-card>
         </ion-item>
         <ion-item-options side="end">

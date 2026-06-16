@@ -1,10 +1,13 @@
-<header class="modal-header">
-  <button class="back-btn" (click)="dismiss()" aria-label="Go back">
-    <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
-  </button>
-  <h1 class="modal-title">New Habit</h1>
-  <div class="header-spacer"></div>
-</header>
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="dismiss()" aria-label="Go back">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode() ? 'Edit Habit' : 'New Habit' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
 
 <ion-content class="modal-content">
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -101,7 +104,7 @@
     @if (isSubmitting()) {
       <ion-spinner name="crescent"></ion-spinner>
     } @else {
-      Create Habit
+      {{ isEditMode() ? 'Save Changes' : 'Create Habit' }}
     }
   </button>
 </div>

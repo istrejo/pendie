@@ -75,4 +75,16 @@ export class HabitsPage implements OnInit {
       this.habitsStore.loadWeeklyProgress();
     }
   }
+
+  async onEditHabit(habit: HabitWithCompletion): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: CreateHabitModalComponent,
+      componentProps: { habitToEdit: habit },
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.updated) {
+      this.habitsStore.loadWeeklyProgress();
+    }
+  }
 }
