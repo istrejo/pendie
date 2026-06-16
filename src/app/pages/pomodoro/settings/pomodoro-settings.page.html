@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Pomodoro Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="settings-container">
+    <h3 class="section-title">Timer Settings</h3>
+
+    <div class="duration-cards">
+      <div class="duration-card">
+        <div class="card-header">
+          <ion-icon name="body" class="card-icon card-icon--primary"></ion-icon>
+          <span class="card-label">Focus Duration</span>
+        </div>
+        <span class="card-value">{{ focusDuration() }} <small>min</small></span>
+        <ion-range
+          [min]="5"
+          [max]="60"
+          [step]="5"
+          [value]="focusDuration()"
+          color="primary"
+          (ionChange)="updateFocus($event)"
+        ></ion-range>
+        <div class="range-labels">
+          <span>5</span>
+          <span>60</span>
+        </div>
+      </div>
+
+      <div class="duration-card">
+        <div class="card-header">
+          <ion-icon name="cafe" class="card-icon card-icon--secondary"></ion-icon>
+          <span class="card-label">Short Break</span>
+        </div>
+        <span class="card-value">{{ shortBreakDuration() }} <small>min</small></span>
+        <ion-range
+          [min]="1"
+          [max]="15"
+          [step]="1"
+          [value]="shortBreakDuration()"
+          color="secondary"
+          (ionChange)="updateShortBreak($event)"
+        ></ion-range>
+        <div class="range-labels">
+          <span>1</span>
+          <span>15</span>
+        </div>
+      </div>
+
+      <div class="duration-card">
+        <div class="card-header">
+          <ion-icon name="timer" class="card-icon card-icon--tertiary"></ion-icon>
+          <span class="card-label">Long Break</span>
+        </div>
+        <span class="card-value">{{ longBreakDuration() }} <small>min</small></span>
+        <ion-range
+          [min]="10"
+          [max]="45"
+          [step]="5"
+          [value]="longBreakDuration()"
+          color="tertiary"
+          (ionChange)="updateLongBreak($event)"
+        ></ion-range>
+        <div class="range-labels">
+          <span>10</span>
+          <span>45</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Auto-start Settings</h3>
+
+    <ion-list>
+      <ion-item lines="none">
+        <ion-label>Auto-start Breaks</ion-label>
+        <ion-toggle
+          [checked]="autoStartBreaks()"
+          (ionChange)="toggleAutoStartBreaks()"
+          color="secondary"
+        ></ion-toggle>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>Auto-start Focus</ion-label>
+        <ion-toggle
+          [checked]="autoStartFocus()"
+          (ionChange)="toggleAutoStartFocus()"
+          color="primary"
+        ></ion-toggle>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>Long Break Interval</ion-label>
+        <div class="stepper">
+          <ion-button
+            fill="clear"
+            size="small"
+            [disabled]="longBreakInterval() <= 1"
+            (click)="decrementInterval()"
+          >
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <span class="stepper-value">{{ longBreakInterval() }}</span>
+          <ion-button
+            fill="clear"
+            size="small"
+            [disabled]="longBreakInterval() >= 10"
+            (click)="incrementInterval()"
+          >
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

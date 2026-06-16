@@ -1,0 +1,116 @@
+.settings-container {
+  padding: var(--spacing-lg) var(--spacing-md);
+}
+
+.section-title {
+  margin: 0 0 var(--spacing-md);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+.duration-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.duration-card {
+  background: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.card-icon {
+  font-size: 20px;
+
+  &--primary {
+    color: var(--ion-color-primary);
+  }
+
+  &--secondary {
+    color: var(--ion-color-secondary);
+  }
+
+  &--tertiary {
+    color: var(--color-tertiary);
+  }
+}
+
+.card-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.card-value {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+  color: var(--ion-text-color);
+  margin-bottom: var(--spacing-sm);
+
+  small {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-on-surface-variant);
+  padding: 0 2px;
+  margin-top: -4px;
+}
+
+ion-range {
+  --height: 32px;
+  --knob-size: 20px;
+  padding: 0;
+}
+
+ion-list {
+  background: transparent;
+  padding: 0;
+}
+
+ion-item {
+  --background: var(--color-surface-container-lowest);
+  --padding-start: var(--spacing-md);
+  --padding-end: var(--spacing-md);
+  --inner-padding-end: 0;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-sm);
+  font-size: 14px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.stepper-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+  text-align: center;
+  color: var(--ion-text-color);
+}

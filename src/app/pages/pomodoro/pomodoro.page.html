@@ -1,6 +1,92 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Pomodoro</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openSettings()">
+        <ion-icon slot="icon-only" name="cog"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content></ion-content>
+
+<ion-content class="ion-text-center">
+  <div class="pomodoro-container">
+    <div class="context-area">
+      <div class="session-chip">
+        <ion-icon [name]="sessionIcon()"></ion-icon>
+        <span>{{ sessionLabel() }}</span>
+      </div>
+      <h2 class="session-title">Focus Session</h2>
+      <p class="session-subtitle">Stay focused and productive</p>
+    </div>
+
+    <div class="timer-ring-wrapper">
+      <svg viewBox="0 0 100 100" class="timer-ring">
+        <circle
+          cx="50"
+          cy="50"
+          r="45"
+          fill="none"
+          stroke="var(--color-outline-variant)"
+          stroke-width="2"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r="45"
+          fill="none"
+          stroke="var(--ion-color-primary)"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-dasharray="283"
+          [attr.stroke-dashoffset]="strokeDashoffset()"
+          transform="rotate(-90 50 50)"
+          class="progress-ring"
+        />
+
+        <!-- Top dot -->
+        <circle cx="50" cy="5" r="2" fill="var(--color-outline-variant)" />
+        <!-- Right dot -->
+        <circle cx="95" cy="50" r="2" fill="var(--color-outline-variant)" />
+        <!-- Bottom dot -->
+        <circle cx="50" cy="95" r="2" fill="var(--color-outline-variant)" />
+        <!-- Left dot -->
+        <circle cx="5" cy="50" r="2" fill="var(--color-outline-variant)" />
+      </svg>
+
+      <div class="time-display">
+        <span class="time-value">{{ formattedTime() }}</span>
+        <span class="time-label">Remaining</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <ion-button fill="clear" class="control-btn-sm" (click)="resetTimer()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+
+      <ion-button
+        shape="round"
+        [color]="isRunning() ? 'danger' : 'primary'"
+        (click)="toggleTimer()"
+      >
+        <ion-icon slot="start" [name]="buttonIcon()"></ion-icon>
+        {{ buttonLabel() }}
+      </ion-button>
+
+      <ion-button fill="clear" class="control-btn-sm" (click)="skipSession()">
+        <ion-icon slot="icon-only" name="play-skip-forward"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="progress-dots">
+      @for (i of [1, 2, 3, 4]; track i) {
+      <div
+        class="progress-dot"
+        [class.completed]="i <= sessionsCompleted()"
+        [style.background]="i <= sessionsCompleted() ? 'var(--ion-color-primary)' : 'var(--color-outline-variant)'"
+      ></div>
+      }
+    </div>
+  </div>
+</ion-content>

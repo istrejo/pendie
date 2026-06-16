@@ -1,10 +1,97 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  IonButton,
+  IonIcon,
+  IonButtons,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  play,
+  pause,
+  refresh,
+  playSkipForward,
+  timer,
+  cog,
+  cafe,
+  body,
+} from 'ionicons/icons';
+import { PomodoroStore } from '../../store/pomodoro.store';
 
 @Component({
   selector: 'app-pomodoro',
   templateUrl: 'pomodoro.page.html',
+  styleUrls: ['pomodoro.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonButtons],
 })
-export class PomodoroPage {}
+export class PomodoroPage {
+  private store = inject(PomodoroStore);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  isRunning = this.store.isRunning;
+  sessionType = this.store.sessionType;
+  sessionsCompleted = this.store.sessionsCompleted;
+  progress = this.store.progress;
+  formattedTime = this.store.formattedTime;
+  longBreakInterval = computed(() => this.store.settings().longBreakInterval);
+
+  sessionLabel = computed(() => {
+    switch (this.store.sessionType()) {
+      case 'focus':
+        return 'Focus Session';
+      case 'shortBreak':
+        return 'Short Break';
+      case 'longBreak':
+        return 'Long Break';
+    }
+  });
+
+  sessionIcon = computed(() => {
+    switch (this.store.sessionType()) {
+      case 'focus':
+        return 'body';
+      case 'shortBreak':
+        return 'cafe';
+      case 'longBreak':
+        return 'timer';
+    }
+  });
+
+  strokeDashoffset = computed(() => {
+    const circumference = 283;
+    return circumference * (1 - this.store.progress());
+  });
+
+  buttonIcon = computed(() => (this.store.isRunning() ? 'pause' : 'play'));
+  buttonLabel = computed(() => (this.store.isRunning() ? 'Pause' : 'Start'));
+
+  constructor() {
+    addIcons({ play, pause, refresh, playSkipForward, timer, cog, cafe, body });
+  }
+
+  toggleTimer(): void {
+    if (this.store.isRunning()) {
+      this.store.pauseTimer();
+    } else {
+      this.store.startTimer();
+    }
+  }
+
+  resetTimer(): void {
+    this.store.resetTimer();
+  }
+
+  skipSession(): void {
+    this.store.skipSession();
+  }
+
+  openSettings(): void {
+    this.router.navigate(['settings'], { relativeTo: this.route });
+  }
+}

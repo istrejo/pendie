@@ -16,7 +16,7 @@ export const routes: Routes = [
       },
       {
         path: 'pomodoro',
-        loadComponent: () => import('../pomodoro/pomodoro.page').then((m) => m.PomodoroPage),
+        loadChildren: () => import('../pomodoro/pomodoro.routes').then((m) => m.POMODORO_ROUTES),
       },
       {
         path: 'settings',
