@@ -40,12 +40,12 @@
   font-size: 12px;
 }
 
-.disconnect-button {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-on-surface-variant);
+ion-button.disconnect-button {
+  --color: var(--color-on-surface-variant);
+  --padding-start: 0;
+  --padding-end: 0;
+  height: auto;
+  margin: 0;
   font-size: 12px;
   text-decoration: underline;
-  cursor: pointer;
 }

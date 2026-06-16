@@ -235,28 +235,13 @@
   flex-shrink: 0;
 }
 
-.submit-btn {
-  width: 100%;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
+ion-button.submit-btn {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --border-radius: 12px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
   font-size: 16px;
   font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.2s;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  &:active:not(:disabled) {
-    opacity: 0.85;
-  }
+  margin: 0;
 }

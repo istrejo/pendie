@@ -2,7 +2,9 @@
   <ion-spinner name="dots" class="schedule-spinner"></ion-spinner>
 } @else if (!calendarStore.connected()) {
   <div class="connect-state">
-    <p class="empty-state">Connect your Google Calendar to see your events here</p>
+    <p class="empty-state">
+      Connect your Google Calendar to see your events here
+    </p>
     <ion-button
       size="small"
       fill="outline"
@@ -31,6 +33,12 @@
 @if (calendarStore.connected()) {
   <div class="connection-footer">
     <span class="connected-email">{{ calendarStore.email() }}</span>
-    <button class="disconnect-button" type="button" (click)="disconnect()">Disconnect</button>
+    <ion-button
+      class="disconnect-button"
+      fill="clear"
+      size="small"
+      (click)="disconnect()"
+      >Disconnect</ion-button
+    >
   </div>
 }

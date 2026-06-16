@@ -4,7 +4,10 @@
       <div class="skeleton-card">
         <div class="skeleton-checkbox"></div>
         <div class="skeleton-body">
-          <ion-skeleton-text animated class="skeleton-title"></ion-skeleton-text>
+          <ion-skeleton-text
+            animated
+            class="skeleton-title"
+          ></ion-skeleton-text>
           <ion-skeleton-text animated class="skeleton-meta"></ion-skeleton-text>
         </div>
       </div>
@@ -15,20 +18,25 @@
     class="tasks-list"
     [class.is-dragging]="isDragging()"
     cdkDropList
-    (cdkDropListDropped)="onDrop($event)">
+    (cdkDropListDropped)="onDrop($event)"
+  >
     @for (task of store.todayTasks(); track task.id) {
       <ion-item-sliding
         cdkDrag
-        [cdkDragStartDelay]="{touch: 400, mouse: 0}"
+        [cdkDragStartDelay]="{ touch: 400, mouse: 0 }"
         [cdkDragDisabled]="task.is_completed"
         (cdkDragStarted)="onDragStart()"
-        (cdkDragEnded)="onDragEnd()">
+        (cdkDragEnded)="onDragEnd()"
+      >
         <ion-item lines="none" class="task-item">
           <app-task-card
             [task]="task"
             (toggled)="onToggle($event)"
             (selected)="onEdit($event)"
-            (subtaskToggled)="onSubtaskToggle(task.id, $event.subtaskId, $event.currentState)" />
+            (subtaskToggled)="
+              onSubtaskToggle(task.id, $event.subtaskId, $event.currentState)
+            "
+          />
         </ion-item>
         <ion-item-options side="end">
           <ion-item-option color="danger" (click)="onDelete(task.id)">
@@ -38,8 +46,13 @@
       </ion-item-sliding>
     }
   </ion-list>
-  <button class="add-task-btn" (click)="openSheet()">
-    <ion-icon name="add-outline"></ion-icon>
+  <ion-button
+    class="add-task-btn"
+    expand="block"
+    fill="outline"
+    (click)="openSheet()"
+  >
+    <ion-icon slot="start" name="add-outline"></ion-icon>
     Add task
-  </button>
+  </ion-button>
 }

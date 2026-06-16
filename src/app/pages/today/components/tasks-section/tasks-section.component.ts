@@ -5,7 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import {
-  IonIcon, IonSkeletonText,
+  IonButton, IonIcon, IonSkeletonText,
   IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
 import { AlertController, ModalController } from '@ionic/angular';
@@ -29,7 +29,7 @@ import { TasksSectionService } from './services/tasks-section.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    IonIcon, IonSkeletonText,
+    IonButton, IonIcon, IonSkeletonText,
     IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
     TaskCardComponent, CdkDropList, CdkDrag,
   ],

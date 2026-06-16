@@ -5,13 +5,12 @@
         <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode() ? 'Edit Habit' : 'New Habit' }}</ion-title>
+    <ion-title>{{ isEditMode() ? "Edit Habit" : "New Habit" }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="modal-content">
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
-
     <!-- Habit Name -->
     <section class="form-section">
       <label class="form-label" for="habitTitle">Habit Name</label>
@@ -33,7 +32,9 @@
           <button
             type="button"
             class="category-btn"
-            [class.category-btn--active]="form.controls.category.value === cat.key"
+            [class.category-btn--active]="
+              form.controls.category.value === cat.key
+            "
             (click)="form.controls.category.setValue(cat.key)"
           >
             <ion-icon [name]="cat.icon" aria-hidden="true"></ion-icon>
@@ -48,7 +49,7 @@
       <div class="frequency-header">
         <span class="form-title-sm">Frequency</span>
         <span class="frequency-badge">
-          {{ isEveryday ? 'Everyday' : 'Custom' }}
+          {{ isEveryday ? "Everyday" : "Custom" }}
         </span>
       </div>
       <div class="day-toggles">
@@ -58,7 +59,9 @@
             class="day-btn"
             [class.day-btn--active]="isDaySelected(day.bit)"
             (click)="toggleDay(day.bit)"
-          >{{ day.label.charAt(0) }}</button>
+          >
+            {{ day.label.charAt(0) }}
+          </button>
         }
       </div>
     </section>
@@ -71,7 +74,13 @@
         </div>
         <div>
           <p class="reminder-title">Daily Reminder</p>
-          <p class="reminder-sub">{{ form.controls.reminderOn.value ? (form.controls.scheduledTime.value || '08:00') : 'Off' }}</p>
+          <p class="reminder-sub">
+            {{
+              form.controls.reminderOn.value
+                ? form.controls.scheduledTime.value || "08:00"
+                : "Off"
+            }}
+          </p>
         </div>
       </div>
       <div class="reminder-right">
@@ -82,24 +91,26 @@
             formControlName="scheduledTime"
           />
         }
-        <ion-toggle formControlName="reminderOn" aria-label="Toggle reminder"></ion-toggle>
+        <ion-toggle
+          formControlName="reminderOn"
+          aria-label="Toggle reminder"
+        ></ion-toggle>
       </div>
     </section>
-
   </form>
 </ion-content>
 
 <!-- Bottom Action -->
 <div class="modal-footer">
-  <button
-    class="submit-btn"
+  <ion-button
+    expand="block"
     [disabled]="form.invalid || isSubmitting()"
     (click)="onSubmit()"
   >
     @if (isSubmitting()) {
       <ion-spinner name="crescent"></ion-spinner>
     } @else {
-      {{ isEditMode() ? 'Save Changes' : 'Create Habit' }}
+      {{ isEditMode() ? "Save Changes" : "Create Habit" }}
     }
-  </button>
+  </ion-button>
 </div>
