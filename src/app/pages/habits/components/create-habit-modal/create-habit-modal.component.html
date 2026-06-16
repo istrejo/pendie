@@ -52,13 +52,13 @@
         </span>
       </div>
       <div class="day-toggles">
-        @for (label of dayLabels; track $index) {
+        @for (day of DAYS; track day.bit) {
           <button
             type="button"
             class="day-btn"
-            [class.day-btn--active]="days()[$index]"
-            (click)="toggleDay($index)"
-          >{{ label }}</button>
+            [class.day-btn--active]="isDaySelected(day.bit)"
+            (click)="toggleDay(day.bit)"
+          >{{ day.label.charAt(0) }}</button>
         }
       </div>
     </section>

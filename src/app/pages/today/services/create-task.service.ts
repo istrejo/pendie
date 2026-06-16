@@ -1,9 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { TasksStore } from '../../../store/tasks.store';
 import { CreateTaskDto, Task, TasksService } from '../../../core/services/tasks/tasks.service';
-
-const ALL_DAYS = 127;
-const WEEKDAYS = 62;
+import {
+  ALL_DAYS,
+  WEEKDAYS,
+  toggleDay as toggleDayBit,
+  isDaySelected as isDayBitSelected,
+} from '../../../shared/utils/recurrence-days.util';
 
 export interface SubtaskFormValue {
   id: string | null;
@@ -42,11 +45,11 @@ export class CreateTaskService {
   }
 
   toggleDay(current: number | null, bit: number): number {
-    return (current ?? ALL_DAYS) ^ bit;
+    return toggleDayBit(current, bit);
   }
 
   isDaySelected(current: number | null, bit: number): boolean {
-    return ((current ?? 0) & bit) !== 0;
+    return isDayBitSelected(current, bit);
   }
 
   buildTaskDto(formValue: Omit<TaskFormValue, 'subtasks'>): CreateTaskDto {

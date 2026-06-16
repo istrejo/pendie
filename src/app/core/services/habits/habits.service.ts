@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { supabase } from '../../api/supabase.client';
 import { Tables, TablesInsert } from '../../../shared/types/database.types';
 import { AuthStore } from '../../../store/auth.store';
+import { DAY_BIT_BY_WEEKDAY_INDEX, isDaySelected } from '../../../shared/utils/recurrence-days.util';
 
 type Habit = Tables<'habits'>;
 
@@ -12,7 +13,7 @@ export interface HabitWithCompletion extends Habit {
 
 export interface WeekDay { day: string; pct: number; }
 
-export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'frequency' | 'description' | 'scheduled_time' | 'category_id'>;
+export type CreateHabitDto = Pick<TablesInsert<'habits'>, 'title' | 'color' | 'recurrence_days' | 'description' | 'scheduled_time' | 'category_id'>;
 
 function toLocalDateString(date: Date): string {
   const y = date.getFullYear();
@@ -42,6 +43,7 @@ export class HabitsService {
   }
   async getHabitsForDate(date: Date): Promise<HabitWithCompletion[]> {
     const dateStr = toLocalDateString(date);
+    const dayBit = DAY_BIT_BY_WEEKDAY_INDEX[date.getDay()];
 
     const [habitsRes, logsRes] = await Promise.all([
       supabase.from('habits').select('*').eq('is_active', true).order('position', { ascending: true, nullsFirst: false }),
@@ -53,11 +55,13 @@ export class HabitsService {
 
     const logMap = new Map((logsRes.data ?? []).map((l) => [l.habit_id, l.id]));
 
-    return (habitsRes.data ?? []).map((habit) => ({
-      ...habit,
-      completed: logMap.has(habit.id),
-      logId: logMap.get(habit.id) ?? null,
-    }));
+    return (habitsRes.data ?? [])
+      .filter((habit) => isDaySelected(habit.recurrence_days, dayBit))
+      .map((habit) => ({
+        ...habit,
+        completed: logMap.has(habit.id),
+        logId: logMap.get(habit.id) ?? null,
+      }));
   }
 
   async toggleCompletion(habitId: string, date: Date, notes?: string): Promise<void> {
@@ -120,11 +124,11 @@ export class HabitsService {
     const start = toLocalDateString(startDate);
     const end = toLocalDateString(endDate);
 
-    const habitsRes = await supabase.from('habits').select('id').eq('is_active', true);
-    const activeIds = (habitsRes.data ?? []).map(h => h.id);
-    const totalHabits = activeIds.length;
+    const habitsRes = await supabase.from('habits').select('id, recurrence_days').eq('is_active', true);
+    const habits = habitsRes.data ?? [];
+    const activeIds = habits.map(h => h.id);
 
-    if (totalHabits === 0) return WEEK_DAY_LABELS.map(day => ({ day, pct: 0 }));
+    if (activeIds.length === 0) return WEEK_DAY_LABELS.map(day => ({ day, pct: 0 }));
 
     const logsRes = await supabase
       .from('habit_logs')
@@ -138,9 +142,13 @@ export class HabitsService {
       countByDate.set(log.completed_date, (countByDate.get(log.completed_date) ?? 0) + 1);
     }
 
-    return buildWeekDays(startDate).map(({ day, dateStr }) => ({
-      day,
-      pct: Math.round(((countByDate.get(dateStr) ?? 0) / totalHabits) * 100),
-    }));
+    return buildWeekDays(startDate).map(({ day, dateStr }) => {
+      const dayBit = DAY_BIT_BY_WEEKDAY_INDEX[new Date(`${dateStr}T00:00:00`).getDay()];
+      const scheduledCount = habits.filter(h => isDaySelected(h.recurrence_days, dayBit)).length;
+      return {
+        day,
+        pct: scheduledCount === 0 ? 0 : Math.round(((countByDate.get(dateStr) ?? 0) / scheduledCount) * 100),
+      };
+    });
   }
 }

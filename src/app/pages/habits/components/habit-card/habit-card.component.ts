@@ -7,7 +7,8 @@ import {
   repeatOutline, checkmarkOutline, reorderThreeOutline,
 } from 'ionicons/icons';
 import { HabitWithCompletion } from '../../../../core/services/habits/habits.service';
-import { getCategoryIcon, getFrequencyLabel } from '../../habits.constants';
+import { getCategoryIcon } from '../../habits.constants';
+import { getRecurrenceLabel } from '../../../../shared/utils/recurrence-days.util';
 
 @Component({
   selector: 'app-habit-card',
@@ -31,7 +32,7 @@ export class HabitCardComponent {
   }
 
   get frequencyLabel(): string {
-    return getFrequencyLabel(this.habit().frequency);
+    return getRecurrenceLabel(this.habit().recurrence_days);
   }
 
   onCheck(): void {

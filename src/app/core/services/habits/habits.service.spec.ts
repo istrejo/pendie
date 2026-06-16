@@ -27,6 +27,7 @@ const MOCK_HABIT: Habit = {
   title: 'Exercise',
   color: '#00ff00',
   frequency: 'daily',
+  recurrence_days: 127,
   is_active: true,
   user_id: 'user-1',
   created_at: '2026-01-01T00:00:00Z',
@@ -170,7 +171,7 @@ describe('HabitsService', () => {
     const result = await service.createHabit({
       title: 'Exercise',
       color: '#00ff00',
-      frequency: 'daily',
+      recurrence_days: 127,
       description: null,
       scheduled_time: null,
       category_id: null,
@@ -183,7 +184,7 @@ describe('HabitsService', () => {
     fromSpy.and.returnValue(queryBuilder({ data: null, error: new Error('insert failed') }));
 
     await expectAsync(
-      service.createHabit({ title: 'X', color: '#fff', frequency: 'daily', description: null, scheduled_time: null, category_id: null })
+      service.createHabit({ title: 'X', color: '#fff', recurrence_days: 127, description: null, scheduled_time: null, category_id: null })
     ).toBeRejectedWithError('insert failed');
   });
 

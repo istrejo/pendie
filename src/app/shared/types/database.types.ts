@@ -147,6 +147,7 @@ export type Database = {
           id: string
           is_active: boolean
           position: number | null
+          recurrence_days: number | null
           scheduled_time: string | null
           title: string
           updated_at: string
@@ -162,6 +163,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           position?: number | null
+          recurrence_days?: number | null
           scheduled_time?: string | null
           title: string
           updated_at?: string
@@ -177,6 +179,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           position?: number | null
+          recurrence_days?: number | null
           scheduled_time?: string | null
           title?: string
           updated_at?: string

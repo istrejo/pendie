@@ -14,6 +14,3 @@ export function getCategoryIcon(colorKey: string | null): string {
   return cat?.icon ?? DEFAULT_HABIT_ICON;
 }
 
-export function getFrequencyLabel(frequency: string): string {
-  return frequency === 'daily' ? 'Daily' : 'Weekly';
-}
