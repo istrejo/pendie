@@ -10,7 +10,6 @@ import { CollapsibleSectionComponent } from '../../shared/components/collapsible
 import { ScheduleSectionComponent } from './components/schedule-section/schedule-section.component';
 import { HabitsSectionComponent } from './components/habits-section/habits-section.component';
 import { TasksSectionComponent } from './components/tasks-section/tasks-section.component';
-import { PomodoroTimerPillComponent } from '../../shared/components/pomodoro-timer-pill/pomodoro-timer-pill.component';
 import { DatePickerModalComponent } from './components/date-picker-modal/date-picker-modal.component';
 import { TodayEmptyStateComponent } from './components/today-empty-state/today-empty-state.component';
 import { HabitsStore } from '../../store/habits.store';
@@ -33,7 +32,6 @@ import { CalendarStore } from '../../store/calendar.store';
     ScheduleSectionComponent,
     HabitsSectionComponent,
     TasksSectionComponent,
-    PomodoroTimerPillComponent,
     TodayEmptyStateComponent,
   ],
 })
