@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
-import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import {
   barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline,
-  repeatOutline, checkmarkOutline, reorderThreeOutline,
+  repeatOutline, checkmarkOutline,
 } from 'ionicons/icons';
 import { HabitWithCompletion } from '../../../../core/services/habits/habits.service';
 import { getCategoryIcon } from '../../habits.constants';
@@ -16,7 +15,7 @@ import { getRecurrenceLabel } from '../../../../shared/utils/recurrence-days.uti
   styleUrls: ['habit-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, CdkDragHandle],
+  imports: [IonIcon],
 })
 export class HabitCardComponent {
   habit = input.required<HabitWithCompletion>();
@@ -24,7 +23,7 @@ export class HabitCardComponent {
   edit = output<void>();
 
   constructor() {
-    addIcons({ barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline, repeatOutline, checkmarkOutline, reorderThreeOutline });
+    addIcons({ barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline, repeatOutline, checkmarkOutline });
   }
 
   get icon(): string {

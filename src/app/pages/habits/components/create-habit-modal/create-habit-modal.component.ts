@@ -21,6 +21,7 @@ import {
   IonContent,
   IonIcon,
   IonSpinner,
+  IonToggle,
 } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -62,6 +63,7 @@ import {
     IonContent,
     IonIcon,
     IonSpinner,
+    IonToggle,
   ],
 })
 export class CreateHabitModalComponent {
