@@ -50,6 +50,8 @@ export class PomodoroSettingsPage {
   autoStartBreaks = this.config.autoStartBreaks;
   autoStartFocus = this.config.autoStartFocus;
   longBreakInterval = this.config.longBreakInterval;
+  canDecrementInterval = this.config.canDecrementInterval;
+  canIncrementInterval = this.config.canIncrementInterval;
 
   constructor() {
     addIcons({ arrowBack, timer, cafe, body, add, remove });

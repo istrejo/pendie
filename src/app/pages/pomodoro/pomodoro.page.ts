@@ -63,10 +63,14 @@ export class PomodoroPage {
     }
   });
 
-  strokeDashoffset = computed(() => {
-    const circumference = 283;
-    return circumference * (1 - this.store.progress());
-  });
+  /** Circumference of the timer ring's SVG circle (r=45), shared by stroke-dasharray and the offset calc. */
+  readonly ringCircumference = 2 * Math.PI * 45;
+
+  strokeDashoffset = computed(() => this.ringCircumference * (1 - this.store.progress()));
+
+  progressDots = computed(() =>
+    Array.from({ length: this.longBreakInterval() }, (_, i) => i + 1),
+  );
 
   buttonIcon = computed(() => (this.store.isRunning() ? 'pause' : 'play'));
   buttonLabel = computed(() => (this.store.isRunning() ? 'Pause' : 'Start'));

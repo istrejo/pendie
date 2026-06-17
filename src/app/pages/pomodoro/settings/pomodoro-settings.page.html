@@ -102,7 +102,7 @@
           <ion-button
             fill="clear"
             size="small"
-            [disabled]="longBreakInterval() <= 1"
+            [disabled]="!canDecrementInterval()"
             (click)="decrementInterval()"
           >
             <ion-icon slot="icon-only" name="remove"></ion-icon>
@@ -111,7 +111,7 @@
           <ion-button
             fill="clear"
             size="small"
-            [disabled]="longBreakInterval() >= 10"
+            [disabled]="!canIncrementInterval()"
             (click)="incrementInterval()"
           >
             <ion-icon slot="icon-only" name="add"></ion-icon>

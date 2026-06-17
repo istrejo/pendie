@@ -25,6 +25,13 @@ export class PomodoroConfigService {
   /** Maximum allowed value for the long-break interval stepper. */
   private static readonly INTERVAL_MAX = 10;
 
+  readonly canDecrementInterval = computed(
+    () => this.longBreakInterval() > PomodoroConfigService.INTERVAL_MIN,
+  );
+  readonly canIncrementInterval = computed(
+    () => this.longBreakInterval() < PomodoroConfigService.INTERVAL_MAX,
+  );
+
   setFocusDuration(minutes: number): void {
     this.store.updateSettings({ focusDuration: minutes });
   }

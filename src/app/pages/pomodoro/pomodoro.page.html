@@ -16,7 +16,7 @@
         <ion-icon [name]="sessionIcon()"></ion-icon>
         <span>{{ sessionLabel() }}</span>
       </div>
-      <h2 class="session-title">Focus Session</h2>
+      <h2 class="session-title">{{ sessionLabel() }}</h2>
       <p class="session-subtitle">Stay focused and productive</p>
     </div>
 
@@ -38,7 +38,7 @@
           stroke="var(--ion-color-primary)"
           stroke-width="4"
           stroke-linecap="round"
-          stroke-dasharray="283"
+          [attr.stroke-dasharray]="ringCircumference"
           [attr.stroke-dashoffset]="strokeDashoffset()"
           transform="rotate(-90 50 50)"
           class="progress-ring"
@@ -80,7 +80,7 @@
     </div>
 
     <div class="progress-dots">
-      @for (i of [1, 2, 3, 4]; track i) {
+      @for (i of progressDots(); track i) {
       <div
         class="progress-dot"
         [class.completed]="i <= sessionsCompleted()"
