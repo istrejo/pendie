@@ -1,14 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonButton,
-  IonIcon,
-  IonButtons,
-} from '@ionic/angular/standalone';
+import { IonContent, IonButton, IonIcon } from '@ionic/angular/standalone';
+import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { addIcons } from 'ionicons';
 import {
   play,
@@ -27,7 +20,7 @@ import { PomodoroStore } from '../../store/pomodoro.store';
   templateUrl: 'pomodoro.page.html',
   styleUrls: ['pomodoro.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonButtons],
+  imports: [AppHeaderComponent, IonContent, IonButton, IonIcon],
 })
 export class PomodoroPage {
   private store = inject(PomodoroStore);

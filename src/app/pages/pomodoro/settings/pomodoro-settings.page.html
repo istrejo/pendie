@@ -1,13 +1,8 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-button (click)="goBack()">
-        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-    <ion-title>Pomodoro Settings</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-header
+  title="Pomodoro Config"
+  startIcon="arrow-back"
+  (startClick)="goBack()"
+/>
 
 <ion-content>
   <div class="settings-container">
@@ -36,10 +31,15 @@
 
       <div class="duration-card">
         <div class="card-header">
-          <ion-icon name="cafe" class="card-icon card-icon--secondary"></ion-icon>
+          <ion-icon
+            name="cafe"
+            class="card-icon card-icon--secondary"
+          ></ion-icon>
           <span class="card-label">Short Break</span>
         </div>
-        <span class="card-value">{{ shortBreakDuration() }} <small>min</small></span>
+        <span class="card-value"
+          >{{ shortBreakDuration() }} <small>min</small></span
+        >
         <ion-range
           [min]="1"
           [max]="15"
@@ -56,10 +56,15 @@
 
       <div class="duration-card">
         <div class="card-header">
-          <ion-icon name="timer" class="card-icon card-icon--tertiary"></ion-icon>
+          <ion-icon
+            name="timer"
+            class="card-icon card-icon--tertiary"
+          ></ion-icon>
           <span class="card-label">Long Break</span>
         </div>
-        <span class="card-value">{{ longBreakDuration() }} <small>min</small></span>
+        <span class="card-value"
+          >{{ longBreakDuration() }} <small>min</small></span
+        >
         <ion-range
           [min]="10"
           [max]="45"

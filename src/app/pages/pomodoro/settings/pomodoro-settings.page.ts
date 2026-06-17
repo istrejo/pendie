@@ -1,11 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
   IonContent,
-  IonButtons,
   IonButton,
   IonIcon,
   IonRange,
@@ -14,6 +10,7 @@ import {
   IonLabel,
   IonList,
 } from '@ionic/angular/standalone';
+import { AppHeaderComponent } from '../../../shared/components/app-header/app-header.component';
 import { addIcons } from 'ionicons';
 import { arrowBack, timer, cafe, body, add, remove } from 'ionicons/icons';
 import { PomodoroConfigService } from '../services/pomodoro-config.service';
@@ -24,11 +21,8 @@ import { PomodoroConfigService } from '../services/pomodoro-config.service';
   styleUrls: ['pomodoro-settings.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
+    AppHeaderComponent,
     IonContent,
-    IonButtons,
     IonButton,
     IonIcon,
     IonRange,
