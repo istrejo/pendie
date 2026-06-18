@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { IonContent, IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
 import { ModalController } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
 import { addOutline, trashOutline } from 'ionicons/icons';
@@ -30,6 +31,7 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
     AppHeaderComponent,
     WeeklyProgressChartComponent,
     HabitCardComponent,
+    TranslatePipe,
   ],
 })
 export class HabitsPage implements OnInit {

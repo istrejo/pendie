@@ -6,6 +6,7 @@ import {
   output,
 } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { pricetagOutline, checkmarkOutline } from 'ionicons/icons';
 import { TaskViewModel } from '../../../../store/tasks.store';
@@ -17,7 +18,7 @@ import { ProgressRingComponent } from '../../../../shared/components/progress-ri
   styleUrls: ['task-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, ProgressRingComponent],
+  imports: [IonIcon, ProgressRingComponent, TranslatePipe],
 })
 export class TaskCardComponent {
   task = input.required<TaskViewModel>();

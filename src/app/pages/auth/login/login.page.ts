@@ -7,6 +7,7 @@ import {
   IonIcon,
   IonSpinner,
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { lockClosedOutline, eyeOutline, eyeOffOutline, sunnyOutline, moonOutline } from 'ionicons/icons';
 import { AuthService } from '@core/services/auth/auth.service';
@@ -26,6 +27,7 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
     ReactiveFormsModule,
     RouterLink,
     InputFieldComponent,
+    TranslatePipe,
   ],
 })
 export class LoginPage implements OnInit {

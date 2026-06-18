@@ -5,14 +5,14 @@
     </div>
     <div class="habit-text">
       <h3 class="habit-title">{{ habit().title }}</h3>
-      <p class="habit-subtitle">{{ frequencyLabel }}</p>
+      <p class="habit-subtitle">{{ frequencyLabel | translate }}</p>
     </div>
   </div>
   <button
     class="check-btn"
     [class.check-btn--done]="habit().completed"
     (click)="onCheck()"
-    [attr.aria-label]="habit().completed ? 'Mark incomplete' : 'Mark complete'"
+    [attr.aria-label]="habit().completed ? ('habits.card.mark_incomplete' | translate) : ('habits.card.mark_complete' | translate)"
   >
     @if (habit().completed) {
       <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>

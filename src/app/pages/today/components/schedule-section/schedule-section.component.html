@@ -3,7 +3,7 @@
 } @else if (!calendarStore.connected()) {
   <div class="connect-state">
     <p class="empty-state">
-      Connect your Google Calendar to see your events here
+      {{ 'today.schedule_section.connect_prompt' | translate }}
     </p>
     <ion-button
       size="small"
@@ -12,16 +12,16 @@
       (click)="connect()"
     >
       <ion-icon slot="start" name="logo-google"></ion-icon>
-      Connect Google Calendar
+      {{ 'today.schedule_section.connect_button' | translate }}
     </ion-button>
     @if (calendarStore.error()) {
-      <p class="connect-error">Could not connect. Please try again.</p>
+      <p class="connect-error">{{ 'today.schedule_section.connect_error' | translate }}</p>
     }
   </div>
 } @else if (calendarStore.isLoading()) {
   <ion-spinner name="dots" class="schedule-spinner"></ion-spinner>
 } @else if (!calendarStore.hasEvents()) {
-  <p class="empty-state">No events today</p>
+  <p class="empty-state">{{ 'today.schedule_section.no_events' | translate }}</p>
 } @else {
   <div class="events-list">
     @for (event of calendarStore.events(); track event.id) {
@@ -38,7 +38,7 @@
       fill="clear"
       size="small"
       (click)="disconnect()"
-      >Disconnect</ion-button
+      >{{ 'today.schedule_section.disconnect' | translate }}</ion-button
     >
   </div>
 }

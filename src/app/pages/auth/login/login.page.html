@@ -6,7 +6,7 @@
       fill="clear"
       class="theme-toggle"
       (click)="themeService.toggle()"
-      [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [attr.aria-label]="themeService.isDark() ? ('auth.login.switch_light' | translate) : ('auth.login.switch_dark' | translate)"
     >
       <ion-icon slot="icon-only" [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'"></ion-icon>
     </ion-button>
@@ -18,7 +18,7 @@
         <img src="assets/images/logo-dark.svg" alt="Pendie" class="logo logo-dark" />
         <h1>Pendie</h1>
       </div>
-      <h2>Welcome back</h2>
+      <h2>{{ 'auth.login.welcome' | translate }}</h2>
     </div>
 
     <!-- Login card -->
@@ -27,31 +27,37 @@
 
         <!-- Email -->
         <app-input-field
-          label="Email"
+          [label]="'auth.login.email' | translate"
           variant="fixed"
           type="email"
-          placeholder="e.g. user@example.com"
+          [placeholder]="'auth.login.email_placeholder' | translate"
           formControlName="email"
           autocomplete="email"
-          [errorMessages]="{ required: 'Email is required.', email: 'Enter a valid email address.' }"
+          [errorMessages]="{
+            required: ('errors.email_required' | translate),
+            email: ('errors.email_invalid' | translate)
+          }"
         />
 
         <!-- Password -->
         <app-input-field
-          label="Password"
+          [label]="'auth.login.password' | translate"
           variant="fixed"
           [type]="showPassword() ? 'text' : 'password'"
-          placeholder="At least 6 characters"
+          [placeholder]="'auth.login.password_placeholder' | translate"
           formControlName="password"
           autocomplete="current-password"
           [iconEnd]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
           (iconEndClick)="togglePassword()"
-          [errorMessages]="{ required: 'Password is required.', minlength: 'At least 6 characters.' }"
+          [errorMessages]="{
+            required: ('errors.password_required' | translate),
+            minlength: ('errors.password_min6' | translate)
+          }"
         />
 
         <!-- Forgot password -->
         <div class="forgot-row">
-          <a routerLink="/forgot-password">Forgot Password?</a>
+          <a routerLink="/forgot-password">{{ 'auth.login.forgot_password' | translate }}</a>
         </div>
 
         <!-- Error banner -->
@@ -69,13 +75,13 @@
           @if (isLoading()) {
             <ion-spinner slot="start" name="crescent"></ion-spinner>
           }
-          Sign In
+          {{ 'auth.login.sign_in' | translate }}
         </ion-button>
 
-        <div class="or-divider"><span>or</span></div>
+        <div class="or-divider"><span>{{ 'auth.login.or' | translate }}</span></div>
 
         <ion-button expand="block" fill="outline" type="button" (click)="signInWithGoogle()" [disabled]="isLoading()" class="social-btn">
-          Sign in with Google
+          {{ 'auth.login.sign_in_google' | translate }}
         </ion-button>
 
       </form>
@@ -83,8 +89,8 @@
 
     <!-- Sign up link -->
     <p class="auth-footer-link">
-      Don't have an account?
-      <a routerLink="/signup">Sign Up</a>
+      {{ 'auth.login.no_account' | translate }}
+      <a routerLink="/signup">{{ 'auth.login.sign_up' | translate }}</a>
     </p>
 
   </div>

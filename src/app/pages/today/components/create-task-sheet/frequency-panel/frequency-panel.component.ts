@@ -1,22 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { IonIcon, IonDatetime } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, checkmarkOutline, calendarNumberOutline } from 'ionicons/icons';
 import { CreateTaskService } from '../../../services/create-task.service';
 
-type PanelOption = 'none' | 'daily' | 'specific';
+import { DayConfig } from '../../../../../shared/utils/recurrence-days.util';
 
-interface DayConfig {
-  label: string;
-  bit: number;
-}
+type PanelOption = 'none' | 'daily' | 'specific';
 
 @Component({
   selector: 'app-frequency-panel',
   templateUrl: 'frequency-panel.component.html',
   styleUrls: ['frequency-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, IonDatetime],
+  imports: [IonIcon, IonDatetime, TranslatePipe],
 })
 export class FrequencyPanelComponent {
   private createTaskService = inject(CreateTaskService);

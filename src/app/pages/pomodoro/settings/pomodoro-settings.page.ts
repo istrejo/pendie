@@ -10,6 +10,7 @@ import {
   IonLabel,
   IonList,
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AppHeaderComponent } from '../../../shared/components/app-header/app-header.component';
 import { addIcons } from 'ionicons';
 import { arrowBack, timer, cafe, body, add, remove } from 'ionicons/icons';
@@ -30,6 +31,7 @@ import { PomodoroConfigService } from '../services/pomodoro-config.service';
     IonItem,
     IonLabel,
     IonList,
+    TranslatePipe,
   ],
 })
 export class PomodoroSettingsPage {

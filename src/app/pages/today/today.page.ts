@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PopoverController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calendarOutline, leafOutline, checkboxOutline, addOutline } from 'ionicons/icons';
@@ -33,6 +34,7 @@ import { CalendarStore } from '../../store/calendar.store';
     HabitsSectionComponent,
     TasksSectionComponent,
     TodayEmptyStateComponent,
+    TranslatePipe,
   ],
 })
 export class TodayPage {

@@ -2,38 +2,38 @@
   <ion-icon class="empty-state__icon" name="calendar-outline" />
 
   @if (isPast()) {
-    <p class="empty-state__title">Nothing logged for this day</p>
-    <p class="empty-state__subtitle">This day has no recorded tasks or habits.</p>
+    <p class="empty-state__title">{{ 'today.empty_past_title' | translate }}</p>
+    <p class="empty-state__subtitle">{{ 'today.empty_past_subtitle' | translate }}</p>
 
     <div class="empty-state__actions">
       <ion-button fill="outline" (click)="backToToday.emit()">
         <ion-icon slot="start" name="calendar-outline" />
-        Back to Today
+        {{ 'today.back_to_today' | translate }}
       </ion-button>
 
       <ion-button fill="clear" (click)="browseHabits.emit()">
         <ion-icon slot="start" name="time-outline" />
-        View Habits Log
+        {{ 'today.view_habits_log' | translate }}
       </ion-button>
     </div>
   } @else {
-    <p class="empty-state__title">Nothing scheduled</p>
-    <p class="empty-state__subtitle">No tasks or habits for this day. Start adding some!</p>
+    <p class="empty-state__title">{{ 'today.empty_future_title' | translate }}</p>
+    <p class="empty-state__subtitle">{{ 'today.empty_future_subtitle' | translate }}</p>
 
     <div class="empty-state__actions">
       <ion-button (click)="addTask.emit()">
         <ion-icon slot="start" name="add-circle-outline" />
-        Add a Task
+        {{ 'today.add_task_cta' | translate }}
       </ion-button>
 
       <ion-button fill="outline" (click)="browseHabits.emit()">
         <ion-icon slot="start" name="leaf-outline" />
-        Add a Habit
+        {{ 'today.add_habit_cta' | translate }}
       </ion-button>
 
       <ion-button fill="clear" (click)="backToToday.emit()">
         <ion-icon slot="start" name="calendar-outline" />
-        Back to Today
+        {{ 'today.back_to_today' | translate }}
       </ion-button>
     </div>
   }

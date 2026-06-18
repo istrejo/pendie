@@ -32,7 +32,7 @@
         type="button"
         class="icon-end-btn"
         (click)="onIconEndClick()"
-        [attr.aria-label]="'Toggle ' + label()"
+        [attr.aria-label]="'common.toggle_label' | translate: { label: label() }"
         tabindex="-1"
       >
         <ion-icon [name]="iconEnd()!"></ion-icon>

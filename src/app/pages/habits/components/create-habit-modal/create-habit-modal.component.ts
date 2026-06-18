@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { SlicePipe } from '@angular/common';
 import {
   ReactiveFormsModule,
   FormControl,
@@ -23,6 +24,7 @@ import {
   IonSpinner,
   IonToggle,
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -55,6 +57,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    SlicePipe,
+    TranslatePipe,
     IonHeader,
     IonToolbar,
     IonTitle,

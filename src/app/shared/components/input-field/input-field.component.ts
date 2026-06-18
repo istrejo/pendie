@@ -21,6 +21,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
 import { IonIcon } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 
 let nextId = 0;
 
@@ -29,7 +30,7 @@ let nextId = 0;
   templateUrl: 'input-field.component.html',
   styleUrls: ['input-field.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon, ReactiveFormsModule],
+  imports: [IonIcon, ReactiveFormsModule, TranslatePipe],
   providers: [{
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => InputFieldComponent),

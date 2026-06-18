@@ -8,6 +8,7 @@ import {
   IonButton, IonIcon, IonSkeletonText,
   IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import {
   CdkDropList,
@@ -31,7 +32,7 @@ import { TasksSectionService } from './services/tasks-section.service';
   imports: [
     IonButton, IonIcon, IonSkeletonText,
     IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
-    TaskCardComponent, CdkDropList, CdkDrag,
+    TaskCardComponent, CdkDropList, CdkDrag, TranslatePipe,
   ],
   providers: [TasksSectionService],
 })
@@ -40,6 +41,7 @@ export class TasksSectionComponent {
   private sectionService = inject(TasksSectionService);
   private modal = inject(ModalController);
   private alert = inject(AlertController);
+  private translateSvc = inject(TranslateService);
 
   isDragging = signal(false);
   readonly skeletonItems = [1, 2, 3];
@@ -66,12 +68,12 @@ export class TasksSectionComponent {
 
   async onDelete(id: string): Promise<void> {
     const alert = await this.alert.create({
-      header: 'Delete task',
-      message: 'This action cannot be undone.',
+      header: this.translateSvc.instant('today.delete_task.title'),
+      message: this.translateSvc.instant('today.delete_task.message'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.translateSvc.instant('today.delete_task.cancel'), role: 'cancel' },
         {
-          text: 'Delete',
+          text: this.translateSvc.instant('today.delete_task.confirm'),
           role: 'destructive',
           handler: () => this.store.deleteTask(id),
         },

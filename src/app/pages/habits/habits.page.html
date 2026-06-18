@@ -1,5 +1,5 @@
 <app-header
-  title="Habits"
+  [title]="'habits.title' | translate"
   endIcon="add-outline"
   (endClick)="openCreateModal()"
 ></app-header>
@@ -15,11 +15,11 @@
 
   <!-- Habit List -->
   <section class="section">
-    <h2 class="section-title">My Habits</h2>
+    <h2 class="section-title">{{ 'habits.my_habits' | translate }}</h2>
 
     @if (habitsStore.isLoading()) {
     <div class="loading-state">
-      <p class="state-text">Loading habits...</p>
+      <p class="state-text">{{ 'habits.loading' | translate }}</p>
     </div>
     } @else {
     <ion-list
@@ -48,8 +48,7 @@
       </ion-item-sliding>
       } @empty {
       <div class="empty-state">
-        <p class="state-text">
-          No habits yet. Tap <strong>+</strong> to add your first one.
+        <p class="state-text" [innerHTML]="'habits.empty' | translate">
         </p>
       </div>
       }

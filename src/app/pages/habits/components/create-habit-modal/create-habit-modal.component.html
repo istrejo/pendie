@@ -1,11 +1,11 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="dismiss()" aria-label="Go back">
+      <ion-button (click)="dismiss()" [attr.aria-label]="'habits.create_modal.go_back' | translate">
         <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode() ? "Edit Habit" : "New Habit" }}</ion-title>
+    <ion-title>{{ isEditMode() ? ('habits.create_modal.title_edit' | translate) : ('habits.create_modal.title_new' | translate) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,20 +13,20 @@
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <!-- Habit Name -->
     <section class="form-section">
-      <label class="form-label" for="habitTitle">Habit Name</label>
+      <label class="form-label" for="habitTitle">{{ 'habits.create_modal.name_label' | translate }}</label>
       <input
         id="habitTitle"
         class="form-input"
         type="text"
         formControlName="title"
-        placeholder="e.g. Drink Water, Read 20 pages"
+        [placeholder]="'habits.create_modal.name_placeholder' | translate"
         autocomplete="off"
       />
     </section>
 
     <!-- Category -->
     <section class="form-section">
-      <span class="form-label">Category</span>
+      <span class="form-label">{{ 'habits.create_modal.category_label' | translate }}</span>
       <div class="category-scroll">
         @for (cat of categories; track cat.key) {
           <button
@@ -38,7 +38,7 @@
             (click)="form.controls.category.setValue(cat.key)"
           >
             <ion-icon [name]="cat.icon" aria-hidden="true"></ion-icon>
-            <span>{{ cat.name }}</span>
+            <span>{{ ('habits.categories.' + cat.key) | translate }}</span>
           </button>
         }
       </div>
@@ -47,9 +47,9 @@
     <!-- Frequency -->
     <section class="form-section frequency-section">
       <div class="frequency-header">
-        <span class="form-title-sm">Frequency</span>
+        <span class="form-title-sm">{{ 'habits.create_modal.frequency_label' | translate }}</span>
         <span class="frequency-badge">
-          {{ isEveryday ? "Everyday" : "Custom" }}
+          {{ isEveryday ? ('habits.create_modal.everyday' | translate) : ('habits.create_modal.custom' | translate) }}
         </span>
       </div>
       <div class="day-toggles">
@@ -60,7 +60,7 @@
             [class.day-btn--active]="isDaySelected(day.bit)"
             (click)="toggleDay(day.bit)"
           >
-            {{ day.label.charAt(0) }}
+            {{ ('days.' + day.key) | translate | slice:0:1 }}
           </button>
         }
       </div>
@@ -73,12 +73,12 @@
           <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
         </div>
         <div>
-          <p class="reminder-title">Daily Reminder</p>
+          <p class="reminder-title">{{ 'habits.create_modal.reminder_title' | translate }}</p>
           <p class="reminder-sub">
             {{
               form.controls.reminderOn.value
                 ? form.controls.scheduledTime.value || "08:00"
-                : "Off"
+                : ('habits.create_modal.reminder_off' | translate)
             }}
           </p>
         </div>
@@ -93,7 +93,7 @@
         }
         <ion-toggle
           formControlName="reminderOn"
-          aria-label="Toggle reminder"
+          [attr.aria-label]="'habits.create_modal.toggle_reminder' | translate"
         ></ion-toggle>
       </div>
     </section>
@@ -110,7 +110,7 @@
     @if (isSubmitting()) {
       <ion-spinner name="crescent"></ion-spinner>
     } @else {
-      {{ isEditMode() ? "Save Changes" : "Create Habit" }}
+      {{ isEditMode() ? ('habits.create_modal.save' | translate) : ('habits.create_modal.create' | translate) }}
     }
   </ion-button>
 </div>

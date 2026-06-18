@@ -18,6 +18,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { IonIcon, IonList, IonContent, IonCheckbox } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calendarOutline, repeatOutline, listOutline, addOutline, trashOutline } from 'ionicons/icons';
@@ -25,14 +26,10 @@ import { format } from '@formkit/tempo';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
 import { FrequencyPanelComponent } from './frequency-panel/frequency-panel.component';
+import { DAY_CONFIG, DayConfig } from '../../../../shared/utils/recurrence-days.util';
 
 type TaskFrequency = 'daily';
 type PanelOption = 'none' | 'daily' | 'specific';
-
-interface DayConfig {
-  label: string;
-  bit: number;
-}
 
 type SubtaskGroup = FormGroup<{
   id: FormControl<string | null>;
@@ -45,7 +42,7 @@ type SubtaskGroup = FormGroup<{
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, FrequencyPanelComponent],
+  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, FrequencyPanelComponent, TranslatePipe],
   providers: [CreateTaskService],
 })
 export class CreateTaskSheetComponent implements OnInit {
@@ -57,16 +54,7 @@ export class CreateTaskSheetComponent implements OnInit {
   private alreadySaved = false;
 
   protected readonly today = format(new Date(), 'YYYY-MM-DD');
-
-  protected readonly DAYS: DayConfig[] = [
-    { label: 'Mon', bit: 2 },
-    { label: 'Tue', bit: 4 },
-    { label: 'Wed', bit: 8 },
-    { label: 'Thu', bit: 16 },
-    { label: 'Fri', bit: 32 },
-    { label: 'Sat', bit: 64 },
-    { label: 'Sun', bit: 1 },
-  ];
+  protected readonly DAYS: DayConfig[] = DAY_CONFIG;
 
   form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),

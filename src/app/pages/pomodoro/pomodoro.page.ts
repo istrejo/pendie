@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonButton, IonIcon } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { addIcons } from 'ionicons';
 import {
@@ -20,7 +21,7 @@ import { PomodoroStore } from '../../store/pomodoro.store';
   templateUrl: 'pomodoro.page.html',
   styleUrls: ['pomodoro.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppHeaderComponent, IonContent, IonButton, IonIcon],
+  imports: [AppHeaderComponent, IonContent, IonButton, IonIcon, TranslatePipe],
 })
 export class PomodoroPage {
   private store = inject(PomodoroStore);
@@ -37,11 +38,11 @@ export class PomodoroPage {
   sessionLabel = computed(() => {
     switch (this.store.sessionType()) {
       case 'focus':
-        return 'Focus Session';
+        return 'pomodoro.focus_session';
       case 'shortBreak':
-        return 'Short Break';
+        return 'pomodoro.short_break';
       case 'longBreak':
-        return 'Long Break';
+        return 'pomodoro.long_break';
     }
   });
 
@@ -66,7 +67,7 @@ export class PomodoroPage {
   );
 
   buttonIcon = computed(() => (this.store.isRunning() ? 'pause' : 'play'));
-  buttonLabel = computed(() => (this.store.isRunning() ? 'Pause' : 'Start'));
+  buttonLabel = computed(() => (this.store.isRunning() ? 'pomodoro.pause' : 'pomodoro.start'));
 
   constructor() {
     addIcons({ play, pause, refresh, playSkipForward, timer, cog, cafe, body });

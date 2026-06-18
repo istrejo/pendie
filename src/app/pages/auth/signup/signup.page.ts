@@ -20,6 +20,7 @@ import {
   IonButton,
   IonSpinner,
 } from '@ionic/angular/standalone';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { AuthService } from '@core/services/auth/auth.service';
@@ -37,12 +38,14 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
     ReactiveFormsModule,
     RouterLink,
     InputFieldComponent,
+    TranslatePipe,
   ],
 })
 export class SignupPage implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private translateSvc = inject(TranslateService);
 
   protected isLoading = signal(false);
   protected showPassword = signal(false);
@@ -83,7 +86,7 @@ export class SignupPage implements OnInit {
     const ctrl = this.form.controls.confirmPassword;
     if (!ctrl.touched) return null;
     // passwordMismatch lives on the parent group — not readable via NgControl inside the component
-    if (this.form.hasError('passwordMismatch')) return 'Passwords do not match.';
+    if (this.form.hasError('passwordMismatch')) return this.translateSvc.instant('errors.passwords_mismatch');
     return null;
   }
 

@@ -1,14 +1,14 @@
-<app-header title="Pomodoro" endIcon="cog" (endClick)="openSettings()" />
+<app-header [title]="'pomodoro.title' | translate" endIcon="cog" (endClick)="openSettings()" />
 
 <ion-content class="ion-text-center">
   <div class="pomodoro-container">
     <div class="context-area">
       <div class="session-chip">
         <ion-icon [name]="sessionIcon()"></ion-icon>
-        <span>{{ sessionLabel() }}</span>
+        <span>{{ sessionLabel() | translate }}</span>
       </div>
-      <h2 class="session-title">{{ sessionLabel() }}</h2>
-      <p class="session-subtitle">Stay focused and productive</p>
+      <h2 class="session-title">{{ sessionLabel() | translate }}</h2>
+      <p class="session-subtitle">{{ 'pomodoro.subtitle' | translate }}</p>
     </div>
 
     <div class="timer-ring-wrapper">
@@ -47,7 +47,7 @@
 
       <div class="time-display">
         <span class="time-value">{{ formattedTime() }}</span>
-        <span class="time-label">Remaining</span>
+        <span class="time-label">{{ 'pomodoro.remaining' | translate }}</span>
       </div>
     </div>
 
@@ -62,7 +62,7 @@
         (click)="toggleTimer()"
       >
         <ion-icon slot="start" [name]="buttonIcon()"></ion-icon>
-        {{ buttonLabel() }}
+        {{ buttonLabel() | translate }}
       </ion-button>
 
       <ion-button fill="clear" class="control-btn-sm" (click)="skipSession()">

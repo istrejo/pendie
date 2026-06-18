@@ -1,6 +1,6 @@
 <div class="chart-header">
-  <h2 class="chart-title">Weekly Progress</h2>
-  <span class="chart-avg">{{ avg() }}% Avg</span>
+  <h2 class="chart-title">{{ 'habits.weekly_progress.title' | translate }}</h2>
+  <span class="chart-avg">{{ avg() }}{{ 'habits.weekly_progress.avg_suffix' | translate }}</span>
 </div>
 <div class="chart-bars">
   @for (day of progress(); track day.day + $index) {

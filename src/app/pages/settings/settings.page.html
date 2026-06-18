@@ -1,18 +1,109 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Settings</ion-title>
-    <ion-buttons slot="start">
-      <ion-button (click)="toggleTheme()">
-        <ion-icon slot="start" name="add">toggle theme</ion-icon>
-        Toggle theme
-      </ion-button>
-    </ion-buttons>
-    <ion-buttons slot="end">
-      <ion-button (click)="logout()" color="danger">
-        <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        Log out
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-<ion-content></ion-content>
+<app-header [title]="'settings.title' | translate" />
+
+<ion-content>
+  <div class="page-header">
+    <h1>{{ 'settings.title' | translate }}</h1>
+    <p>{{ 'settings.subtitle' | translate }}</p>
+  </div>
+
+  <!-- General card -->
+  <div class="settings-card">
+    <h2 class="card-title">
+      <ion-icon name="language" />
+      {{ 'settings.general' | translate }}
+    </h2>
+    <div class="select-field">
+      <label class="select-label">{{ 'settings.language_label' | translate }}</label>
+      <div class="select-wrapper">
+        <select [value]="currentLang()" (change)="onLangChange($event)">
+          <option value="system">{{ 'settings.lang.system' | translate }}</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+        <ion-icon name="chevron-down" class="select-chevron" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Appearance card -->
+  <div class="settings-card">
+    <h2 class="card-title">
+      <ion-icon name="color-palette" />
+      {{ 'settings.appearance' | translate }}
+    </h2>
+    @for (theme of themes; track theme.id) {
+      <button
+        class="theme-row"
+        [class.active]="currentTheme() === theme.id"
+        (click)="setTheme(theme.id)"
+      >
+        <div class="theme-swatches">
+          @for (color of theme.colors; track color) {
+            <span class="swatch" [style.background]="color"></span>
+          }
+        </div>
+        <div class="card-row-text">
+          <span class="row-label">{{ ('settings.themes.' + theme.id + '.label') | translate }}</span>
+          <small class="row-sublabel">{{ ('settings.themes.' + theme.id + '.description') | translate }}</small>
+        </div>
+        @if (currentTheme() === theme.id) {
+          <ion-icon name="checkmark" color="primary" />
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Integrations card -->
+  <div class="settings-card">
+    <h2 class="card-title">
+      <ion-icon name="git-merge" />
+      {{ 'settings.integrations' | translate }}
+    </h2>
+    @for (integration of integrations; track integration.id) {
+      <div class="integration-row">
+        <div class="integration-avatar">
+          <ion-icon [name]="integration.icon" />
+        </div>
+        <div class="integration-info">
+          <span class="row-label">{{ (integration.translateKey + '.name') | translate }}</span>
+          @if (integration.id === 'google-calendar' && calendarStore.connected()) {
+            <small class="connected-status">
+              <span class="dot"></span>
+              {{ 'settings.connected' | translate }}
+            </small>
+          }
+        </div>
+        <div class="integration-action">
+          @if (integration.id === 'google-calendar') {
+            @if (calendarStore.isConnecting()) {
+              <ion-spinner name="dots" />
+            } @else if (calendarStore.connected()) {
+              <button class="btn-disconnect" (click)="disconnectCalendar()">
+                {{ 'settings.disconnect' | translate }}
+              </button>
+            } @else {
+              <button class="btn-connect" (click)="connectCalendar()">
+                {{ 'settings.connect' | translate }}
+              </button>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Account card -->
+  <div class="settings-card">
+    <h2 class="card-title">
+      <ion-icon name="person-circle-outline" />
+      {{ 'settings.account' | translate }}
+    </h2>
+    <div class="card-row">
+      <span class="row-label">{{ userEmail() || '—' }}</span>
+    </div>
+    <button class="btn-logout" (click)="logout()">
+      <ion-icon name="log-out-outline" />
+      {{ 'settings.logout' | translate }}
+    </button>
+  </div>
+</ion-content>

@@ -1,0 +1,229 @@
+{
+  "tabs": {
+    "today": "Hoy",
+    "habits": "Hábitos",
+    "pomodoro": "Pomodoro",
+    "settings": "Ajustes"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "appearance": "Apariencia",
+    "language": "Idioma",
+    "integrations": "Integraciones",
+    "account": "Cuenta",
+    "logout": "Cerrar sesión",
+    "themes": {
+      "light": {
+        "label": "Pendiente Light",
+        "description": "Foco en productividad, limpio y luminoso"
+      },
+      "dark": {
+        "label": "Clear Indigo Dark",
+        "description": "Azul marino profundo con acentos índigo"
+      },
+      "monochrome": {
+        "label": "Monocromático",
+        "description": "Estética minimalista de alto contraste"
+      }
+    },
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "integrations_items": {
+      "google_calendar": {
+        "name": "Google Calendar",
+        "description": "Sincronizá tus eventos con Google Calendar"
+      }
+    },
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "subtitle": "Administrá tus preferencias e integraciones.",
+    "general": "General",
+    "language_label": "Idioma",
+    "lang": { "system": "Sistema por defecto" },
+    "dark_mode": "Modo oscuro",
+    "dark_mode_desc": "Cambiar al tema oscuro",
+    "connected": "Conectado"
+  },
+  "auth": {
+    "login": {
+      "welcome": "Bienvenido de nuevo",
+      "email": "Email",
+      "password": "Contraseña",
+      "email_placeholder": "ej. usuario@ejemplo.com",
+      "password_placeholder": "Al menos 6 caracteres",
+      "forgot_password": "¿Olvidaste tu contraseña?",
+      "sign_in": "Iniciar sesión",
+      "or": "o",
+      "sign_in_google": "Iniciar sesión con Google",
+      "no_account": "¿No tenés cuenta?",
+      "sign_up": "Registrate",
+      "switch_light": "Cambiar a modo claro",
+      "switch_dark": "Cambiar a modo oscuro"
+    },
+    "signup": {
+      "title": "Creá tu cuenta",
+      "subtitle": "Empezá a construir mejores hábitos hoy.",
+      "full_name": "Nombre completo",
+      "email": "Email",
+      "password": "Contraseña",
+      "confirm_password": "Confirmá la contraseña",
+      "full_name_placeholder": "ej. Juan García",
+      "email_placeholder": "ej. usuario@ejemplo.com",
+      "password_placeholder": "Al menos 8 caracteres",
+      "confirm_placeholder": "Ingresá tu contraseña nuevamente",
+      "password_hint": "Debe tener al menos 8 caracteres.",
+      "create": "Crear cuenta",
+      "sign_up_google": "Registrate con Google",
+      "agree_prefix": "Al crear una cuenta, aceptás nuestros",
+      "terms": "Términos de servicio",
+      "privacy": "Política de privacidad",
+      "already_account": "¿Ya tenés cuenta?",
+      "log_in": "Iniciá sesión"
+    },
+    "forgot_password": {
+      "title": "Olvidé mi contraseña"
+    },
+    "confirm": {
+      "title": "Confirmá tu email"
+    }
+  },
+  "errors": {
+    "email_required": "El email es obligatorio.",
+    "email_invalid": "Ingresá un email válido.",
+    "password_required": "La contraseña es obligatoria.",
+    "password_min6": "Al menos 6 caracteres.",
+    "password_min8": "Debe tener al menos 8 caracteres.",
+    "full_name_required": "El nombre es obligatorio.",
+    "confirm_required": "Confirmá tu contraseña.",
+    "passwords_mismatch": "Las contraseñas no coinciden."
+  },
+  "habits": {
+    "title": "Hábitos",
+    "my_habits": "Mis hábitos",
+    "loading": "Cargando hábitos...",
+    "empty": "Sin hábitos aún. Tocá <strong>+</strong> para agregar el primero.",
+    "categories": {
+      "health": "Salud",
+      "work": "Trabajo",
+      "study": "Estudio",
+      "finance": "Finanzas",
+      "mindfulness": "Mindfulness"
+    },
+    "create_modal": {
+      "title_new": "Nuevo hábito",
+      "title_edit": "Editar hábito",
+      "go_back": "Volver",
+      "name_label": "Nombre del hábito",
+      "name_placeholder": "ej. Tomar agua, Leer 20 páginas",
+      "category_label": "Categoría",
+      "frequency_label": "Frecuencia",
+      "everyday": "Todos los días",
+      "custom": "Personalizado",
+      "reminder_title": "Recordatorio diario",
+      "reminder_off": "Desactivado",
+      "toggle_reminder": "Activar recordatorio",
+      "save": "Guardar cambios",
+      "create": "Crear hábito"
+    },
+    "card": {
+      "mark_incomplete": "Marcar incompleto",
+      "mark_complete": "Marcar completo"
+    },
+    "recurrence": {
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "custom": "Personalizado"
+    },
+    "weekly_progress": {
+      "title": "Progreso semanal",
+      "avg_suffix": "% Prom."
+    }
+  },
+  "today": {
+    "title": "Pendie",
+    "schedule": "Agenda",
+    "tasks": "Tareas",
+    "habits": "Hábitos",
+    "empty_past_title": "Nada registrado este día",
+    "empty_past_subtitle": "Este día no tiene tareas ni hábitos registrados.",
+    "empty_future_title": "Nada programado",
+    "empty_future_subtitle": "No hay tareas ni hábitos para este día. ¡Empezá a agregar!",
+    "back_to_today": "Volver a hoy",
+    "view_habits_log": "Ver registro de hábitos",
+    "add_task_cta": "Agregar tarea",
+    "add_habit_cta": "Agregar hábito",
+    "add_task": "Agregar tarea",
+    "high_priority": "Alta prioridad",
+    "task_sheet": {
+      "title_new": "Nueva tarea",
+      "title_edit": "Editar tarea",
+      "save": "Guardar",
+      "task_title_placeholder": "Título de la tarea",
+      "note_placeholder": "Agregar nota...",
+      "subtask_placeholder": "Subtarea...",
+      "subtasks": "Subtareas",
+      "today": "Hoy",
+      "add_subtask": "Agregar subtarea"
+    },
+    "frequency": {
+      "repeat": "Repetir",
+      "never": "Nunca",
+      "daily": "Diario",
+      "specific_date": "Fecha específica",
+      "every_day": "Todos los días",
+      "mon_fri": "Lun – Vie",
+      "custom": "Personalizado",
+      "label": "Frecuencia"
+    },
+    "schedule_section": {
+      "connect_prompt": "Conectá tu Google Calendar para ver tus eventos aquí",
+      "connect_button": "Conectar Google Calendar",
+      "connect_error": "No se pudo conectar. Intentá de nuevo.",
+      "no_events": "Sin eventos hoy",
+      "disconnect": "Desconectar"
+    },
+    "delete_task": {
+      "title": "Eliminar tarea",
+      "message": "Esta acción no se puede deshacer.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar"
+    }
+  },
+  "pomodoro": {
+    "title": "Pomodoro",
+    "subtitle": "Mantente enfocado y productivo",
+    "remaining": "Restante",
+    "focus_session": "Sesión de enfoque",
+    "short_break": "Descanso corto",
+    "long_break": "Descanso largo",
+    "pause": "Pausar",
+    "start": "Iniciar",
+    "settings": {
+      "title": "Config. Pomodoro",
+      "timer_settings": "Configuración del temporizador",
+      "auto_start_settings": "Inicio automático",
+      "focus_duration": "Duración del enfoque",
+      "short_break": "Descanso corto",
+      "long_break": "Descanso largo",
+      "min_unit": "min",
+      "auto_start_breaks": "Auto-iniciar descansos",
+      "auto_start_focus": "Auto-iniciar enfoque",
+      "long_break_interval": "Intervalo de descanso largo"
+    }
+  },
+  "days": {
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mié",
+    "thu": "Jue",
+    "fri": "Vie",
+    "sat": "Sáb",
+    "sun": "Dom"
+  },
+  "common": {
+    "toggle_label": "Activar {{ label }}",
+    "and": "y"
+  }
+}

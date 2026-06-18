@@ -91,6 +91,7 @@
 // Class-based: ThemeService owns .dark on document.body
 
 .dark {
+  // Shared dark mode base — used by both .dark (Clear Indigo) and .monochrome
   // ─── Custom design tokens ────────────────────────────────────────────────
   --color-surface: #0b1326;
   --color-surface-bright: #31394d;
@@ -157,4 +158,50 @@
   --ion-toolbar-background: var(--color-surface-container-low);
   --ion-tab-bar-background: var(--color-surface-container-low);
   --ion-tab-bar-border-color: var(--color-outline-variant);
+}
+
+// ─── Monochrome theme overrides — Monochrome Precision design system ──────────
+// Applied alongside .dark: body classes are "dark monochrome"
+// Overrides the indigo palette with a pure B&W achromatic palette.
+
+.dark.monochrome {
+  --color-surface: #131313;
+  --color-surface-bright: #393939;
+  --color-surface-container-lowest: #0e0e0e;
+  --color-surface-container-low: #1b1b1b;
+  --color-surface-container: #1f1f1f;
+  --color-surface-container-high: #2a2a2a;
+  --color-surface-container-highest: #353535;
+  --color-surface-dim: #131313;
+  --color-surface-variant: #353535;
+  --color-inverse-surface: #e2e2e2;
+  --color-on-surface: #e2e2e2;
+  --color-on-surface-variant: #c4c7c8;
+  --color-on-background: #e2e2e2;
+  --color-outline: #8e9192;
+  --color-outline-variant: #444748;
+  --color-inverse-on-surface: #303030;
+  --color-inverse-primary: #5d5f5f;
+
+  // ─── Ionic color: primary — pure white for monochrome ────────────────────
+  --ion-color-primary: #ffffff;
+  --ion-color-primary-rgb: 255, 255, 255;
+  --ion-color-primary-contrast: #2f3131;
+  --ion-color-primary-contrast-rgb: 47, 49, 49;
+  --ion-color-primary-shade: #e0e0e0;
+  --ion-color-primary-tint: #ffffff;
+
+  // ─── Ionic color: secondary — zinc-400 ───────────────────────────────────
+  --ion-color-secondary: #c6c6cf;
+  --ion-color-secondary-rgb: 198, 198, 207;
+  --ion-color-secondary-contrast: #2f3037;
+  --ion-color-secondary-contrast-rgb: 47, 48, 55;
+  --ion-color-secondary-shade: #aeaeb7;
+  --ion-color-secondary-tint: #ccccd4;
+
+  // ─── Ionic surface overrides ─────────────────────────────────────────────
+  --ion-background-color: #131313;
+  --ion-background-color-rgb: 19, 19, 19;
+  --ion-text-color: #e2e2e2;
+  --ion-text-color-rgb: 226, 226, 226;
 }

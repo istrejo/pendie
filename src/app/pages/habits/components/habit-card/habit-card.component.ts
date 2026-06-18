@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
+import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import {
   barbellOutline, briefcaseOutline, bookOutline, cashOutline, leafOutline,
@@ -15,7 +16,7 @@ import { getRecurrenceLabel } from '../../../../shared/utils/recurrence-days.uti
   styleUrls: ['habit-card.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonIcon],
+  imports: [IonIcon, TranslatePipe],
 })
 export class HabitCardComponent {
   habit = input.required<HabitWithCompletion>();

@@ -23,7 +23,7 @@
     />
     } @else {
     <app-collapsible-section
-      title="Schedule"
+      [title]="'today.schedule' | translate"
       icon="calendar-outline"
       iconColor="primary"
     >
@@ -31,7 +31,7 @@
     </app-collapsible-section>
 
     <app-collapsible-section
-      title="Tasks"
+      [title]="'today.tasks' | translate"
       icon="checkbox-outline"
       iconColor="primary"
     >
@@ -39,7 +39,7 @@
     </app-collapsible-section>
 
     <app-collapsible-section
-      title="Habits"
+      [title]="'today.habits' | translate"
       icon="leaf-outline"
       iconColor="secondary"
     >

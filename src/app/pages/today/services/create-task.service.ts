@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { TasksStore } from '../../../store/tasks.store';
 import { CreateTaskDto, Task, TasksService } from '../../../core/services/tasks/tasks.service';
 import {
@@ -30,6 +31,7 @@ export interface TaskFormValue {
 export class CreateTaskService {
   private readonly store = inject(TasksStore);
   private readonly tasksService = inject(TasksService);
+  private readonly translate = inject(TranslateService);
 
   getFrequencyLabel(
     frequency: 'daily' | null | undefined,
@@ -37,11 +39,11 @@ export class CreateTaskService {
   ): string {
     if (frequency === 'daily') {
       const days = recurrenceDays ?? ALL_DAYS;
-      if (days === ALL_DAYS) return 'Every day';
-      if (days === WEEKDAYS) return 'Mon – Fri';
-      return 'Custom';
+      if (days === ALL_DAYS) return this.translate.instant('today.frequency.every_day');
+      if (days === WEEKDAYS) return this.translate.instant('today.frequency.mon_fri');
+      return this.translate.instant('today.frequency.custom');
     }
-    return 'Frequency';
+    return this.translate.instant('today.frequency.label');
   }
 
   toggleDay(current: number | null, bit: number): number {

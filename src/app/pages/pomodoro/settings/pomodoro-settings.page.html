@@ -1,20 +1,20 @@
 <app-header
-  title="Pomodoro Config"
+  [title]="'pomodoro.settings.title' | translate"
   startIcon="arrow-back"
   (startClick)="goBack()"
 />
 
 <ion-content>
   <div class="settings-container">
-    <h3 class="section-title">Timer Settings</h3>
+    <h3 class="section-title">{{ 'pomodoro.settings.timer_settings' | translate }}</h3>
 
     <div class="duration-cards">
       <div class="duration-card">
         <div class="card-header">
           <ion-icon name="body" class="card-icon card-icon--primary"></ion-icon>
-          <span class="card-label">Focus Duration</span>
+          <span class="card-label">{{ 'pomodoro.settings.focus_duration' | translate }}</span>
         </div>
-        <span class="card-value">{{ focusDuration() }} <small>min</small></span>
+        <span class="card-value">{{ focusDuration() }} <small>{{ 'pomodoro.settings.min_unit' | translate }}</small></span>
         <ion-range
           [min]="5"
           [max]="60"
@@ -35,10 +35,10 @@
             name="cafe"
             class="card-icon card-icon--secondary"
           ></ion-icon>
-          <span class="card-label">Short Break</span>
+          <span class="card-label">{{ 'pomodoro.settings.short_break' | translate }}</span>
         </div>
         <span class="card-value"
-          >{{ shortBreakDuration() }} <small>min</small></span
+          >{{ shortBreakDuration() }} <small>{{ 'pomodoro.settings.min_unit' | translate }}</small></span
         >
         <ion-range
           [min]="1"
@@ -60,10 +60,10 @@
             name="timer"
             class="card-icon card-icon--tertiary"
           ></ion-icon>
-          <span class="card-label">Long Break</span>
+          <span class="card-label">{{ 'pomodoro.settings.long_break' | translate }}</span>
         </div>
         <span class="card-value"
-          >{{ longBreakDuration() }} <small>min</small></span
+          >{{ longBreakDuration() }} <small>{{ 'pomodoro.settings.min_unit' | translate }}</small></span
         >
         <ion-range
           [min]="10"
@@ -80,11 +80,11 @@
       </div>
     </div>
 
-    <h3 class="section-title">Auto-start Settings</h3>
+    <h3 class="section-title">{{ 'pomodoro.settings.auto_start_settings' | translate }}</h3>
 
     <ion-list>
       <ion-item lines="none">
-        <ion-label>Auto-start Breaks</ion-label>
+        <ion-label>{{ 'pomodoro.settings.auto_start_breaks' | translate }}</ion-label>
         <ion-toggle
           [checked]="autoStartBreaks()"
           (ionChange)="toggleAutoStartBreaks()"
@@ -93,7 +93,7 @@
       </ion-item>
 
       <ion-item lines="none">
-        <ion-label>Auto-start Focus</ion-label>
+        <ion-label>{{ 'pomodoro.settings.auto_start_focus' | translate }}</ion-label>
         <ion-toggle
           [checked]="autoStartFocus()"
           (ionChange)="toggleAutoStartFocus()"
@@ -102,7 +102,7 @@
       </ion-item>
 
       <ion-item lines="none">
-        <ion-label>Long Break Interval</ion-label>
+        <ion-label>{{ 'pomodoro.settings.long_break_interval' | translate }}</ion-label>
         <div class="stepper">
           <ion-button
             fill="clear"

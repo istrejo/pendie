@@ -11,7 +11,7 @@
     }
     <div class="task-meta">
       @if (task().priority === 'high') {
-        <span class="priority-badge">High Priority</span>
+        <span class="priority-badge">{{ 'today.high_priority' | translate }}</span>
       }
       @if (task().tag) {
         <span class="task-tag">
