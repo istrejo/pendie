@@ -1,15 +1,28 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { encryptToken } from '../_shared/crypto.ts';
 
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
 const STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
+/**
+ * Builds a redirect response for the given platform.
+ * Validates that the corresponding APP_{PLATFORM}_REDIRECT env var is set.
+ * Returns a 500 JSON response (not a redirect) if the env var is missing or empty
+ * to prevent open-redirect vulnerabilities.
+ */
 function redirectTo(platform: 'web' | 'native', params: Record<string, string>): Response {
-  const base =
-    platform === 'native'
-      ? Deno.env.get('APP_NATIVE_REDIRECT')!
-      : Deno.env.get('APP_WEB_REDIRECT')!;
+  const varName = platform === 'native' ? 'APP_NATIVE_REDIRECT' : 'APP_WEB_REDIRECT';
+  const base = Deno.env.get(varName);
+
+  if (!base || base.trim() === '') {
+    return new Response(
+      JSON.stringify({ error: 'redirect_configuration_missing', detail: `${varName} is not set` }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+
   const url = new URL(base);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
@@ -83,6 +96,14 @@ Deno.serve(async (req: Request) => {
     return failure(platform, 'no_refresh_token');
   }
 
+  // Encrypt the refresh_token before storing — it never hits the DB in plaintext
+  let refreshTokenEncrypted: string;
+  try {
+    refreshTokenEncrypted = await encryptToken(tokens.refresh_token);
+  } catch {
+    return failure(platform, 'encryption_failed');
+  }
+
   const profile = await fetch(GOOGLE_USERINFO_URL, {
     headers: { Authorization: `Bearer ${tokens.access_token}` },
   })
@@ -95,7 +116,7 @@ Deno.serve(async (req: Request) => {
       provider: 'google',
       google_email: profile.email ?? null,
       scopes: tokens.scope ?? null,
-      refresh_token: tokens.refresh_token,
+      refresh_token_encrypted: refreshTokenEncrypted,
       access_token: tokens.access_token,
       access_expires_at: new Date(Date.now() + tokens.expires_in * 1000).toISOString(),
     },

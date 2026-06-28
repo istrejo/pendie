@@ -2,6 +2,8 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { refreshAccessToken, TokenRefreshError } from '../_shared/google-token.ts';
+import { checkRateLimit } from '../_shared/rate-limit.ts';
+import { decryptToken } from '../_shared/crypto.ts';
 
 const GOOGLE_EVENTS_URL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const EXPIRY_MARGIN_MS = 60 * 1000;
@@ -30,6 +32,21 @@ function normalizeEvent(item: any): NormalizedEvent {
   };
 }
 
+/**
+ * Resolves the refresh token from the connection row.
+ * Prefers the encrypted column; falls back to the plaintext column
+ * for connections created before encryption was introduced.
+ */
+async function resolveRefreshToken(conn: {
+  refresh_token_encrypted?: string | null;
+  refresh_token?: string | null;
+}): Promise<string | null> {
+  if (conn.refresh_token_encrypted) {
+    return decryptToken(conn.refresh_token_encrypted);
+  }
+  return conn.refresh_token ?? null;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -50,13 +67,25 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(401, { error: 'unauthorized' });
   }
 
+  // Rate limit: fixed 1-minute window, 30 requests per user for this function
+  const rateLimit = await checkRateLimit(admin, user.id, 'google-calendar-events');
+  if (!rateLimit.allowed) {
+    return rateLimit.response!;
+  }
+
   const { data: conn } = await admin
     .from('calendar_connections')
-    .select('refresh_token, access_token, access_expires_at')
+    .select('refresh_token, refresh_token_encrypted, access_token, access_expires_at')
     .eq('user_id', user.id)
     .maybeSingle();
   if (!conn) {
     return jsonResponse(200, { connected: false, events: [] });
+  }
+
+  // Resolve refresh token (prefers encrypted, falls back to plaintext)
+  const resolvedRefreshToken = await resolveRefreshToken(conn).catch(() => null);
+  if (!resolvedRefreshToken) {
+    return jsonResponse(200, { connected: false, needsReconnect: true, events: [] });
   }
 
   let accessToken = conn.access_token;
@@ -67,7 +96,7 @@ Deno.serve(async (req: Request) => {
 
   if (isExpiring) {
     try {
-      const refreshed = await refreshAccessToken(conn.refresh_token);
+      const refreshed = await refreshAccessToken(resolvedRefreshToken);
       accessToken = refreshed.access_token;
       await admin
         .from('calendar_connections')
