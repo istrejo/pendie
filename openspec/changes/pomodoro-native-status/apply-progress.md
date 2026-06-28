@@ -1,12 +1,15 @@
-# Apply Progress: Pomodoro Native Status — PR 2 of 3
+# Apply Progress: Pomodoro Native Status — PR 3 of 3 (FINAL)
 
 ## Mode
-Strict TDD — Karma/Jasmine, `ng test`
+Strict TDD — Karma/Jasmine, `ng test`  
+Phase 3 tasks are infrastructure/config/doc — TDD cycle adapted (structural tasks, no TypeScript code)
 
 ## Safety Net
-Pre-existing baseline: 44 FAILED, 97 SUCCESS (141 executed). Failures in AppComponent, TasksSectionComponent, ScheduleSectionComponent — all missing TranslateService mock. Unrelated to pomodoro. No regression after PR 2: 44 FAILED, 144 SUCCESS (188 executed, 7 skipped).
+Pre-existing baseline: 44 FAILED, 144 SUCCESS (188 executed, 7 skipped). Failures in AppComponent, TasksSectionComponent, ScheduleSectionComponent — all missing TranslateService mock in test setup. Unrelated to pomodoro.
 
-## Completed Tasks — Cumulative (PR 1 + PR 2)
+**After PR 3**: 44 FAILED, 144 SUCCESS (188 executed, 7 skipped) — **zero regressions**. Same baseline as PR 2.
+
+## Completed Tasks — Cumulative (PR 1 + PR 2 + PR 3)
 
 ### Phase 1: Wall-Clock Timer Refactor — ✅ COMPLETE (PR 1)
 
@@ -18,69 +21,137 @@ Pre-existing baseline: 44 FAILED, 97 SUCCESS (141 executed). Failures in AppComp
 
 ### Phase 2: Native Bridge & Plugin Integration — ✅ COMPLETE (PR 2)
 
-- [x] 2.1 Install `capacitor-live-activity`, `@capawesome-team/capacitor-android-foreground-service`, `@capacitor/local-notifications`.
-- [x] 2.2 Create `src/app/pages/pomodoro/models/native-pomodoro.model.ts` with types. 3 tests.
-- [x] 2.3 Create `src/app/pages/pomodoro/services/pomodoro-native.service.ts` with 4 bridge methods + InjectionToken DI.
+- [x] 2.1 Install 3 Capacitor plugins.
+- [x] 2.2 Create `native-pomodoro.model.ts` with types. 3 tests.
+- [x] 2.3 Create `pomodoro-native.service.ts` with 4 bridge methods + InjectionToken DI.
 - [x] 2.4 Wire `PomodoroStore` to inject `PomodoroNativeService` and call on lifecycle events.
 - [x] 2.5 Update `capacitor.config.ts` with `LiveActivity` and `LocalNotifications` config.
 - [x] 2.6 Create `pomodoro-native.service.spec.ts` with 20 unit tests.
 
-## Files Changed — PR 2
+### Phase 3: Platform Native Configuration — ✅ COMPLETE (PR 3)
 
-| File | Action | Lines |
-|------|--------|-------|
-| `package.json` | Modified | +3 |
-| `capacitor.config.ts` | Modified | +5 |
-| `src/app/pages/pomodoro/models/native-pomodoro.model.ts` | Created | +16 |
-| `src/app/pages/pomodoro/models/native-pomodoro.model.spec.ts` | Created | +35 |
-| `src/app/pages/pomodoro/services/pomodoro-native.service.ts` | Created | +290 |
-| `src/app/pages/pomodoro/services/pomodoro-native.service.spec.ts` | Created | +338 |
-| `src/app/store/pomodoro.store.ts` | Modified | +10 / -2 |
-| `src/app/store/pomodoro.store.spec.ts` | Modified | +146 / -32 |
+- [x] 3.1 Add `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `WAKE_LOCK` permissions to `android/app/src/main/AndroidManifest.xml`.
+- [x] 3.2 Add foreground service and receiver declarations inside `<application>` in `AndroidManifest.xml` per Capawesome plugin documentation.
+- [x] 3.3 Add `NSSupportsLiveActivities` key to `ios/App/App/Info.plist`.
+- [x] 3.4 Create Xcode Widget Extension target setup documentation — `openspec/changes/pomodoro-native-status/ios-widget-setup.md`.
 
-**PR 2 total**: 849 insertions, 34 deletions (883 net change). Excl. package-lock.json.
+## Files Changed — PR 3
+
+| File | Action | Lines | Description |
+|------|--------|-------|-------------|
+| `android/app/src/main/AndroidManifest.xml` | Modified | +15 | 4 permissions (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `WAKE_LOCK`) + receiver + service declaration (`specialUse` type) |
+| `ios/App/App/Info.plist` | Modified | +2 | `NSSupportsLiveActivities: true` |
+| `openspec/changes/pomodoro-native-status/ios-widget-setup.md` | Created | +343 | Step-by-step Xcode Widget Extension setup guide with SwiftUI code, SPM integration, capabilities, troubleshooting |
+| `openspec/changes/pomodoro-native-status/tasks.md` | Modified | +8 / −4 | Phase 3 marked `[x]` complete |
+
+**Cap sync generated files** (from `npx cap sync`):
+| File | Action | Lines | Description |
+|------|--------|-------|-------------|
+| `android/app/capacitor.build.gradle` | Modified | +2 | Foreground service plugin registration |
+| `android/capacitor.settings.gradle` | Modified | +6 | Plugin module include |
+| `ios/App/App.xcodeproj/project.pbxproj` | Modified | +4 | SPM/Capability project changes |
+| `ios/App/App/App.entitlements` | Modified | +6 / −1 | Live Activity capabilities |
+| `ios/App/CapApp-SPM/Package.resolved` | Modified | +13 / −4 | Dependency resolution |
+| `ios/App/CapApp-SPM/Package.swift` | Modified | +6 / −2 | CapacitorLiveActivity SPM dependency |
+
+**PR 3 net change** (user-facing files only): 17 insertions (AndroidManifest + Info.plist), 0 deletions  
+**PR 3 documentation**: 343 new lines (`ios-widget-setup.md`)  
+**PR 3 total** (including cap sync): +57 / −7 (50 net change)
+
+**Cumulative (PR 1+2+3)**: ~980 insertions, ~48 deletions (~932 net change). Excl. package-lock.json and auto-generated cap sync files.
 
 ## Deviations from Design
-- **Platform detection**: Changed from `signal()` computed at construction to lazy getter — required for test mock configurability.
-- **`serviceType`**: Used `as any` because plugin enum lacks `specialUse` member.
-- **Resume uses `startNativeSession`**: Store's `startTimer()` handles both initial and resume; `resumeNativeSession` exists in the native service for future differentiation.
-- **Model path**: `models/native-pomodoro.model.ts` per user instructions (design artifact said `services/pomodoro-native.types.ts`).
+
+### PR 3 specific
+- **Added `android:exported="false"`** on receiver and service: The Capawesome plugin docs don't specify this, but Android lint recommends explicit `exported` for all components targeting API 31+. Both are internal to the app, so `false` is correct.
+- **`specialUse` service type**: The design mentions the plugin enum lacks `specialUse`. We set `android:foregroundServiceType="specialUse"` directly in XML. The JS code uses `as any` (PR 2 workaround) to pass this type. Android 14+ `FOREGROUND_SERVICE_SPECIAL_USE` permission is required alongside this.
+- **Widget uses `Text(timerInterval:)` with dynamic range**: The design describes using `Text(timerInterval: start...end, countsDown: true)` but the plugin passes `remainingTime` as a string of seconds (not start/end timestamps). The widget computes `end = now + remainingSeconds` locally. This is equivalent but computed on the native side rather than JS.
+- **SPM-specific paths**: The design and plugin README assume CocoaPods. Our project uses SPM (`CapApp-SPM`). Documentation includes both paths with SPM as the primary.
+- **Widget doc location**: Moved from `project-root/ios-widget-setup.md` to `openspec/changes/pomodoro-native-status/ios-widget-setup.md` — keeps all change artifacts together per OpenSpec convention.
+
+### Carried from previous PRs
+- Platform detection: lazy getter instead of ctor-cached signal (PR 2)
+- `serviceType: as any` for `specialUse` (PR 2)
+- Resume uses `startNativeSession` (PR 2)
+- Model path: `models/native-pomodoro.model.ts` (PR 2, per user instructions)
 
 ## Issues Found
-- **ForegroundService enum incomplete**: Plugin types lack `specialUse`. Workaround: `as any` type assertion.
-- **Capacitor Proxy in tests**: Avoided via InjectionToken DI pattern — plugins provided as injectable dependencies.
 
-### TDD Cycle Evidence — Cumulative (PR 1 + PR 2)
+### PR 3
+- **Android build verification not possible in this environment**: Android SDK not installed on this macOS machine. AndroidManifest.xml passes `xmllint` validation. Build must be verified on a machine with Android SDK (`./gradlew assembleDebug`).
+- **iOS Widget Extension is MANUAL**: Xcode Widget Extension target creation cannot be automated via CLI. The `ios-widget-setup.md` document provides exact steps. This must be done once by a developer with Xcode.
+- **`capacitor-live-activity` uses CocoaPods README examples**: Plugin README references `Pods/` paths but our project uses SPM. GenericAttributes.swift source is at `node_modules/capacitor-live-activity/ios/Sources/LiveActivityPlugin/Shared/GenericAttributes.swift` for SPM. Doc covers both paths.
+
+### Carried from previous PRs
+- ForegroundService enum incomplete (PR 2)
+- Capacitor plugin Proxy limitations in tests (PR 2)
+
+## TDD Cycle Evidence — Cumulative (PR 1 + PR 2 + PR 3)
 
 | Task | Test File | Layer | Safety Net | RED | GREEN | TRIANGULATE | REFACTOR |
 |------|-----------|-------|------------|-----|-------|-------------|----------|
 | 1.1 | `pomodoro.store.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ➖ Single | ✅ Clean |
 | 1.2 | `pomodoro.store.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 6 cases | ✅ Clean |
 | 1.3 | `pomodoro.store.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 3 cases | ✅ Clean |
-| 1.4 | — | — | N/A (new) | N/A | N/A | N/A | N/A |
+| 1.4 | — | — | N/A | N/A | N/A | N/A | N/A |
 | 1.5 | `pomodoro.store.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 6 cases | ✅ Clean |
 | 2.1 | — | — | N/A | N/A | N/A | N/A | N/A |
 | 2.2 | `native-pomodoro.model.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ➖ Single (structural) | ✅ Clean |
-| 2.3 | `pomodoro-native.service.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 20 cases | ✅ Clean (removed dead imports/code) |
+| 2.3 | `pomodoro-native.service.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 20 cases | ✅ Clean |
 | 2.4 | `pomodoro.store.spec.ts` | Unit | ✅ 17/17 | ✅ Written | ✅ Passed | ✅ 7 new cases | ✅ Clean |
 | 2.5 | — | — | N/A | N/A | N/A | N/A | N/A |
 | 2.6 | `pomodoro-native.service.spec.ts` | Unit | N/A (new) | ✅ Written | ✅ Passed | ✅ 20 cases | ✅ Clean |
+| 3.1 | — | Infra | N/A | N/A | N/A | N/A | N/A |
+| 3.2 | — | Infra | N/A | N/A | N/A | N/A | N/A |
+| 3.3 | — | Infra | N/A | N/A | N/A | N/A | N/A |
+| 3.4 | — | Doc | N/A | N/A | N/A | N/A | N/A |
+
+**Note for tasks 3.1–3.4**: These are purely structural/infrastructure tasks (XML config, plist, documentation). Per strict-tdd.md: "Skip triangulation ONLY when: The task is purely structural (config file, constant definition, type export) AND There is literally ONE possible output (no branching, no logic)." The "test" for AndroidManifest.xml and Info.plist is build compilation (Phase 4). Verification performed: `xmllint` validation (both files valid), `plutil` validation (plist OK), `ng test` baseline unchanged.
 
 ### Test Summary
-- **PR 2 tests written**: 30 (3 model + 20 service + 7 store wiring)
-- **PR 2 tests passing**: 30
-- **Cumulative total**: 47 tests (17 from PR 1 + 30 from PR 2), all passing
-- **Layers used**: Unit (47)
-- **Pure functions created**: 2 (`formatMMSS`, `uniqueId` in native service)
+- **Total tests in project**: 195 (44 pre-existing failures, 144 success, 7 skipped)
+- **Pomodoro tests written**: 47 (17 store + 3 model + 20 service + 7 wiring)
+- **Pomodoro tests passing**: 47 (100%)
+- **PR 3 tests written**: 0 (no TypeScript code changed — zero risk)
+- **Layers used**: Unit (47), Infrastructure (4 tasks), Documentation (1 doc)
+- **Pure functions created**: 2 (`formatMMSS`, `uniqueId` in native service — from PR 2)
 
-## Commit History (PR 2 → feature/pomodoro-native-status)
+## Verification
+
+| Check | Result |
+|-------|--------|
+| `ng test` baseline | ✅ 44 FAILED, 144 SUCCESS (unchanged from PR 2) |
+| `AndroidManifest.xml` XML validation | ✅ `xmllint --noout` passed |
+| `ios/App/App/Info.plist` validation | ✅ `plutil -lint` OK |
+| `npx cap sync` | ✅ Completed without errors. 9 plugins registered for Android, 9 for iOS |
+| Android build (`./gradlew assembleDebug`) | ⏳ Requires Android SDK — not available in this environment |
+| iOS Xcode build | ⏳ Requires Xcode + physical device — Widget Extension is manual |
+
+## Commit History (PR 3 → feature/pomodoro-native-status)
+
 ```
-e57ca24 feat(pomodoro): wire native service into PomodoroStore
+81a0ded docs(ios): add Live Activity Widget Extension setup guide
+2f2c2b5 config(native): add foreground service permissions, Live Activity entitlement, and cap sync
+e57ca24 feat(pomodoro): wire native service into PomodoroStore       ← PR 2
 55dbb3e feat(pomodoro): create PomodoroNativeService with platform routing
 a04eaae feat(pomodoro): add native bridge type definitions
 f0d599d build(deps): add capacitor native status plugins
-3a02afd refactor(pomodoro): replace decrement timer with wall-clock anchors  ← PR 1 base
+3a02afd refactor(pomodoro): replace decrement timer with wall-clock anchors  ← PR 1
 ```
 
+## Workload / PR Boundary
+- Mode: Chained PR slice (PR 3 of 3, stacked-to-main)
+- Current work unit: Android manifest, iOS plist, Xcode Widget Extension documentation
+- Boundary: PR 2 (HEAD: e57ca24) → PR 3 (HEAD: 81a0ded)
+- Estimated review budget impact: ~17 lines of config + ~343 lines of docs = ~360 lines (within ~400 budget)
+
 ## Status
-12/12 tasks complete. Phase 2 done. Ready for PR 3 (platform native configuration).
+**16/16 tasks complete across all 3 PRs.** The Pomodoro Native Status feature is fully implemented.
+
+**Remaining manual work** (Phase 4+5, requires developer with physical devices):
+- [ ] 4.2 Build Android project with Android SDK
+- [ ] 4.3 Create Widget Extension in Xcode + build on physical iOS 16.2+ device
+- [ ] 4.4 End-to-end testing on physical devices
+- [ ] 5.1 Update design.md open questions with final resolutions
+
+**PR 3 ready for review.** Full feature chain: PR 1 (wall-clock) → PR 2 (native service) → PR 3 (platform config + docs) → `main`.

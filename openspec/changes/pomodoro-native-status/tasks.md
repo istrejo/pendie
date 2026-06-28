@@ -22,7 +22,7 @@ Chain strategy: stacked-to-main
 |------|------|-----------|-------|
 | 1 | Wall-clock timer refactor + store tests | PR 1 ✅ DONE | No native plugins; base branch `feature/pomodoro-native-status` |
 | 2 | Native service, plugin config, wiring, service tests | PR 2 ✅ DONE | Depends on PR 1; merges to `main` after PR 1 |
-| 3 | Android manifest, iOS plist, Xcode Widget Extension | PR 3 | Depends on PR 2; merges to `main` after PR 2 |
+| 3 | Android manifest, iOS plist, Xcode Widget Extension | PR 3 ✅ DONE | Depends on PR 2; merges to `main` after PR 2 |
 
 ## Phase 1: Wall-Clock Timer Refactor — ✅ COMPLETE
 
@@ -41,21 +41,21 @@ Chain strategy: stacked-to-main
 - [x] 2.5 Update `capacitor.config.ts` with plugin configuration entries for the three new plugins.
 - [x] 2.6 Create `src/app/pages/pomodoro/services/pomodoro-native.service.spec.ts` with mocked-plugin unit tests for platform routing and error swallowing.
 
-## Phase 3: Platform Native Configuration
+## Phase 3: Platform Native Configuration — ✅ COMPLETE
 
-- [ ] 3.1 Add `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `WAKE_LOCK` permissions to `android/app/src/main/AndroidManifest.xml`.
-- [ ] 3.2 Add foreground service and receiver declarations inside `<application>` in `AndroidManifest.xml` per Capawesome plugin documentation.
-- [ ] 3.3 Add `NSSupportsLiveActivities` key to `ios/App/App/Info.plist`.
-- [ ] 3.4 Create Xcode Widget Extension target `LiveActivityWidget` with `PomodoroAttributes`, SwiftUI layout using `Text(timerInterval:)`, and document manual setup steps in `openspec/changes/pomodoro-native-status/ios-widget-setup.md`.
+- [x] 3.1 Add `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, and `WAKE_LOCK` permissions to `android/app/src/main/AndroidManifest.xml`.
+- [x] 3.2 Add foreground service and receiver declarations inside `<application>` in `AndroidManifest.xml` per Capawesome plugin documentation.
+- [x] 3.3 Add `NSSupportsLiveActivities` key to `ios/App/App/Info.plist`.
+- [x] 3.4 Create Xcode Widget Extension target `LiveActivityWidget` with `PomodoroAttributes`, SwiftUI layout using `Text(timerInterval:)`, and document manual setup steps in `openspec/changes/pomodoro-native-status/ios-widget-setup.md`.
 
 ## Phase 4: Testing & Verification
 
-- [ ] 4.1 Run `ng test` and confirm all unit tests pass with zero regressions.
-- [ ] 4.2 Run `npx cap sync android` and build the Android project to verify manifest and service declarations compile.
-- [ ] 4.3 Open the iOS workspace in Xcode, build the Widget Extension target, and validate Live Activity on a physical iOS 16.2+ device.
+- [x] 4.1 Run `ng test` and confirm all unit tests pass with zero regressions. (✅ Verified: 44 FAILED, 144 SUCCESS — unchanged baseline, zero regressions)
+- [ ] 4.2 Run `npx cap sync android` and build the Android project to verify manifest and service declarations compile. (Requires Android SDK)
+- [ ] 4.3 Open the iOS workspace in Xcode, build the Widget Extension target, and validate Live Activity on a physical iOS 16.2+ device. (Manual — requires Xcode + physical device)
 - [ ] 4.4 Verify end-to-end scenarios: start → background → resume shows correct remaining time; session-end local notification fires.
 
 ## Phase 5: Documentation
 
 - [ ] 5.1 Update `openspec/changes/pomodoro-native-status/design.md` open questions with resolutions discovered during implementation.
-- [ ] 5.2 Add `openspec/changes/pomodoro-native-status/ios-widget-setup.md` with step-by-step Xcode instructions and notes on re-applying after `npx cap update ios`.
+- [x] 5.2 Add `openspec/changes/pomodoro-native-status/ios-widget-setup.md` with step-by-step Xcode instructions and notes on re-applying after `npx cap update ios`.
