@@ -56,6 +56,14 @@
                     <string>com.googleusercontent.apps.486844698196-814ehanrvd7hfv0qekfc90verb20r8qm</string>
                 </array>
             </dict>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>com.istrejo.pendie</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>pendie</string>
+                </array>
+            </dict>
         </array>
         <key>NSAppTransportSecurity</key>
         <dict>

@@ -8,7 +8,6 @@ import { calendarOutline, leafOutline, checkboxOutline, addOutline } from 'ionic
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { DateSliderComponent } from './components/date-slider/date-slider.component';
 import { CollapsibleSectionComponent } from '../../shared/components/collapsible-section/collapsible-section.component';
-import { ScheduleSectionComponent } from './components/schedule-section/schedule-section.component';
 import { HabitsSectionComponent } from './components/habits-section/habits-section.component';
 import { TasksSectionComponent } from './components/tasks-section/tasks-section.component';
 import { DatePickerModalComponent } from './components/date-picker-modal/date-picker-modal.component';
@@ -30,7 +29,6 @@ import { CalendarStore } from '../../store/calendar.store';
     AppHeaderComponent,
     DateSliderComponent,
     CollapsibleSectionComponent,
-    ScheduleSectionComponent,
     HabitsSectionComponent,
     TasksSectionComponent,
     TodayEmptyStateComponent,
