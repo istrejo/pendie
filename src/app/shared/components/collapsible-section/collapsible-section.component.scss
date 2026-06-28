@@ -35,12 +35,14 @@
   overflow: hidden;
   max-height: 0;
   opacity: 0;
+  pointer-events: none;
   transition: max-height 300ms ease-in-out, opacity 300ms ease-in-out;
   margin-top: 0;
 
   &.open {
-    max-height: 600px;
+    max-height: 2000px;
     opacity: 1;
+    pointer-events: auto;
     margin-top: var(--spacing-sm);
   }
 }
