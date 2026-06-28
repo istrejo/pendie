@@ -43,6 +43,14 @@
   }
 }
 
+ion-datetime {
+  width: 100%;
+  border-radius: 12px;
+  --background: var(--ion-background-color);
+  --background-rgb: var(--ion-background-color-rgb);
+  color: var(--ion-text-color);
+}
+
 .frequency-option {
   display: flex;
   align-items: center;
