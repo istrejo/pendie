@@ -1,5 +1,6 @@
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { computed } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { PomodoroNativeService } from '../pages/pomodoro/services/pomodoro-native.service';
 
 export interface PomodoroSettings {
   focusDuration: number;
@@ -111,6 +112,8 @@ export const PomodoroStore = signalStore(
     }),
   })),
   withMethods((store) => {
+    const native = inject(PomodoroNativeService);
+
     function clearTimerInterval(): void {
       const id = store.timerIntervalId();
       if (id !== null) {
@@ -141,6 +144,8 @@ export const PomodoroStore = signalStore(
     }
 
     function handleSessionComplete(): void {
+      native.endNativeSession();
+
       const type = store.sessionType();
       const completed = store.sessionsCompleted();
       const settings = store.settings();
@@ -195,6 +200,7 @@ export const PomodoroStore = signalStore(
         const now = Date.now();
         const endAt = now + store.timeRemaining() * 1000;
         patchState(store, { isRunning: true, startedAt: now, endAt });
+        native.startNativeSession(store.sessionType(), endAt);
         const id = window.setInterval(() => tick(), 1000);
         patchState(store, { timerIntervalId: id });
       },
@@ -202,11 +208,13 @@ export const PomodoroStore = signalStore(
       pauseTimer(): void {
         if (!store.isRunning()) return;
         clearTimerInterval();
+        native.pauseNativeSession(store.timeRemaining());
         patchState(store, { isRunning: false, startedAt: null, endAt: null });
       },
 
       resetTimer(): void {
         clearTimerInterval();
+        native.endNativeSession();
         const total = durationSeconds(store.sessionType(), store.settings());
         patchState(store, {
           isRunning: false,

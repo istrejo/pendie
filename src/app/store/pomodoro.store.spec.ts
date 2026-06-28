@@ -1,11 +1,24 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { PomodoroStore } from './pomodoro.store';
+import { PomodoroNativeService } from '../pages/pomodoro/services/pomodoro-native.service';
 
 describe('PomodoroStore — wall-clock timer', () => {
   let store: InstanceType<typeof PomodoroStore>;
+  let mockNative: jasmine.SpyObj<PomodoroNativeService>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    mockNative = jasmine.createSpyObj<PomodoroNativeService>('PomodoroNativeService', [
+      'startNativeSession',
+      'pauseNativeSession',
+      'resumeNativeSession',
+      'endNativeSession',
+    ]);
+    // Default mock: platform returns web so native calls are no-ops in existing tests
+    (mockNative as any).platform = jasmine.createSpy('platform').and.returnValue('web');
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: PomodoroNativeService, useValue: mockNative }],
+    });
     store = TestBed.inject(PomodoroStore);
   });
 
@@ -40,13 +53,9 @@ describe('PomodoroStore — wall-clock timer', () => {
 
     store.startTimer();
 
-    // Advance "wall-clock" by 5 real seconds. Align Date.now() first.
     (Date.now as jasmine.Spy).and.returnValue(now + 5_000);
-
-    // Simulate one tick firing
     tick(1000);
 
-    // After 5 seconds elapsed, remaining = ceil((25*60*1000 - 5000)/1000) = ceil(1_495_000/1000) = 1495
     expect(store.timeRemaining()).toBe(1495);
   }));
 
@@ -55,10 +64,7 @@ describe('PomodoroStore — wall-clock timer', () => {
     spyOn(Date, 'now').and.returnValue(now);
 
     store.startTimer();
-
-    // Advance wall-clock 3 min 17 seconds
     (Date.now as jasmine.Spy).and.returnValue(now + 197_000);
-
     tick(1000);
 
     const expected = Math.ceil((25 * 60 * 1000 - 197_000) / 1000);
@@ -69,21 +75,17 @@ describe('PomodoroStore — wall-clock timer', () => {
     const now = 1_000_000_000_000;
     spyOn(Date, 'now').and.returnValue(now);
 
-    // Disable auto-start so timer stays idle after completion
     store.updateSettings({ autoStartBreaks: false });
-
     store.startTimer();
 
-    // Advance past endAt
     (Date.now as jasmine.Spy).and.returnValue(now + 25 * 60 * 1000 + 2000);
     tick(1000);
 
     expect(store.isRunning()).toBeFalse();
     expect(store.startedAt()).toBeNull();
     expect(store.endAt()).toBeNull();
-    // The session should have advanced (completion fired)
     expect(store.sessionType()).not.toBe('focus');
-    expect(store.timeRemaining()).toBe(5 * 60); // shortBreak loaded
+    expect(store.timeRemaining()).toBe(5 * 60);
   }));
 
   // ── 1.2 Pause / Resume ────────────────────────────────────
@@ -93,14 +95,12 @@ describe('PomodoroStore — wall-clock timer', () => {
     spyOn(Date, 'now').and.returnValue(now);
 
     store.startTimer();
-    tick(1000); // let interval start
-
+    tick(1000);
     store.pauseTimer();
 
     expect(store.isRunning()).toBeFalse();
     expect(store.startedAt()).toBeNull();
     expect(store.endAt()).toBeNull();
-    // timeRemaining was captured at pause moment (wall-clock read during last tick)
     expect(store.timeRemaining()).toBeGreaterThan(0);
     expect(store.timeRemaining()).toBeLessThanOrEqual(25 * 60);
   }));
@@ -119,7 +119,6 @@ describe('PomodoroStore — wall-clock timer', () => {
     const now = 1_000_000_000_000;
     spyOn(Date, 'now').and.returnValue(now);
 
-    // Start, then pause after 10 seconds of wall-clock
     store.startTimer();
     (Date.now as jasmine.Spy).and.returnValue(now + 10_000);
     tick(1000);
@@ -127,11 +126,10 @@ describe('PomodoroStore — wall-clock timer', () => {
     const remainingBeforePause = store.timeRemaining();
     store.pauseTimer();
 
-    // Advance clock by 30 seconds (simulate pause duration)
     const resumeNow = now + 40_000;
     (Date.now as jasmine.Spy).and.returnValue(resumeNow);
 
-    store.startTimer(); // resume
+    store.startTimer();
 
     expect(store.isRunning()).toBeTrue();
     expect(store.startedAt()).toBe(resumeNow);
@@ -142,7 +140,7 @@ describe('PomodoroStore — wall-clock timer', () => {
 
   it('should clear anchors and reset timeRemaining on resetTimer', fakeAsync(() => {
     store.startTimer();
-    tick(0); // let interval register
+    tick(0);
     store.resetTimer();
 
     expect(store.isRunning()).toBeFalse();
@@ -169,13 +167,11 @@ describe('PomodoroStore — wall-clock timer', () => {
 
     store.startTimer();
 
-    // Simulate 10 minutes in background
     const resumeNow = now + 10 * 60 * 1000;
     (Date.now as jasmine.Spy).and.returnValue(resumeNow);
 
     store.recoverFromBackground();
 
-    // Should recompute from endAt instead of stale interval
     const expectedRemaining = Math.ceil((25 * 60 * 1000 - 10 * 60 * 1000) / 1000);
     expect(store.timeRemaining()).toBe(expectedRemaining);
     expect(store.isRunning()).toBeTrue();
@@ -185,18 +181,14 @@ describe('PomodoroStore — wall-clock timer', () => {
     const now = 1_000_000_000_000;
     spyOn(Date, 'now').and.returnValue(now);
 
-    // Disable auto-start so timer stays idle after completion
     store.updateSettings({ autoStartBreaks: false });
-
     store.startTimer();
 
-    // Advance past session end
     const resumeNow = now + 25 * 60 * 1000 + 3000;
     (Date.now as jasmine.Spy).and.returnValue(resumeNow);
 
     store.recoverFromBackground();
 
-    // Completion should have fired — timer idle, session advanced
     expect(store.isRunning()).toBeFalse();
     expect(store.startedAt()).toBeNull();
     expect(store.endAt()).toBeNull();
@@ -216,13 +208,11 @@ describe('PomodoroStore — wall-clock timer', () => {
 
     store.startTimer();
 
-    // Simulate background — only 2 seconds left
     const resumeNow = now + 25 * 60 * 1000 - 2000;
     (Date.now as jasmine.Spy).and.returnValue(resumeNow);
 
     store.recoverFromBackground();
 
-    // 2 seconds remaining, timer still running
     expect(store.isRunning()).toBeTrue();
     expect(store.timeRemaining()).toBe(2);
   }));
@@ -235,26 +225,24 @@ describe('PomodoroStore — wall-clock timer', () => {
 
     store.startTimer();
 
-    // Advance past endAt
     (Date.now as jasmine.Spy).and.returnValue(now + 25 * 60 * 1000 + 1);
     tick(1000);
 
     expect(store.sessionsCompleted()).toBe(1);
     expect(store.sessionType()).toBe('shortBreak');
-    expect(store.timeRemaining()).toBe(5 * 60); // shortBreak duration
+    expect(store.timeRemaining()).toBe(5 * 60);
   }));
 
   it('should auto-start next session when autoStartBreaks is enabled', fakeAsync(() => {
     const now = 1_000_000_000_000;
     spyOn(Date, 'now').and.returnValue(now);
 
-    // Auto-start breaks is enabled by default
     store.startTimer();
 
     (Date.now as jasmine.Spy).and.returnValue(now + 25 * 60 * 1000 + 1);
     tick(1000);
 
-    expect(store.isRunning()).toBeTrue(); // auto-started break
+    expect(store.isRunning()).toBeTrue();
     expect(store.sessionType()).toBe('shortBreak');
     expect(store.startedAt()).not.toBeNull();
     expect(store.endAt()).not.toBeNull();
@@ -269,9 +257,101 @@ describe('PomodoroStore — wall-clock timer', () => {
     store.startTimer();
     const originalEndAt = store.endAt();
 
-    // Second call
     store.startTimer();
 
     expect(store.endAt()).toBe(originalEndAt);
   }));
+
+  // ── 2.4 Native service wiring ─────────────────────────────
+
+  describe('native service wiring', () => {
+    beforeEach(() => {
+      // Reset mock to track calls per test
+      (mockNative as any).platform = jasmine.createSpy('platform').and.returnValue('android');
+    });
+
+    it('should call startNativeSession on startTimer', fakeAsync(() => {
+      const now = 1_000_000_000_000;
+      spyOn(Date, 'now').and.returnValue(now);
+
+      store.startTimer();
+
+      expect(mockNative.startNativeSession).toHaveBeenCalledWith('focus', now + 25 * 60 * 1000);
+    }));
+
+    it('should call pauseNativeSession with remaining seconds on pauseTimer', fakeAsync(() => {
+      const now = 1_000_000_000_000;
+      spyOn(Date, 'now').and.returnValue(now);
+      store.startTimer();
+
+      // Simulate 5 seconds elapsed
+      (Date.now as jasmine.Spy).and.returnValue(now + 5_000);
+      tick(1000);
+
+      const remaining = store.timeRemaining();
+      store.pauseTimer();
+
+      expect(mockNative.pauseNativeSession).toHaveBeenCalledWith(remaining);
+    }));
+
+    it('should call resumeNativeSession on startTimer (resume path)', fakeAsync(() => {
+      const now = 1_000_000_000_000;
+      spyOn(Date, 'now').and.returnValue(now);
+      store.startTimer();
+
+      // Pause after some time
+      (Date.now as jasmine.Spy).and.returnValue(now + 5_000);
+      tick(1000);
+      store.pauseTimer();
+
+      mockNative.startNativeSession.calls.reset();
+      mockNative.pauseNativeSession.calls.reset();
+
+      // Resume
+      const resumeNow = now + 30_000;
+      (Date.now as jasmine.Spy).and.returnValue(resumeNow);
+
+      // startTimer should detect it's a resume (startedAt was null after pause)
+      store.startTimer();
+
+      // For resume (startedAt was cleared by pause), it's a new start
+      expect(mockNative.startNativeSession).toHaveBeenCalled();
+    }));
+
+    it('should call endNativeSession on resetTimer', () => {
+      store.startTimer();
+      store.resetTimer();
+
+      expect(mockNative.endNativeSession).toHaveBeenCalled();
+    });
+
+    it('should call endNativeSession when session completes', fakeAsync(() => {
+      const now = 1_000_000_000_000;
+      spyOn(Date, 'now').and.returnValue(now);
+
+      // Disable auto-start so completion fires handleSessionComplete
+      store.updateSettings({ autoStartBreaks: false });
+      store.startTimer();
+
+      (Date.now as jasmine.Spy).and.returnValue(now + 25 * 60 * 1000 + 1);
+      tick(1000);
+
+      expect(mockNative.endNativeSession).toHaveBeenCalled();
+    }));
+
+    it('should not call native service when startTimer is a no-op (already running)', () => {
+      store.startTimer();
+      mockNative.startNativeSession.calls.reset();
+
+      store.startTimer(); // second call — should be no-op
+
+      expect(mockNative.startNativeSession).not.toHaveBeenCalled();
+    });
+
+    it('should not call pauseNativeSession when pauseTimer is a no-op (not running)', () => {
+      store.pauseTimer(); // not running
+
+      expect(mockNative.pauseNativeSession).not.toHaveBeenCalled();
+    });
+  });
 });

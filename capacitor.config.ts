@@ -8,6 +8,11 @@ const config: CapacitorConfig = {
     Keyboard: {
       resize: 'ionic',
     },
+    LiveActivity: true,
+    LocalNotifications: {
+      smallIcon: 'ic_launcher',
+      iconColor: '#488AFF',
+    },
   },
 };
 
