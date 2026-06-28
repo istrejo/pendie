@@ -41,7 +41,7 @@
 
   &.active {
     background: var(--ion-color-primary);
-    color: #ffffff;
+    color: var(--ion-color-primary-contrast);
     border-color: var(--ion-color-primary);
     transform: scale(1.05);
     font-weight: 700;
