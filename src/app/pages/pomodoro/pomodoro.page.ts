@@ -15,6 +15,7 @@ import {
   body,
 } from 'ionicons/icons';
 import { PomodoroStore } from '../../store/pomodoro.store';
+import { App } from '@capacitor/app';
 
 @Component({
   selector: 'app-pomodoro',
@@ -71,6 +72,9 @@ export class PomodoroPage {
 
   constructor() {
     addIcons({ play, pause, refresh, playSkipForward, timer, cog, cafe, body });
+    App.addListener('resume', () => {
+      this.store.recoverFromBackground();
+    });
   }
 
   toggleTimer(): void {

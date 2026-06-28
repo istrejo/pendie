@@ -29,6 +29,12 @@ interface PomodoroState {
   sessionsCompleted: number;
   settings: PomodoroSettings;
   timerIntervalId: number | null;
+  /** Epoch ms when the current timer started (or resumed). null when idle/paused. */
+  startedAt: number | null;
+  /** Epoch ms when the current session ends. Computed from startedAt + timeRemaining*1000. */
+  endAt: number | null;
+  /** ID returned by local-notifications schedule(). Cleared on cancel/complete. */
+  endNotificationId: number | null;
 }
 
 function loadSettings(): PomodoroSettings {
@@ -83,6 +89,9 @@ const initialState: PomodoroState = {
   sessionsCompleted: 0,
   settings: initialSettings,
   timerIntervalId: null,
+  startedAt: null,
+  endAt: null,
+  endNotificationId: null,
 };
 
 export const PomodoroStore = signalStore(
@@ -110,15 +119,25 @@ export const PomodoroStore = signalStore(
       }
     }
 
+    /**
+     * Reads current time from wall-clock anchors (`endAt` - `Date.now()`). No decrement.
+     * Survives background suspension because every tick recomputes from absolute time,
+     * not from a counter accumulated across `setInterval` calls.
+     */
     function tick(): void {
-      const remaining = store.timeRemaining();
+      const endAt = store.endAt();
+      if (endAt === null) {
+        clearTimerInterval();
+        return;
+      }
+      const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       if (remaining <= 0) {
         clearTimerInterval();
-        patchState(store, { isRunning: false });
+        patchState(store, { isRunning: false, startedAt: null, endAt: null, timeRemaining: 0 });
         handleSessionComplete();
         return;
       }
-      patchState(store, { timeRemaining: remaining - 1 });
+      patchState(store, { timeRemaining: remaining });
     }
 
     function handleSessionComplete(): void {
@@ -155,9 +174,15 @@ export const PomodoroStore = signalStore(
         timeRemaining: nextTotal,
         totalTime: nextTotal,
         isRunning: autoStart,
+        startedAt: null,
+        endAt: null,
+        endNotificationId: null,
       });
 
       if (autoStart) {
+        const now = Date.now();
+        const endAt = now + nextTotal * 1000;
+        patchState(store, { startedAt: now, endAt });
         const id = window.setInterval(() => tick(), 1000);
         patchState(store, { timerIntervalId: id });
       }
@@ -167,7 +192,9 @@ export const PomodoroStore = signalStore(
       startTimer(): void {
         if (store.isRunning()) return;
         clearTimerInterval();
-        patchState(store, { isRunning: true });
+        const now = Date.now();
+        const endAt = now + store.timeRemaining() * 1000;
+        patchState(store, { isRunning: true, startedAt: now, endAt });
         const id = window.setInterval(() => tick(), 1000);
         patchState(store, { timerIntervalId: id });
       },
@@ -175,7 +202,7 @@ export const PomodoroStore = signalStore(
       pauseTimer(): void {
         if (!store.isRunning()) return;
         clearTimerInterval();
-        patchState(store, { isRunning: false });
+        patchState(store, { isRunning: false, startedAt: null, endAt: null });
       },
 
       resetTimer(): void {
@@ -185,6 +212,9 @@ export const PomodoroStore = signalStore(
           isRunning: false,
           timeRemaining: total,
           totalTime: total,
+          startedAt: null,
+          endAt: null,
+          endNotificationId: null,
         });
       },
 
@@ -206,6 +236,9 @@ export const PomodoroStore = signalStore(
           timeRemaining: newTotal,
           totalTime: newTotal,
           isRunning: false,
+          startedAt: null,
+          endAt: null,
+          endNotificationId: null,
         });
         clearTimerInterval();
       },
@@ -219,6 +252,39 @@ export const PomodoroStore = signalStore(
           timeRemaining: total,
           totalTime: total,
         });
+      },
+
+      /**
+       * Recomputes timeRemaining from wall-clock anchors after the app returns from
+       * background. On iOS/Android `setInterval` pauses when the app is backgrounded;
+       * this method synchronises the timer with real elapsed time.
+       */
+      recoverFromBackground(): void {
+        if (!store.isRunning()) return;
+        const endAt = store.endAt();
+        if (endAt === null) return;
+
+        const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+
+        if (remaining <= 0) {
+          clearTimerInterval();
+          patchState(store, {
+            isRunning: false,
+            timeRemaining: 0,
+            startedAt: null,
+            endAt: null,
+          });
+          handleSessionComplete();
+          return;
+        }
+
+        patchState(store, { timeRemaining: remaining });
+        // Restart interval — the previous one may not fire reliably after background.
+        clearTimerInterval();
+        const now = Date.now();
+        patchState(store, { startedAt: now });
+        const id = window.setInterval(() => tick(), 1000);
+        patchState(store, { timerIntervalId: id });
       },
     };
   }),
