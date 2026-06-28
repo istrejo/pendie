@@ -75,6 +75,23 @@ export class LoginPage implements OnInit {
     }
   }
 
+  async signInWithApple(): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.authService.signInWithApple();
+      await this.router.navigate(['/tabs/today']);
+    } catch (err: unknown) {
+      // DEBUG: show raw error to diagnose Apple Sign-In issues
+      const message = err instanceof Error
+        ? `${err.message} | ${JSON.stringify(err)}`
+        : JSON.stringify(err);
+      this.errorMessage.set(message);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   async onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
