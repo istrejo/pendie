@@ -10,7 +10,7 @@ export interface NativeSessionPayload {
 
 /** Union of possible native service errors (for typed logging) */
 export interface NativeServiceError {
-  plugin: 'live-activity' | 'foreground-service' | 'local-notifications';
-  operation: 'start' | 'update' | 'end' | 'schedule' | 'cancel';
+  plugin: 'live-activity';
+  operation: 'start' | 'update' | 'end';
   message: string;
 }

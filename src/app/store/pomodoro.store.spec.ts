@@ -10,10 +10,8 @@ describe('PomodoroStore — wall-clock timer', () => {
     mockNative = jasmine.createSpyObj<PomodoroNativeService>('PomodoroNativeService', [
       'startNativeSession',
       'pauseNativeSession',
-      'resumeNativeSession',
       'endNativeSession',
     ]);
-    // Default mock: platform returns web so native calls are no-ops in existing tests
     (mockNative as any).platform = jasmine.createSpy('platform').and.returnValue('web');
 
     TestBed.configureTestingModule({
@@ -24,13 +22,11 @@ describe('PomodoroStore — wall-clock timer', () => {
 
   // ── 1.1 Initial state ─────────────────────────────────────
 
-  it('should expose startedAt, endAt, and endNotificationId in state', () => {
+  it('should expose startedAt and endAt in state', () => {
     expect(store.startedAt).toBeDefined();
     expect(store.endAt).toBeDefined();
-    expect(store.endNotificationId).toBeDefined();
     expect(store.startedAt()).toBeNull();
     expect(store.endAt()).toBeNull();
-    expect(store.endNotificationId()).toBeNull();
   });
 
   // ── 1.2 Wall-clock tick ───────────────────────────────────
@@ -146,7 +142,6 @@ describe('PomodoroStore — wall-clock timer', () => {
     expect(store.isRunning()).toBeFalse();
     expect(store.startedAt()).toBeNull();
     expect(store.endAt()).toBeNull();
-    expect(store.endNotificationId()).toBeNull();
     expect(store.timeRemaining()).toBe(25 * 60);
   }));
 
@@ -262,14 +257,9 @@ describe('PomodoroStore — wall-clock timer', () => {
     expect(store.endAt()).toBe(originalEndAt);
   }));
 
-  // ── 2.4 Native service wiring ─────────────────────────────
+  // ── Native service wiring ─────────────────────────────────
 
   describe('native service wiring', () => {
-    beforeEach(() => {
-      // Reset mock to track calls per test
-      (mockNative as any).platform = jasmine.createSpy('platform').and.returnValue('android');
-    });
-
     it('should call startNativeSession on startTimer', fakeAsync(() => {
       const now = 1_000_000_000_000;
       spyOn(Date, 'now').and.returnValue(now);
@@ -284,7 +274,6 @@ describe('PomodoroStore — wall-clock timer', () => {
       spyOn(Date, 'now').and.returnValue(now);
       store.startTimer();
 
-      // Simulate 5 seconds elapsed
       (Date.now as jasmine.Spy).and.returnValue(now + 5_000);
       tick(1000);
 
@@ -294,12 +283,11 @@ describe('PomodoroStore — wall-clock timer', () => {
       expect(mockNative.pauseNativeSession).toHaveBeenCalledWith(remaining);
     }));
 
-    it('should call resumeNativeSession on startTimer (resume path)', fakeAsync(() => {
+    it('should call startNativeSession on resume (after pause clears anchors)', fakeAsync(() => {
       const now = 1_000_000_000_000;
       spyOn(Date, 'now').and.returnValue(now);
       store.startTimer();
 
-      // Pause after some time
       (Date.now as jasmine.Spy).and.returnValue(now + 5_000);
       tick(1000);
       store.pauseTimer();
@@ -307,14 +295,11 @@ describe('PomodoroStore — wall-clock timer', () => {
       mockNative.startNativeSession.calls.reset();
       mockNative.pauseNativeSession.calls.reset();
 
-      // Resume
       const resumeNow = now + 30_000;
       (Date.now as jasmine.Spy).and.returnValue(resumeNow);
 
-      // startTimer should detect it's a resume (startedAt was null after pause)
       store.startTimer();
 
-      // For resume (startedAt was cleared by pause), it's a new start
       expect(mockNative.startNativeSession).toHaveBeenCalled();
     }));
 
@@ -329,7 +314,6 @@ describe('PomodoroStore — wall-clock timer', () => {
       const now = 1_000_000_000_000;
       spyOn(Date, 'now').and.returnValue(now);
 
-      // Disable auto-start so completion fires handleSessionComplete
       store.updateSettings({ autoStartBreaks: false });
       store.startTimer();
 

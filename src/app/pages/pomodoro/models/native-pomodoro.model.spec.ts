@@ -23,12 +23,12 @@ describe('native-pomodoro.model — type contracts', () => {
 
   it('should accept a well-formed NativeServiceError', () => {
     const error: NativeServiceError = {
-      plugin: 'foreground-service',
+      plugin: 'live-activity',
       operation: 'start',
       message: 'Permission denied',
     };
 
-    expect(error.plugin).toBe('foreground-service');
+    expect(error.plugin).toBe('live-activity');
     expect(error.operation).toBe('start');
     expect(error.message).toBe('Permission denied');
   });

@@ -34,8 +34,6 @@ interface PomodoroState {
   startedAt: number | null;
   /** Epoch ms when the current session ends. Computed from startedAt + timeRemaining*1000. */
   endAt: number | null;
-  /** ID returned by local-notifications schedule(). Cleared on cancel/complete. */
-  endNotificationId: number | null;
 }
 
 function loadSettings(): PomodoroSettings {
@@ -92,7 +90,6 @@ const initialState: PomodoroState = {
   timerIntervalId: null,
   startedAt: null,
   endAt: null,
-  endNotificationId: null,
 };
 
 export const PomodoroStore = signalStore(
@@ -134,12 +131,14 @@ export const PomodoroStore = signalStore(
         return;
       }
       const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+
       if (remaining <= 0) {
         clearTimerInterval();
         patchState(store, { isRunning: false, startedAt: null, endAt: null, timeRemaining: 0 });
         handleSessionComplete();
         return;
       }
+
       patchState(store, { timeRemaining: remaining });
     }
 
@@ -181,7 +180,6 @@ export const PomodoroStore = signalStore(
         isRunning: autoStart,
         startedAt: null,
         endAt: null,
-        endNotificationId: null,
       });
 
       if (autoStart) {
@@ -222,7 +220,6 @@ export const PomodoroStore = signalStore(
           totalTime: total,
           startedAt: null,
           endAt: null,
-          endNotificationId: null,
         });
       },
 
@@ -246,7 +243,6 @@ export const PomodoroStore = signalStore(
           isRunning: false,
           startedAt: null,
           endAt: null,
-          endNotificationId: null,
         });
         clearTimerInterval();
       },
