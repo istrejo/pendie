@@ -152,6 +152,81 @@ f0d599d build(deps): add capacitor native status plugins
 - [ ] 4.2 Build Android project with Android SDK
 - [ ] 4.3 Create Widget Extension in Xcode + build on physical iOS 16.2+ device
 - [ ] 4.4 End-to-end testing on physical devices
-- [ ] 5.1 Update design.md open questions with final resolutions
+- [x] 5.1 Update design.md open questions with final resolutions
 
 **PR 3 ready for review.** Full feature chain: PR 1 (wall-clock) → PR 2 (native service) → PR 3 (platform config + docs) → `main`.
+
+---
+
+## Verification-Fix Batch — 2026-07-01
+
+### Mode
+Strict TDD — Karma/Jasmine, `ng test`
+
+### Safety Net (pre-fix)
+44 FAILED, 144 SUCCESS (188 executed, 7 skipped). Same baseline as PR 3.
+
+### Fixes Applied
+
+#### Fix 1 (CRITICAL): `capacitor.config.ts:11` type error
+- Changed `LiveActivity: true` → `LiveActivity: {}` to satisfy Capacitor plugin config type `{ [key: string]: any; }`.
+- Verified: `npx tsc --noEmit` — capacitor.config.ts error resolved (0 errors from app source).
+
+#### Fix 2 (WARNING): Android foreground notification periodic update
+Per spec scenario "WHEN 10 seconds elapse THEN the notification body updates" and design "Every 10 ticks (~10 seconds)."
+
+**TDD cycle**:
+- **RED**: Added 5 tests to `pomodoro-native.service.spec.ts` for new `updateForegroundTime()` method (platform routing: Android calls FS update, iOS no-op, web no-op, error catch). Added 5 tests to `pomodoro.store.spec.ts` for periodic tick behavior (every 10 ticks, not before, twice after 20, counter reset on pause, not called on expiry).
+- **GREEN**: Implemented `updateForegroundTime(remainingSeconds, sessionType)` in `PomodoroNativeService` — calls `ForegroundService.updateForegroundService` on Android only. Added `notificationTickCounter` to `PomodoroState`. In `tick()`, increment counter and call `native.updateForegroundTime(remaining, sessionType)` every 10 ticks. Reset counter on `startTimer`, `pauseTimer`, `resetTimer`, `updateSettings`, and `handleSessionComplete`.
+- **REFACTOR**: Code follows existing patterns; no duplication to extract.
+
+#### Fix 3 (WARNING / task cleanup): Resolved design open questions
+- Updated `design.md` — all 3 open questions marked as resolved:
+  1. Widget Extension automated setup → manual only; file-copy helper possible
+  2. Android 14+ notification dismissal → accept UX loss + wall-clock recovery
+  3. iOS 26 `startActivityScheduled()` → defer until API stabilizes
+
+### Files Changed — Fix Batch
+
+| File | Action | Lines | Description |
+|------|--------|-------|-------------|
+| `capacitor.config.ts` | Modified | 1 | Fixed `LiveActivity: true` → `LiveActivity: {}` |
+| `pomodoro-native.service.ts` | Modified | +20 | Added `updateForegroundTime()` method for periodic Android notification update |
+| `pomodoro.store.ts` | Modified | +14 | Added `notificationTickCounter` state field, periodic `native.updateForegroundTime` call every 10 ticks, counter reset on lifecycle events |
+| `pomodoro-native.service.spec.ts` | Modified | +52 | 5 new tests for `updateForegroundTime` platform routing and error handling |
+| `pomodoro.store.spec.ts` | Modified | +82 | 5 new tests for periodic tick notification update behavior |
+| `design.md` | Modified | +6 | Resolved 3 open questions |
+| `tasks.md` | Modified | +1 | Task 5.1 marked `[x]` complete |
+
+**Net change**: ~176 insertions, ~2 deletions (~174 net)
+
+### Tests / Commands Run
+
+| Check | Pre-fix | Post-fix | Delta |
+|-------|---------|----------|-------|
+| `ng test` | 44 FAILED, 144 SUCCESS | 44 FAILED, 154 SUCCESS | +10 passing |
+| `npx tsc --noEmit` (app code) | 1 error (capacitor.config.ts:11) | 0 errors | -1 error |
+| Pomodoro tests total | 47 passing | 57 passing | +10 |
+
+### TDD Cycle Evidence — Fix Batch
+
+| Task | Test File | Layer | Safety Net | RED | GREEN | TRIANGULATE | REFACTOR |
+|------|-----------|-------|------------|-----|-------|-------------|----------|
+| Fix 1 (capacitor.config) | — | Structural | N/A | N/A | N/A | N/A | N/A |
+| Fix 2 (native service) | `pomodoro-native.service.spec.ts` | Unit | ✅ 44/144 | ✅ Written | ✅ Passed | ✅ 5 cases | ✅ Clean |
+| Fix 2 (store periodic) | `pomodoro.store.spec.ts` | Unit | ✅ 44/144 | ✅ Written | ✅ Passed | ✅ 5 cases | ✅ Clean |
+| Fix 3 (design.md) | — | Doc | N/A | N/A | N/A | N/A | N/A |
+
+### Test Summary (fix batch)
+- **New tests written**: 10 (5 service + 5 store)
+- **New tests passing**: 10 (100%)
+- **Layers used**: Unit (10)
+- **Pure functions created**: 0
+
+### Remaining Manual Tasks (unchanged from PR 3)
+- [ ] 4.2 Build Android project with Android SDK
+- [ ] 4.3 Create Widget Extension in Xcode + build on physical iOS 16.2+ device
+- [ ] 4.4 End-to-end testing on physical devices
+
+### Status
+**Fix batch complete.** 17/20 tasks complete. 3 manual/device-dependent tasks remain. All 3 verify-report findings addressed.

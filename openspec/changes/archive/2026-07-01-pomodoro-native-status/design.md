@@ -172,8 +172,8 @@ interface PomodoroState {
 - Inside `<application>`: service + receiver declarations per Capawesome plugin docs.
 - Android 14+: users can dismiss notification. Mitigation: `recoverFromBackground()` handles this; on resume `updateForegroundService()` re-creates if service still running.
 
-## Open Questions
+## Open Questions — RESOLVED
 
-- [ ] Widget Extension automated setup: can we provide a script to re-add the widget target after `npx cap update ios`?
-- [ ] Android 14+ notification dismissal: should we detect dismissal and re-create during timer, or accept the UX loss? Leaning toward accept + wall-clock recovery.
-- [ ] iOS 26 `startActivityScheduled()`: worth implementing now (future-proof) or defer? Deferring — requires iOS 26 API not yet stable.
+- [x] **Widget Extension automated setup**: A fully automated CLI script is not feasible because Xcode target creation requires project-file manipulation (`project.pbxproj`), capabilities, and signing. The `ios-widget-setup.md` guide (343 lines) provides exact manual steps. As a partial automation, a `post-cap-update` script could patch `Info.plist` and copy widget Swift files back, but the Xcode target itself must be re-added manually after `npx cap update ios` removes it. **Resolution**: manual re-apply per guide; automation limited to file-copy helper.
+- [x] **Android 14+ notification dismissal**: Accept UX loss combined with wall-clock recovery. If the user dismisses the foreground notification, the timer continues accurately via wall-clock synchronization. On the next lifecycle event (pause/resume/session-end), the notification is re-created or updated via `ForegroundService.updateForegroundService`. No proactive re-creation loop is needed — timer accuracy is the primary concern, not notification persistence. The `recoverFromBackground()` method in `PomodoroStore` already handles timer state recovery independently of notification state.
+- [x] **iOS 26 `startActivityScheduled()`**: Defer. The iOS 26 API is not yet stable and requires a deployment target that does not exist publicly. Current implementation uses `LiveActivity.startActivity()` at timer start, which covers the immediate need. `startActivityScheduled()` (future scheduling without the app running) can be added as a follow-up change once iOS 26 ships and the API stabilizes. No code changes needed now.

@@ -57,5 +57,5 @@ Chain strategy: stacked-to-main
 
 ## Phase 5: Documentation
 
-- [ ] 5.1 Update `openspec/changes/pomodoro-native-status/design.md` open questions with resolutions discovered during implementation.
+- [x] 5.1 Update `openspec/changes/pomodoro-native-status/design.md` open questions with resolutions discovered during implementation.
 - [x] 5.2 Add `openspec/changes/pomodoro-native-status/ios-widget-setup.md` with step-by-step Xcode instructions and notes on re-applying after `npx cap update ios`.
