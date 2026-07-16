@@ -1,155 +1,146 @@
 # Pendie
 
-A productivity mobile app built with Angular 20 + Ionic 8 + Capacitor. Manage daily tasks, build habits, and stay focused with a Pomodoro timer — all synced via Supabase.
+A cross-platform productivity application for planning daily work, building habits, and protecting focus time from a single mobile experience.
 
----
+Pendie is built with modern Angular and Ionic architecture: standalone components, zoneless change detection, Signals, NgRx SignalStore, lazy routes, Supabase, and native authentication through Capacitor.
 
-## Features
+> **Project status:** Active product development. The repository is public as an engineering portfolio and does not include private Supabase credentials or production data.
 
-- **Today View** — Daily task management with subtasks, notes, priorities, and recurring frequencies. Calendar section integrates Google Calendar events.
-- **Habits** — Create and track habits with categories (Health, Work, Study, Finance, Mindful), custom frequency, daily reminders, and weekly progress visualization.
-- **Pomodoro Timer** — Focus/break session management with configurable durations, long break intervals, and auto-start options.
-- **Settings** — Theme selection (Light / Dark / Monochrome), language switching (EN / ES), Google Calendar integration, and account management.
-- **Auth** — Email/password, Google OAuth, and Apple Sign-in. Includes forgot password and email confirmation flows.
+## Product areas
 
----
+### Today
 
-## Tech Stack
+- Daily task planning.
+- Subtasks, notes, priorities, and recurring frequencies.
+- Calendar context for the current day.
+- Google Calendar event integration.
 
-| Layer | Choice |
+### Habits
+
+- Habit creation and progress tracking.
+- Categories such as Health, Work, Study, Finance, and Mindfulness.
+- Custom schedules and daily reminders.
+- Weekly progress visualization.
+
+### Focus
+
+- Pomodoro focus and break sessions.
+- Configurable durations.
+- Long-break intervals.
+- Optional automatic session transitions.
+
+### Settings and account
+
+- Light, dark, and monochrome themes.
+- English and Spanish localization.
+- Email/password authentication.
+- Google OAuth and Apple Sign-In.
+- Password recovery and email-confirmation flows.
+- Calendar and account settings.
+
+## Architecture highlights
+
+- **Standalone Angular:** no feature `NgModule` dependencies.
+- **Zoneless change detection:** configured with `provideZonelessChangeDetection()`.
+- **Signals-first UI:** `signal()`, `computed()`, and `effect()` for local reactive state.
+- **Shared state:** NgRx SignalStore for state used across routes.
+- **Modern component APIs:** `input()`, `output()`, and `model()`.
+- **Modern template control flow:** `@if`, `@for`, and `@switch`.
+- **Lazy routing:** routed screens load through `loadComponent`.
+- **OnPush components:** explicit and predictable rendering boundaries.
+- **Backend as a service:** Supabase authentication and persisted application data.
+- **Cross-platform runtime:** Capacitor projects for iOS and Android.
+
+## Tech stack
+
+| Area | Technology |
 |---|---|
-| Framework | Angular 20, standalone, **zoneless** |
-| UI | Ionic 8 (`@ionic/angular/standalone`) |
-| Mobile | Capacitor 8 (iOS + Android) |
-| Backend | Supabase (`@supabase/supabase-js`) |
-| State (shared) | NgRx Signals (`@ngrx/signals` — `signalStore`) |
-| State (local) | Angular Signals (`signal()`, `computed()`, `effect()`) |
+| Framework | Angular 20, standalone and zoneless |
+| Mobile UI | Ionic 8 |
+| Native runtime | Capacitor 8 |
+| Backend | Supabase |
+| Shared state | NgRx Signals / SignalStore |
+| Local state | Angular Signals |
 | Forms | Angular Reactive Forms |
-| Dates | `@formkit/tempo` |
-| i18n | `@ngx-translate/core` (EN / ES) |
-| Styles | SCSS + Ionic CSS variables |
-| Testing | Karma + Jasmine |
+| Authentication | Supabase Auth, Google Sign-In, Apple Sign-In |
+| Internationalization | ngx-translate, English and Spanish |
+| Date utilities | FormKit Tempo |
+| Testing | Jasmine, Karma |
 
----
+## Project structure
 
-## Project Structure
-
-```
-src/
-  app/
-    core/             # Singleton services, guards, interceptors, models, constants
-      services/
-        auth/
-        calendar/
-        categories/
-        habits/
-        language/
-        profiles/
-        tasks/
-        theme/
-      guards/
-      interceptors/
-      models/
-      constants/
-    shared/           # Reusable components, directives, pipes, utils
-      components/
-        app-header/
-        collapsible-section/
-        input-field/
-        pomodoro-timer-pill/
-        progress-ring/
-    pages/            # Feature pages — each folder is a self-contained route
-      auth/
-        login/
-        signup/
-        forgot-password/
-        confirm/
-      today/
-      habits/
-      pomodoro/
-      settings/
-      tabs/
-    store/            # NgRx Signal stores for shared state
-      auth.store.ts
-      habits.store.ts
-      tasks.store.ts
-      calendar.store.ts
-      pomodoro.store.ts
-  assets/
-    i18n/             # en.json, es.json
-    images/
-    icons/
-  theme/              # Ionic CSS custom properties only
-  global.scss
+```text
+src/app/
+├── core/
+│   ├── constants/
+│   ├── guards/
+│   ├── interceptors/
+│   ├── models/
+│   └── services/
+│       ├── auth/
+│       ├── calendar/
+│       ├── categories/
+│       ├── habits/
+│       ├── language/
+│       ├── profiles/
+│       ├── tasks/
+│       └── theme/
+├── pages/
+│   ├── auth/
+│   ├── habits/
+│   ├── pomodoro/
+│   ├── settings/
+│   ├── tabs/
+│   └── today/
+├── shared/
+│   └── components/
+└── store/
+    ├── auth.store.ts
+    ├── calendar.store.ts
+    ├── habits.store.ts
+    ├── pomodoro.store.ts
+    └── tasks.store.ts
 ```
 
----
+## State-management rule
 
-## Architecture Rules
+Pendie uses a simple ownership rule to avoid unnecessary global state:
 
-- **No `NgModule`** — everything is `standalone: true`
-- **Dependency injection** via `inject()` — never constructor injection
-- **Inputs/Outputs** via `input()`, `output()`, `model()` — never `@Input()` / `@Output()`
-- **Control flow** via `@if`, `@for`, `@switch` — never `*ngIf`, `*ngFor`
-- **Change detection** — `ChangeDetectionStrategy.OnPush` on every component
-- **Routing** — every route uses `loadComponent` (lazy loading)
-- **Observables → Signals** via `toSignal()` — no `async` pipe
-- **State rule** — shared/cross-route state → `signalStore`; component-scoped state → `signal()`
-- **Services** — feature-only services stay inside the page folder; shared services go in `core/services/`
+- State shared across routes belongs in a SignalStore.
+- State owned by a single screen or component stays in Angular Signals.
+- Services coordinate data access and integrations; UI components consume reactive state.
 
----
+This keeps state boundaries explicit while preserving a Signals-first development model.
 
-## Getting Started
+## What this project demonstrates
+
+- Applying current Angular APIs in a real mobile product.
+- Designing a scalable feature and state structure.
+- Combining web UI, native capabilities, authentication, and cloud persistence.
+- Supporting iOS, Android, English, Spanish, and multiple themes from one codebase.
+- Separating local UI state from cross-route application state.
+- Building a product beyond a tutorial or isolated technical demo.
+
+## Getting started
 
 ### Prerequisites
 
 - Node.js 20+
-- Angular CLI: `npm install -g @angular/cli`
-- Ionic CLI: `npm install -g @ionic/cli`
-- Capacitor CLI: included in `devDependencies`
+- Angular CLI
+- Ionic CLI
+- Xcode for iOS development
+- Android Studio for Android development
+- A Supabase project
 
-### Install
+### Installation
 
 ```bash
+git clone https://github.com/istrejo/pendie.git
+cd pendie
 npm install
 ```
 
-### Run in browser
-
-```bash
-npm start
-# or
-ionic serve
-```
-
-### Run on device / emulator
-
-```bash
-# iOS
-ionic capacitor run ios
-
-# Android
-ionic capacitor run android
-```
-
-### Build
-
-```bash
-npm run build
-ionic capacitor sync
-```
-
-### Tests
-
-```bash
-npm test
-```
-
----
-
-## Environment
-
-Create `src/environments/environment.ts` with your Supabase credentials:
+Create `src/environments/environment.ts` with your own Supabase project values:
 
 ```typescript
 export const environment = {
@@ -159,8 +150,44 @@ export const environment = {
 };
 ```
 
----
+Run in the browser:
 
-## App ID
+```bash
+npm start
+# or
+ionic serve
+```
 
-`com.istrejo.pendie`
+Run on a device or emulator:
+
+```bash
+ionic capacitor run ios
+ionic capacitor run android
+```
+
+Build and synchronize native projects:
+
+```bash
+npm run build
+ionic capacitor sync
+```
+
+Run tests:
+
+```bash
+npm test
+```
+
+## Native application ID
+
+```text
+com.istrejo.pendie
+```
+
+## Security note
+
+Only public Supabase client configuration belongs in the frontend environment. Service-role keys, private OAuth secrets, production data, and server-side credentials must never be committed.
+
+## License
+
+This repository is shared for portfolio and evaluation purposes. No permission is granted for production reuse unless explicitly stated otherwise.
