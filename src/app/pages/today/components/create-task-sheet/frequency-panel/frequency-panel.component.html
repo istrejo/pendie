@@ -1,7 +1,7 @@
 <div class="frequency-panel">
   <div class="frequency-panel__header">
-    <button class="frequency-panel__back" type="button" (click)="closed.emit()">
-      <ion-icon name="arrow-back-outline"></ion-icon>
+    <button class="frequency-panel__back" type="button" [attr.aria-label]="'common.back' | translate" (click)="closed.emit()">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
     </button>
     <span class="frequency-panel__title">{{ 'today.frequency.repeat' | translate }}</span>
   </div>
@@ -10,14 +10,14 @@
     <button class="frequency-option" type="button" (click)="optionSelect.emit('none')">
       <span>{{ 'today.frequency.never' | translate }}</span>
       @if (panelOption() === 'none') {
-        <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+        <ion-icon name="checkmark-outline" class="frequency-option__check" aria-hidden="true"></ion-icon>
       }
     </button>
 
     <button class="frequency-option" type="button" (click)="optionSelect.emit('daily')">
       <span>{{ 'today.frequency.daily' | translate }}</span>
       @if (panelOption() === 'daily') {
-        <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+        <ion-icon name="checkmark-outline" class="frequency-option__check" aria-hidden="true"></ion-icon>
       }
     </button>
 
@@ -28,6 +28,7 @@
             class="day-toggle"
             type="button"
             [class.day-toggle--active]="isDaySelected(day.bit)"
+            [attr.aria-pressed]="isDaySelected(day.bit)"
             (click)="dayToggle.emit(day.bit)"
           >
             {{ ('days.' + day.key) | translate }}
@@ -37,10 +38,10 @@
     }
 
     <button class="frequency-option" type="button" (click)="optionSelect.emit('specific')">
-      <ion-icon name="calendar-number-outline"></ion-icon>
+      <ion-icon name="calendar-number-outline" aria-hidden="true"></ion-icon>
       <span>{{ 'today.frequency.specific_date' | translate }}</span>
       @if (panelOption() === 'specific') {
-        <ion-icon name="checkmark-outline" class="frequency-option__check"></ion-icon>
+        <ion-icon name="checkmark-outline" class="frequency-option__check" aria-hidden="true"></ion-icon>
       }
     </button>
 

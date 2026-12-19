@@ -9,8 +9,7 @@ import {
   IonButton, IonIcon, IonSkeletonText,
   IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AlertController } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   CdkDropList,
   CdkDrag,
@@ -21,6 +20,7 @@ import { addIcons } from 'ionicons';
 import { addOutline, trashOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
 import { TaskCardComponent } from '../task-card/task-card.component';
+import { DeleteTaskService } from '../../services/delete-task.service';
 import { TasksSectionService } from './services/tasks-section.service';
 
 @Component({
@@ -39,8 +39,7 @@ import { TasksSectionService } from './services/tasks-section.service';
 export class TasksSectionComponent {
   store = inject(TasksStore);
   private sectionService = inject(TasksSectionService);
-  private alert = inject(AlertController);
-  private translateSvc = inject(TranslateService);
+  private deleteTask = inject(DeleteTaskService);
 
   /** Tasks with a time live in the timeline; only the rest can be reordered by hand. */
   tasks = computed(() => this.store.todayTasks().filter((t) => !t.scheduled_time));
@@ -65,20 +64,8 @@ export class TasksSectionComponent {
     if (task) void this.sectionService.openSheet({ task });
   }
 
-  async onDelete(id: string): Promise<void> {
-    const alert = await this.alert.create({
-      header: this.translateSvc.instant('today.delete_task.title'),
-      message: this.translateSvc.instant('today.delete_task.message'),
-      buttons: [
-        { text: this.translateSvc.instant('today.delete_task.cancel'), role: 'cancel' },
-        {
-          text: this.translateSvc.instant('today.delete_task.confirm'),
-          role: 'destructive',
-          handler: () => this.store.deleteTask(id),
-        },
-      ],
-    });
-    await alert.present();
+  onDelete(id: string): void {
+    void this.deleteTask.confirmAndDelete(id);
   }
 
   onDragStart(): void {

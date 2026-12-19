@@ -1,104 +1,178 @@
+<app-header
+  [title]="(isEditing ? 'today.task_sheet.title_edit' : 'today.task_sheet.title_new') | translate"
+  [actions]="[{ id: 'close', icon: 'close-outline', label: ('common.close' | translate) }]"
+  (action)="close()"
+/>
+
 <ion-content>
-  <form [formGroup]="form">
-    <ion-list>
-      <div class="sheet-header">
-        <h2 class="sheet-header__title">{{ isEditing ? ('today.task_sheet.title_edit' | translate) : ('today.task_sheet.title_new' | translate) }}</h2>
-        @if (!isEditing || form.dirty) {
+  <form class="sheet" [formGroup]="form" (ngSubmit)="save()">
+    <label class="field">
+      <span class="label">{{ 'today.task_sheet.what' | translate }}</span>
+      <input
+        class="text-input title-input"
+        type="text"
+        enterkeyhint="done"
+        autocomplete="off"
+        [placeholder]="'today.task_sheet.task_title_placeholder' | translate"
+        formControlName="title"
+      />
+    </label>
+
+    <div class="field" role="group" aria-labelledby="duration-label">
+      <span class="label" id="duration-label">{{ 'today.task_sheet.duration' | translate }}</span>
+      <div class="segments">
+        @for (minutes of DURATIONS; track minutes) {
           <button
-            class="save-btn"
             type="button"
-            [disabled]="!form.controls.title.value.trim()"
-            (click)="save()"
+            class="choice"
+            [attr.aria-pressed]="form.controls.duration_minutes.value === minutes"
+            (click)="toggleDuration(minutes)"
           >
-            {{ 'today.task_sheet.save' | translate }}
+            {{ formatDuration(minutes) }}
           </button>
         }
       </div>
+    </div>
 
-      <div class="sheet-content">
-        <div class="title-row">
-          <ion-checkbox
-            class="task-check"
-            [checked]="form.controls.is_completed.value"
-            (ionChange)="completeAndSave()"
-          ></ion-checkbox>
-          <input
-            class="title-input"
-            type="text"
-            [placeholder]="'today.task_sheet.task_title_placeholder' | translate"
-            formControlName="title"
-          />
-        </div>
+    <div class="field" role="group" aria-labelledby="slot-label">
+      <span class="label" id="slot-label">{{ 'today.task_sheet.when' | translate }}</span>
+      <div class="slots">
+        @for (slot of slots(); track slot.time) {
+          <button
+            type="button"
+            class="choice choice--slot"
+            [attr.aria-pressed]="form.controls.scheduled_time.value === slot.time"
+            (click)="setTime(slot.time)"
+          >
+            <span class="slot-time">{{ locale.time(slot.start) }}</span>
+            <span class="slot-detail">{{ 'today.timeline.free' | translate: { duration: formatDuration(slot.free) } }}</span>
+          </button>
+        }
+        <button
+          type="button"
+          class="choice choice--slot"
+          [attr.aria-pressed]="!form.controls.scheduled_time.value"
+          (click)="setTime(null)"
+        >
+          <span class="slot-time">{{ 'today.timeline.untimed' | translate }}</span>
+          <span class="slot-detail">{{ 'today.task_sheet.untimed_hint' | translate }}</span>
+        </button>
+      </div>
+      <label
+        class="custom-time"
+        [class.custom-time--active]="form.controls.scheduled_time.value && !isSlot(form.controls.scheduled_time.value)"
+      >
+        <span>{{ 'today.task_sheet.other_time' | translate }}</span>
+        <input type="time" [value]="form.controls.scheduled_time.value ?? ''" (change)="setTime($any($event.target).value)" />
+      </label>
+    </div>
 
+    <div class="field" role="group" aria-labelledby="priority-label">
+      <span class="label" id="priority-label">{{ 'today.task_sheet.priority' | translate }}</span>
+      <div class="segments">
+        @for (priority of PRIORITIES; track priority) {
+          <button
+            type="button"
+            class="choice"
+            [attr.aria-pressed]="form.controls.priority.value === priority"
+            (click)="setPriority(priority)"
+          >
+            {{ 'today.priority.' + priority | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="segments">
+      <button
+        type="button"
+        class="choice"
+        [attr.aria-pressed]="form.controls.due_date.value !== null"
+        (click)="setDueDate()"
+      >
+        <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+        {{ dateLabel() }}
+      </button>
+      <button
+        type="button"
+        class="choice"
+        [attr.aria-pressed]="form.controls.frequency.value !== null"
+        (click)="openFrequencyPanel()"
+      >
+        <ion-icon name="repeat-outline" aria-hidden="true"></ion-icon>
+        {{ frequencyLabel() }}
+      </button>
+    </div>
+
+    @if (!showMore()) {
+      <button type="button" class="text-btn" (click)="showMore.set(true)">
+        <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+        {{ 'today.task_sheet.more' | translate }}
+      </button>
+    } @else {
+      <label class="field">
+        <span class="label">{{ 'today.task_sheet.note' | translate }}</span>
         <textarea
-          class="note-textarea"
-          rows="2"
+          class="text-input"
+          rows="3"
           [placeholder]="'today.task_sheet.note_placeholder' | translate"
           formControlName="description"
         ></textarea>
+      </label>
 
-        <div class="meta-chips">
-          <button
-            class="meta-chip"
-            [class.active]="form.controls.due_date.value !== null"
-            type="button"
-            (click)="setDueDate()"
-          >
-            <ion-icon name="calendar-outline"></ion-icon>
-            <span>{{ 'today.task_sheet.today' | translate }}</span>
-          </button>
-
-          <button
-            class="meta-chip"
-            [class.active]="form.controls.frequency.value !== null"
-            type="button"
-            (click)="openFrequencyPanel()"
-          >
-            <ion-icon name="repeat-outline"></ion-icon>
-            <span>{{ frequencyLabel() }}</span>
-          </button>
-        </div>
-
-        <div class="subtasks-section">
-          <div class="subtasks-section__label">
-            <ion-icon name="list-outline"></ion-icon>
-            <span>{{ 'today.task_sheet.subtasks' | translate }}</span>
+      <div class="field">
+        <span class="label">{{ 'today.task_sheet.subtasks' | translate }}</span>
+      <div formArrayName="subtasks">
+        @for (ctrl of subtasks.controls; track $index) {
+          <div [formGroupName]="$index" class="subtask-row">
+            <ion-checkbox
+              class="subtask-check"
+              formControlName="is_completed"
+              [attr.aria-label]="ctrl.controls.title.value"
+              (ionChange)="onSubtaskToggle(ctrl)"
+            ></ion-checkbox>
+            <input
+              #subtaskInput
+              class="subtask-input"
+              type="text"
+              [placeholder]="'today.task_sheet.subtask_placeholder' | translate"
+              [attr.aria-label]="'today.task_sheet.subtasks' | translate"
+              formControlName="title"
+              (keydown.enter)="$event.preventDefault(); addSubtask()"
+            />
+            <button
+              class="subtask-delete-btn"
+              type="button"
+              [attr.aria-label]="'today.task_sheet.delete_subtask' | translate"
+              (click)="deleteSubtask($index, ctrl.controls.id.value)"
+            >
+              <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+            </button>
           </div>
-
-          <div formArrayName="subtasks">
-            @for (ctrl of subtasks.controls; track $index) {
-              <div [formGroupName]="$index" class="subtask-row">
-                <ion-checkbox
-                  class="subtask-check"
-                  formControlName="is_completed"
-                  (ionChange)="onSubtaskToggle(ctrl)"
-                ></ion-checkbox>
-                <input
-                  #subtaskInput
-                  class="subtask-input"
-                  type="text"
-                  [placeholder]="'today.task_sheet.subtask_placeholder' | translate"
-                  formControlName="title"
-                  (keydown.enter)="$event.preventDefault(); addSubtask()"
-                />
-                <button
-                  class="subtask-delete-btn"
-                  type="button"
-                  (click)="deleteSubtask($index, ctrl.controls.id.value)"
-                >
-                  <ion-icon name="trash-outline"></ion-icon>
-                </button>
-              </div>
-            }
-          </div>
-
-          <button class="add-subtask-btn" type="button" (click)="addSubtask()">
-            <ion-icon name="add-outline"></ion-icon>
-            <span>{{ 'today.task_sheet.add_subtask' | translate }}</span>
-          </button>
-        </div>
+        }
       </div>
-    </ion-list>
+
+      <button class="add-subtask-btn" type="button" (click)="addSubtask()">
+        <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+        <span>{{ 'today.task_sheet.add_subtask' | translate }}</span>
+      </button>
+      </div>
+    }
+
+    @if (isEditing) {
+      <div class="edit-actions">
+        @if (!form.controls.is_completed.value) {
+          <button type="button" class="text-btn" [disabled]="isSaving()" (click)="completeAndSave()">
+            <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+            {{ 'today.task_sheet.complete' | translate }}
+          </button>
+        }
+        <button type="button" class="text-btn text-btn--danger" (click)="deleteTask()">
+          <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+          {{ 'today.delete_task.title' | translate }}
+        </button>
+      </div>
+    }
   </form>
 
   @if (showFrequencyPanel()) {
@@ -114,3 +188,18 @@
     ></app-frequency-panel>
   }
 </ion-content>
+
+<div class="footer">
+  @if (saveFailed()) {
+    <p class="save-error" role="alert">{{ 'today.task_sheet.save_error' | translate }}</p>
+  }
+  <button class="save-btn" type="button" [disabled]="!form.controls.title.value.trim() || isSaving()" (click)="save()">
+    @if (isEditing) {
+      {{ 'today.task_sheet.save' | translate }}
+    } @else if (timeLabel()) {
+      {{ 'today.task_sheet.schedule_at' | translate: { time: timeLabel() } }}
+    } @else {
+      {{ 'today.add_task' | translate }}
+    }
+  </button>
+</div>

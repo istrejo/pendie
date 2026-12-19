@@ -10,6 +10,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import {
   FormArray,
   FormControl,
@@ -17,12 +18,19 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { IonIcon, IonList, IonContent, IonCheckbox } from '@ionic/angular/standalone';
+import { IonIcon, IonContent, IonCheckbox } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ModalController } from '@ionic/angular';
+import { ModalController, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { calendarOutline, repeatOutline, listOutline, addOutline, trashOutline } from 'ionicons/icons';
+import { calendarOutline, repeatOutline, addOutline, trashOutline, closeOutline, checkmarkOutline } from 'ionicons/icons';
 import { format } from '@formkit/tempo';
+import { LocaleService } from '../../../../core/services/locale/locale.service';
+import { AppHeaderComponent } from '../../../../shared/components/app-header/app-header.component';
+import { formatDuration, toLocalDateString, toMinutes, toTimeString } from '../../../../shared/utils/time.util';
+import { CalendarStore } from '../../../../store/calendar.store';
+import { HabitsStore } from '../../../../store/habits.store';
+import { DeleteTaskService } from '../../services/delete-task.service';
+import { DEFAULT_TASK_MINUTES, findFreeSlots } from '../../utils/build-timeline';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
 import { FrequencyPanelComponent } from './frequency-panel/frequency-panel.component';
@@ -42,13 +50,20 @@ type SubtaskGroup = FormGroup<{
   templateUrl: 'create-task-sheet.component.html',
   styleUrls: ['create-task-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonList, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, FrequencyPanelComponent, TranslatePipe],
+  imports: [
+    AppHeaderComponent, ReactiveFormsModule, IonIcon, IonContent, IonCheckbox, FrequencyPanelComponent, TranslatePipe,
+  ],
   providers: [CreateTaskService],
 })
 export class CreateTaskSheetComponent implements OnInit {
   private modalCtrl = inject(ModalController);
   protected store = inject(TasksStore);
   private createTaskService = inject(CreateTaskService);
+  private habitsStore = inject(HabitsStore);
+  private calendarStore = inject(CalendarStore);
+  private deleteTaskService = inject(DeleteTaskService);
+  private toast = inject(ToastController);
+  protected locale = inject(LocaleService);
 
   private subtaskInputs = viewChildren<ElementRef<HTMLInputElement>>('subtaskInput');
   private alreadySaved = false;
@@ -59,6 +74,9 @@ export class CreateTaskSheetComponent implements OnInit {
 
   protected readonly today = format(new Date(), 'YYYY-MM-DD');
   protected readonly DAYS: DayConfig[] = DAY_CONFIG;
+  protected readonly DURATIONS = [15, 30, 60, 120];
+  protected readonly PRIORITIES = ['low', 'medium', 'high'] as const;
+  protected readonly formatDuration = formatDuration;
 
   form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -74,6 +92,44 @@ export class CreateTaskSheetComponent implements OnInit {
     subtasks: new FormArray<SubtaskGroup>([]),
   });
 
+  protected saveFailed = signal(false);
+  protected isSaving = signal(false);
+  protected showMore = signal(false);
+  private values = toSignal(this.form.valueChanges.pipe(map(() => this.form.getRawValue())), {
+    initialValue: this.form.getRawValue(),
+  });
+
+  /** Only the day shown behind the sheet is loaded, so other dates get no suggestions. */
+  protected slots = computed(() => {
+    const { due_date, frequency, duration_minutes } = this.values();
+    const date = this.store.selectedDate();
+    // Undated and repeating tasks also show up on the loaded day
+    if (due_date && !frequency && due_date !== toLocalDateString(date)) return [];
+    const editingId = this.store.editingTask()?.id;
+    return findFreeSlots(
+      {
+        tasks: this.store.todayTasks().filter((t) => t.id !== editingId),
+        habits: this.habitsStore.todayHabits(),
+        events: this.calendarStore.events(),
+        date,
+        now: new Date(),
+      },
+      duration_minutes ?? DEFAULT_TASK_MINUTES,
+    ).map((slot) => ({ ...slot, time: toTimeString(slot.start) }));
+  });
+
+  protected timeLabel = computed(() => {
+    const time = this.values().scheduled_time;
+    return time ? this.locale.time(toMinutes(time)) : null;
+  });
+
+  protected dateLabel = computed(() => {
+    const due = this.values().due_date;
+    if (!due || due === this.today) return this.locale.text('today.task_sheet.today');
+    const [y, m, d] = due.split('-').map(Number);
+    return this.locale.dayTitle(new Date(y, m - 1, d));
+  });
+
   protected showFrequencyPanel = signal(false);
   protected panelOption = signal<PanelOption>('none');
 
@@ -83,7 +139,7 @@ export class CreateTaskSheetComponent implements OnInit {
   private recurrenceDaysValue!: Signal<number | null | undefined>;
 
   constructor() {
-    addIcons({ calendarOutline, repeatOutline, listOutline, addOutline, trashOutline });
+    addIcons({ calendarOutline, repeatOutline, addOutline, trashOutline, closeOutline, checkmarkOutline });
 
     this.frequencyValue = toSignal(this.form.controls.frequency.valueChanges, {
       initialValue: this.form.controls.frequency.value,
@@ -114,6 +170,7 @@ export class CreateTaskSheetComponent implements OnInit {
       for (const sub of t.subtasks ?? []) {
         this.subtasks.push(this.makeSubtaskGroup(sub.id, sub.title, sub.is_completed));
       }
+      this.showMore.set(!!t.description || !!t.subtasks?.length || !!t.frequency);
       // A time chosen in the timeline is a change the user still has to save
       if (this.prefillTime) this.form.markAsDirty();
       else this.form.markAsPristine();
@@ -126,7 +183,15 @@ export class CreateTaskSheetComponent implements OnInit {
     if (this.alreadySaved) return;
     if (!this.form.dirty) return;
     if (!this.form.controls.title.value.trim()) return;
-    await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
+    try {
+      await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
+    } catch {
+      const toast = await this.toast.create({
+        message: this.locale.text('today.task_sheet.save_error'),
+        duration: 5000,
+      });
+      await toast.present();
+    }
   }
 
   get subtasks(): FormArray<SubtaskGroup> {
@@ -139,8 +204,40 @@ export class CreateTaskSheetComponent implements OnInit {
 
   setDueDate(): void {
     const current = this.form.controls.due_date.value;
-    this.form.controls.due_date.setValue(current === this.today ? null : this.today);
+    this.form.controls.due_date.setValue(current ? null : (this.prefillDate ?? this.today));
     this.form.markAsDirty();
+  }
+
+  setTime(time: string | null): void {
+    this.form.controls.scheduled_time.setValue(time || null);
+    this.form.markAsDirty();
+  }
+
+  toggleDuration(minutes: number): void {
+    const control = this.form.controls.duration_minutes;
+    control.setValue(control.value === minutes ? null : minutes);
+    this.form.markAsDirty();
+  }
+
+  setPriority(priority: 'low' | 'medium' | 'high'): void {
+    this.form.controls.priority.setValue(priority);
+    this.form.markAsDirty();
+  }
+
+  protected isSlot(time: string | null): boolean {
+    return this.slots().some((slot) => slot.time === time);
+  }
+
+  async close(): Promise<void> {
+    await this.modalCtrl.dismiss(null, 'cancel');
+  }
+
+  async deleteTask(): Promise<void> {
+    const task = this.store.editingTask();
+    if (!task || !(await this.deleteTaskService.confirmAndDelete(task.id))) return;
+    // Skip the save on close: it would write to a task that no longer exists
+    this.alreadySaved = true;
+    await this.modalCtrl.dismiss(null, 'deleted');
   }
 
   openFrequencyPanel(): void {
@@ -221,13 +318,22 @@ export class CreateTaskSheetComponent implements OnInit {
   async completeAndSave(): Promise<void> {
     this.form.controls.is_completed.setValue(true);
     await this.save();
+    if (this.saveFailed()) this.form.controls.is_completed.setValue(false);
   }
 
   async save(): Promise<void> {
-    if (this.form.invalid) return;
-    this.alreadySaved = true;
-    const task = await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
-    await this.modalCtrl.dismiss(task, 'confirm');
+    if (this.form.invalid || this.isSaving()) return;
+    this.isSaving.set(true);
+    this.saveFailed.set(false);
+    try {
+      const task = await this.createTaskService.save(this.form.getRawValue(), this.store.editingTask());
+      this.alreadySaved = true;
+      await this.modalCtrl.dismiss(task, 'confirm');
+    } catch {
+      this.saveFailed.set(true);
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 
   private makeSubtaskGroup(id: string | null, title: string, is_completed: boolean): SubtaskGroup {

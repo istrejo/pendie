@@ -162,7 +162,19 @@
       "subtask_placeholder": "Subtask...",
       "subtasks": "Subtasks",
       "today": "Today",
-      "add_subtask": "Add subtask"
+      "add_subtask": "Add subtask",
+      "what": "What's pending",
+      "duration": "How long",
+      "when": "Where it fits",
+      "untimed_hint": "Stays in your pending list",
+      "other_time": "Another time",
+      "priority": "Priority",
+      "more": "Note or subtasks",
+      "note": "Note",
+      "complete": "Mark as done",
+      "schedule_at": "Schedule at {{time}}",
+      "save_error": "We couldn't save the task. Try again.",
+      "delete_subtask": "Delete subtask"
     },
     "frequency": {
       "repeat": "Repeat",
@@ -233,6 +245,7 @@
     "back": "Back",
     "retry": "Try again",
     "toggle_label": "Toggle {{ label }}",
-    "and": "and"
+    "and": "and",
+    "close": "Close"
   }
 }

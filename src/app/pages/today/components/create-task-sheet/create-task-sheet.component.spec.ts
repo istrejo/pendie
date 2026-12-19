@@ -1,6 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular';
+import { ModalController, ToastController } from '@ionic/angular';
 import { CreateTaskSheetComponent } from './create-task-sheet.component';
+import { CalendarStore } from '../../../../store/calendar.store';
+import { HabitsStore } from '../../../../store/habits.store';
+import { DeleteTaskService } from '../../services/delete-task.service';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
 import { Tables } from '../../../../shared/types/database.types';
@@ -35,10 +38,13 @@ describe('CreateTaskSheetComponent', () => {
   let storeSpy: jasmine.SpyObj<{ editingTask: jasmine.Spy }>;
   let createTaskSvcSpy: jasmine.SpyObj<CreateTaskService>;
   let modalSpy: jasmine.SpyObj<ModalController>;
+  let deleteSpy: jasmine.SpyObj<DeleteTaskService>;
+  let editingTask: Task | null = null;
 
   beforeEach(async () => {
     storeSpy = jasmine.createSpyObj('TasksStore', ['editingTask']);
-    (storeSpy as unknown as { editingTask: () => Task | null }).editingTask = () => null;
+    Object.assign(storeSpy, { editingTask: () => editingTask, todayTasks: () => [], selectedDate: () => new Date() });
+    editingTask = null;
 
     createTaskSvcSpy = jasmine.createSpyObj('CreateTaskService', [
       'save',
@@ -56,11 +62,17 @@ describe('CreateTaskSheetComponent', () => {
     modalSpy = jasmine.createSpyObj('ModalController', ['dismiss']);
     modalSpy.dismiss.and.returnValue(Promise.resolve(true));
 
+    deleteSpy = jasmine.createSpyObj('DeleteTaskService', ['confirmAndDelete']);
+
     await TestBed.configureTestingModule({
       imports: [CreateTaskSheetComponent],
       providers: [
         { provide: TasksStore, useValue: storeSpy },
         { provide: ModalController, useValue: modalSpy },
+        { provide: ToastController, useValue: {} },
+        { provide: HabitsStore, useValue: { todayHabits: () => [] } },
+        { provide: CalendarStore, useValue: { events: () => [] } },
+        { provide: DeleteTaskService, useValue: deleteSpy },
         provideTranslateTesting(),
       ],
     })
@@ -176,5 +188,60 @@ describe('CreateTaskSheetComponent', () => {
       }),
       null
     );
+  }));
+
+  function reopen(setup: () => void): void {
+    fixture = TestBed.createComponent(CreateTaskSheetComponent);
+    component = fixture.componentInstance;
+    setup();
+    fixture.detectChanges();
+  }
+
+  it('starts with the date and time of the gap that opened it', () => {
+    reopen(() => {
+      component.prefillDate = '2026-12-21';
+      component.prefillTime = '12:25';
+    });
+    expect(component.form.value.due_date).toBe('2026-12-21');
+    expect(component.form.value.scheduled_time).toBe('12:25');
+  });
+
+  it('loads the stored time and length when editing', () => {
+    editingTask = { ...mockTask, scheduled_time: '12:25:00', duration_minutes: 60 };
+    reopen(() => undefined);
+    expect(component.form.value.scheduled_time).toBe('12:25');
+    expect(component.form.value.duration_minutes).toBe(60);
+    expect(component.form.dirty).toBeFalse();
+  });
+
+  it('keeps the sheet open and says so when saving fails', fakeAsync(() => {
+    createTaskSvcSpy.save.and.returnValue(Promise.reject(new Error('column does not exist')));
+    component.form.controls.title.setValue('Buy milk');
+    component.save();
+    tick();
+    fixture.detectChanges();
+    expect(modalSpy.dismiss).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role=alert]')).not.toBeNull();
+  }));
+
+  it('does not save a deleted task when the sheet closes', fakeAsync(() => {
+    editingTask = mockTask;
+    reopen(() => undefined);
+    component.form.markAsDirty();
+    deleteSpy.confirmAndDelete.and.resolveTo(true);
+    component.deleteTask();
+    tick();
+    component.ionViewWillLeave();
+    tick();
+    expect(modalSpy.dismiss).toHaveBeenCalled();
+    expect(createTaskSvcSpy.save).not.toHaveBeenCalled();
+  }));
+
+  it('keeps the task when the delete is cancelled', fakeAsync(() => {
+    editingTask = mockTask;
+    deleteSpy.confirmAndDelete.and.resolveTo(false);
+    component.deleteTask();
+    tick();
+    expect(modalSpy.dismiss).not.toHaveBeenCalled();
   }));
 });

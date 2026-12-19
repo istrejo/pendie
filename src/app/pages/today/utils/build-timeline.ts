@@ -9,6 +9,8 @@ const MIN_GAP_MINUTES = 30;
 const DAY_MINUTES = 1440;
 /** Free time before this hour is sleep, not an opening to fill. */
 const DAY_START = 7 * 60;
+const DAY_END = 22 * 60;
+const MAX_SLOTS = 3;
 
 interface Span {
   /** Minutes since midnight. */
@@ -38,8 +40,13 @@ export interface DayPlan {
   untimedHabits: HabitViewModel[];
 }
 
-/** Merges everything with a time into one ordered day, with "now" and the free gaps worth filling. */
-export function buildTimeline({ tasks, habits, events, date, now }: TimelineInput): DayPlan {
+export interface FreeSlot {
+  /** Minutes since midnight. */
+  start: number;
+  free: number;
+}
+
+function toBusyEntries({ tasks, habits, events, date }: TimelineInput): BusyEntry[] {
   const busy: BusyEntry[] = [];
   for (const task of tasks) {
     if (!task.scheduled_time) continue;
@@ -57,14 +64,38 @@ export function buildTimeline({ tasks, habits, events, date, now }: TimelineInpu
     const end = minutesWithin(date, new Date(event.end));
     if (start < DAY_MINUTES && end > 0) busy.push({ kind: 'event', event, start, end });
   }
-  busy.sort((a, b) => a.start - b.start);
+  return busy.sort((a, b) => a.start - b.start);
+}
 
+/** Merges everything with a time into one ordered day, with "now" and the free gaps worth filling. */
+export function buildTimeline(input: TimelineInput): DayPlan {
+  const { tasks, habits, events, date, now } = input;
   const dateStr = toLocalDateString(date);
   return {
-    entries: withNowAndGaps(busy, tasks, date, now),
+    entries: withNowAndGaps(toBusyEntries(input), tasks, date, now),
     allDay: events.filter((e) => e.isAllDay && e.start.slice(0, 10) <= dateStr && dateStr < e.end.slice(0, 10)),
     untimedHabits: habits.filter((h) => !h.scheduled_time),
   };
+}
+
+/** Openings of at least `minutes` left in the day, earliest first. */
+export function findFreeSlots(input: TimelineInput, minutes: number): FreeSlot[] {
+  const { date, now } = input;
+  const isToday = isSameDay(date, now);
+  if (!isToday && date < now) return [];
+
+  let freeFrom = isToday ? Math.max(roundUp(now.getHours() * 60 + now.getMinutes()), DAY_START) : DAY_START;
+  const slots: FreeSlot[] = [];
+  for (const { start, end } of [...toBusyEntries(input), { start: DAY_END, end: DAY_END }]) {
+    const free = Math.min(start, DAY_END) - freeFrom;
+    if (free >= minutes) slots.push({ start: freeFrom, free });
+    freeFrom = Math.max(freeFrom, roundUp(end));
+  }
+  return slots.slice(0, MAX_SLOTS);
+}
+
+function roundUp(minutes: number): number {
+  return Math.ceil(minutes / 5) * 5;
 }
 
 function withNowAndGaps(busy: BusyEntry[], tasks: TaskViewModel[], date: Date, now: Date): TimelineEntry[] {
@@ -86,7 +117,7 @@ function withNowAndGaps(busy: BusyEntry[], tasks: TaskViewModel[], date: Date, n
       nowPlaced = true;
     }
 
-    const start = Math.ceil(freeFrom / 5) * 5;
+    const start = roundUp(freeFrom);
     const length = item.start - start;
     if (length >= MIN_GAP_MINUTES) {
       const index = candidates.findIndex((t) => (t.duration_minutes ?? DEFAULT_TASK_MINUTES) <= length);

@@ -29,7 +29,7 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - [x] T4. Task time and duration: migration, types, save path (S7). Inline. RED: 10 type errors; GREEN: 201 pass. Two commits (migration, then code). Migration written, NOT applied. Risk: item 1 (schema change) -> covered by T9.
 - [x] T5. Today timeline (S8). Inline. GREEN: 211 pass; rendered light, dark, es, en. Also fixes "Add task" on an empty day, which did nothing. Risk: none.
 - [x] T6. Habits (S10, rest of S2). Inline. GREEN: 221 pass; rendered light and dark. The page now lists every active habit, not only those due today. A reminder switched on without picking a time now saves 08:00 instead of nothing. Risk: none.
-- [ ] T7. New task sheet (S11). Inline.
+- [x] T7. New task sheet (S11). Inline. GREEN: 229 pass; rendered light and dark, all controls at least 44px. A failed save keeps the sheet open with a message. Risk: none.
 - [ ] T8. Focus setup, session and break (S12). Inline.
 - [ ] T9. Independent verification of the whole feature.
 

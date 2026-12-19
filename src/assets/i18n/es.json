@@ -162,7 +162,19 @@
       "subtask_placeholder": "Subtarea...",
       "subtasks": "Subtareas",
       "today": "Hoy",
-      "add_subtask": "Agregar subtarea"
+      "add_subtask": "Agregar subtarea",
+      "what": "Qué tenés pendiente",
+      "duration": "Cuánto dura",
+      "when": "Dónde cabe",
+      "untimed_hint": "Queda en pendientes",
+      "other_time": "Otra hora",
+      "priority": "Prioridad",
+      "more": "Nota o subtareas",
+      "note": "Nota",
+      "complete": "Marcar como hecha",
+      "schedule_at": "Agendar a las {{time}}",
+      "save_error": "No pudimos guardar la tarea. Intentá de nuevo.",
+      "delete_subtask": "Eliminar subtarea"
     },
     "frequency": {
       "repeat": "Repetir",
@@ -233,6 +245,7 @@
     "back": "Volver",
     "retry": "Reintentar",
     "toggle_label": "Activar {{ label }}",
-    "and": "y"
+    "and": "y",
+    "close": "Cerrar"
   }
 }

@@ -1,4 +1,4 @@
-import { buildTimeline, TimelineInput } from './build-timeline';
+import { buildTimeline, findFreeSlots, TimelineInput } from './build-timeline';
 import { TaskViewModel } from '../../../store/tasks.store';
 import { HabitViewModel } from '../../../store/habits.store';
 import { ScheduleEvent } from '../../../core/models/schedule-event.model';
@@ -93,5 +93,28 @@ describe('buildTimeline', () => {
     });
     expect(plan.allDay.map((e) => e.id)).toEqual(['today']);
     expect(plan.entries).toEqual([]);
+  });
+});
+
+describe('findFreeSlots', () => {
+  const slots = (input: Partial<TimelineInput>, minutes: number) =>
+    findFreeSlots({ tasks: [], habits: [], events: [], date: day, now: at(6), ...input }, minutes);
+
+  it('offers the openings where the length fits, up to the end of the day', () => {
+    const found = slots({ now: at(9, 2), tasks: [task('a', '10:00', 60), task('b', '13:00', 30)] }, 60);
+    expect(found).toEqual([
+      { start: 660, free: 120 },
+      { start: 810, free: 510 },
+    ]);
+  });
+
+  it('offers at most three openings', () => {
+    const tasks = ['09:00', '11:00', '13:00', '15:00'].map((t) => task(t, t, 30));
+    expect(slots({ tasks }, 30).length).toBe(3);
+  });
+
+  it('offers nothing on a past day or once the day is over', () => {
+    expect(slots({ now: new Date(2026, 11, 20) }, 30)).toEqual([]);
+    expect(slots({ now: at(21, 50) }, 30)).toEqual([]);
   });
 });

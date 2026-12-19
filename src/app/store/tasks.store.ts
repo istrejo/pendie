@@ -151,7 +151,8 @@ export const TasksStore = signalStore(
           isCreating: false,
         });
       } catch (e) {
-        patchState(store, { isCreating: false, error: String(e) });
+        // Rethrown for the sheet to report; `error` is for a day that failed to load
+        patchState(store, { isCreating: false });
         throw e;
       }
     },
@@ -164,7 +165,8 @@ export const TasksStore = signalStore(
         patchState(store, { tasks: sortTasks([...store.tasks(), task]), isCreating: false });
         return task;
       } catch (e) {
-        patchState(store, { isCreating: false, error: String(e) });
+        // Rethrown for the sheet to report; `error` is for a day that failed to load
+        patchState(store, { isCreating: false });
         throw e;
       }
     },
