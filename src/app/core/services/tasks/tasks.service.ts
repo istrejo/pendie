@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { supabase } from '../../api/supabase.client';
 import { Tables, TablesInsert } from '../../../shared/types/database.types';
 import { AuthStore } from '../../../store/auth.store';
+import { toLocalDateString } from '../../../shared/utils/time.util';
 
 export type Task = Tables<'tasks'> & { subtasks?: Task[] | null };
 
@@ -11,13 +12,6 @@ export type CreateTaskDto = Pick<
 >;
 
 const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
-
-function toLocalDateString(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 @Injectable({ providedIn: 'root' })
 export class TasksService {

@@ -14,6 +14,8 @@ function queryBuilder(result: { data: any; error: any }) {
     delete: () => b,
     eq: () => b,
     order: () => b,
+    gte: () => b,
+    lte: () => b,
     single: () => Promise.resolve(result),
     maybeSingle: () => Promise.resolve(result),
     then: (resolve: any, reject?: any) => Promise.resolve(result).then(resolve, reject),
@@ -216,5 +218,23 @@ describe('HabitsService', () => {
     fromSpy.and.returnValue(queryBuilder({ data: null, error: new Error('update failed') }));
 
     await expectAsync(service.deactivateHabit('habit-1')).toBeRejectedWithError('update failed');
+  });
+
+  it('getWeek groups completions by habit and keeps habits with none', async () => {
+    const other = { ...MOCK_HABIT, id: 'habit-2' };
+    fromSpy.and.callFake((table: string) =>
+      table === 'habits'
+        ? queryBuilder({ data: [MOCK_HABIT, other], error: null })
+        : queryBuilder({ data: [{ habit_id: 'habit-1', completed_date: '2026-12-14' }], error: null }),
+    );
+
+    const week = await service.getWeek(new Date(2026, 11, 14), new Date(2026, 11, 20));
+
+    expect(week.map((h) => [h.id, h.completedDates])).toEqual([['habit-1', ['2026-12-14']], ['habit-2', []]]);
+  });
+
+  it('getWeek rejects instead of showing an empty week when a query fails', async () => {
+    fromSpy.and.returnValue(queryBuilder({ data: null, error: new Error('offline') }));
+    await expectAsync(service.getWeek(new Date(), new Date())).toBeRejectedWithError('offline');
   });
 });

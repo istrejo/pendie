@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SlicePipe } from '@angular/common';
 import {
   ReactiveFormsModule,
@@ -39,7 +40,7 @@ import {
 import { HabitsStore } from '../../../../store/habits.store';
 import {
   CreateHabitDto,
-  HabitWithCompletion,
+  HabitWeek,
 } from '../../../../core/services/habits/habits.service';
 import { HABIT_CATEGORIES, CategoryKey } from '../../habits.constants';
 import {
@@ -74,11 +75,11 @@ export class CreateHabitModalComponent {
   private modalCtrl = inject(ModalController);
   private habitsStore = inject(HabitsStore);
 
-  private _habitToEdit = signal<HabitWithCompletion | null>(null);
+  private _habitToEdit = signal<HabitWeek | null>(null);
   isEditMode = computed(() => !!this._habitToEdit());
 
   // ModalController sets componentProps directly as properties (bypasses Angular input binding)
-  set habitToEdit(value: HabitWithCompletion | null) {
+  set habitToEdit(value: HabitWeek | null) {
     this._habitToEdit.set(value ?? null);
   }
 
@@ -108,14 +109,19 @@ export class CreateHabitModalComponent {
       notificationsOutline,
     });
 
+    // The hint shows 08:00; without this the reminder was saved empty
+    this.form.controls.reminderOn.valueChanges.pipe(takeUntilDestroyed()).subscribe((on) => {
+      if (on && !this.form.controls.scheduledTime.value) this.form.controls.scheduledTime.setValue('08:00');
+    });
+
     effect(() => {
       const habit = this._habitToEdit();
       if (!habit) return;
       this.form.patchValue({
         title: habit.title ?? '',
         category: (habit.color as CategoryKey) ?? 'health',
+        scheduledTime: habit.scheduled_time?.slice(0, 5) ?? null,
         reminderOn: !!habit.scheduled_time,
-        scheduledTime: habit.scheduled_time ?? null,
       });
       this.recurrenceDays.set(habit.recurrence_days ?? ALL_DAYS);
     });

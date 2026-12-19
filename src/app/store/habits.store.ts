@@ -1,13 +1,17 @@
 import { inject, computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { HabitsService, HabitWithCompletion, CreateHabitDto, WeekDay } from '../core/services/habits/habits.service';
+import { HabitsService, HabitWithCompletion, CreateHabitDto, HabitWeek } from '../core/services/habits/habits.service';
+import { addDays, startOfWeek, toLocalDateString } from '../shared/utils/time.util';
 
 export type HabitViewModel = HabitWithCompletion;
 
 interface HabitsState {
   habits: HabitWithCompletion[];
   selectedDate: Date;
-  weeklyProgress: WeekDay[];
+  /** All active habits with this week's completions; `habits` only holds those due on `selectedDate`. */
+  week: HabitWeek[];
+  isWeekLoading: boolean;
+  weekError: string | null;
   isLoading: boolean;
   error: string | null;
 }
@@ -15,7 +19,9 @@ interface HabitsState {
 const initialState: HabitsState = {
   habits: [],
   selectedDate: new Date(),
-  weeklyProgress: [],
+  week: [],
+  isWeekLoading: false,
+  weekError: null,
   isLoading: false,
   error: null,
 };
@@ -25,13 +31,6 @@ export const HabitsStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
     todayHabits: computed<HabitViewModel[]>(() => store.habits()),
-    weeklyAvg: computed<number>(() => {
-      const progress = store.weeklyProgress();
-      if (!progress.length) return 0;
-      const filled = progress.filter(d => d.pct > 0);
-      if (!filled.length) return 0;
-      return Math.round(filled.reduce((sum, d) => sum + d.pct, 0) / filled.length);
-    }),
   })),
   withMethods((store, habitsService = inject(HabitsService)) => ({
     async loadHabitsForDate(date: Date): Promise<void> {
@@ -49,20 +48,32 @@ export const HabitsStore = signalStore(
       }
     },
 
-    async loadWeeklyProgress(): Promise<void> {
-      const today = new Date();
-      // Start from Monday of current week
-      const day = today.getDay(); // 0=Sun, 1=Mon...
-      const diff = day === 0 ? -6 : 1 - day;
-      const monday = new Date(today);
-      monday.setDate(today.getDate() + diff);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
+    async loadWeek(): Promise<void> {
+      const monday = startOfWeek(new Date());
+      patchState(store, { isWeekLoading: true, weekError: null });
       try {
-        const weeklyProgress = await habitsService.getWeeklyProgress(monday, sunday);
-        patchState(store, { weeklyProgress });
+        patchState(store, { week: await habitsService.getWeek(monday, addDays(monday, 6)), isWeekLoading: false });
+      } catch (e) {
+        patchState(store, { weekError: String(e), isWeekLoading: false });
+      }
+    },
+
+    async toggleToday(habitId: string): Promise<void> {
+      const now = new Date();
+      const today = toLocalDateString(now);
+      const flip = () =>
+        patchState(store, {
+          week: store.week().map((h) => {
+            if (h.id !== habitId) return h;
+            const others = h.completedDates.filter((d) => d !== today);
+            return { ...h, completedDates: others.length < h.completedDates.length ? others : [...others, today] };
+          }),
+        });
+      flip();
+      try {
+        await habitsService.toggleCompletion(habitId, now);
       } catch {
-        // non-critical, swallow
+        flip();
       }
     },
 
@@ -83,44 +94,47 @@ export const HabitsStore = signalStore(
 
     async createHabit(dto: CreateHabitDto): Promise<void> {
       const habit = await habitsService.createHabit(dto);
-      patchState(store, { habits: [...store.habits(), { ...habit, completed: false, logId: null }] });
+      patchState(store, {
+        habits: [...store.habits(), { ...habit, completed: false, logId: null }],
+        week: [...store.week(), { ...habit, completedDates: [] }],
+      });
     },
 
     async deleteHabit(id: string): Promise<void> {
-      const snapshot = store.habits();
-      patchState(store, { habits: snapshot.filter(h => h.id !== id) });
+      const snapshot = { habits: store.habits(), week: store.week() };
+      patchState(store, {
+        habits: snapshot.habits.filter((h) => h.id !== id),
+        week: snapshot.week.filter((h) => h.id !== id),
+      });
       try {
         await habitsService.deactivateHabit(id);
       } catch {
-        patchState(store, { habits: snapshot });
+        patchState(store, snapshot);
       }
     },
 
     async updateHabit(id: string, updates: CreateHabitDto): Promise<void> {
-      const snapshot = store.habits();
-      patchState(store, {
-        habits: snapshot.map(h => h.id === id ? { ...h, ...updates } : h),
-      });
-      try {
-        const updated = await habitsService.updateHabit(id, updates);
+      const snapshot = { habits: store.habits(), week: store.week() };
+      const apply = (changes: Partial<HabitWeek>) =>
         patchState(store, {
-          habits: store.habits().map(h =>
-            h.id === id ? { ...updated, completed: h.completed, logId: h.logId } : h
-          ),
+          habits: store.habits().map((h) => (h.id === id ? { ...h, ...changes } : h)),
+          week: store.week().map((h) => (h.id === id ? { ...h, ...changes } : h)),
         });
+      apply(updates);
+      try {
+        apply(await habitsService.updateHabit(id, updates));
       } catch {
-        patchState(store, { habits: snapshot });
+        patchState(store, snapshot);
       }
     },
 
-    async reorderHabits(reordered: HabitWithCompletion[]): Promise<void> {
-      const snapshot = store.habits();
-      patchState(store, { habits: reordered });
+    async reorderHabits(reordered: HabitWeek[]): Promise<void> {
+      const snapshot = store.week();
+      patchState(store, { week: reordered });
       try {
-        const updates = reordered.map((h, i) => ({ id: h.id, position: i + 1 }));
-        await habitsService.reorderHabits(updates);
+        await habitsService.reorderHabits(reordered.map((h, i) => ({ id: h.id, position: i + 1 })));
       } catch {
-        patchState(store, { habits: snapshot });
+        patchState(store, { week: snapshot });
       }
     },
   }))

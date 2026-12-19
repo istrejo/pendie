@@ -28,7 +28,7 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - [x] T3. Tab bar, headers, Settings with Google Calendar (S5, S6, S9). Inline. Same commit as T2: both edit the same files. GREEN: 198 pass. Risk: none.
 - [x] T4. Task time and duration: migration, types, save path (S7). Inline. RED: 10 type errors; GREEN: 201 pass. Two commits (migration, then code). Migration written, NOT applied. Risk: item 1 (schema change) -> covered by T9.
 - [x] T5. Today timeline (S8). Inline. GREEN: 211 pass; rendered light, dark, es, en. Also fixes "Add task" on an empty day, which did nothing. Risk: none.
-- [ ] T6. Habits (S10). Inline.
+- [x] T6. Habits (S10, rest of S2). Inline. GREEN: 221 pass; rendered light and dark. The page now lists every active habit, not only those due today. A reminder switched on without picking a time now saves 08:00 instead of nothing. Risk: none.
 - [ ] T7. New task sheet (S11). Inline.
 - [ ] T8. Focus setup, session and break (S12). Inline.
 - [ ] T9. Independent verification of the whole feature.

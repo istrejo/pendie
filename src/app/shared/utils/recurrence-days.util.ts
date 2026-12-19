@@ -27,11 +27,3 @@ export function toggleDay(current: number | null, bit: number): number {
 export function isDaySelected(current: number | null | undefined, bit: number): boolean {
   return ((current ?? 0) & bit) !== 0;
 }
-
-export function getRecurrenceLabel(recurrenceDays: number | null | undefined): string {
-  const days = recurrenceDays ?? ALL_DAYS;
-  const bitCount = days.toString(2).split('1').length - 1;
-  if (bitCount === 7) return 'habits.recurrence.daily';
-  if (bitCount === 1) return 'habits.recurrence.weekly';
-  return 'habits.recurrence.custom';
-}

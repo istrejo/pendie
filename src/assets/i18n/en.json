@@ -102,9 +102,8 @@
   },
   "habits": {
     "title": "Habits",
-    "my_habits": "My Habits",
     "loading": "Loading habits...",
-    "empty": "No habits yet. Tap <strong>+</strong> to add your first one.",
+    "empty": "No habits yet. Add your first one.",
     "categories": {
       "health": "Health",
       "work": "Work",
@@ -129,18 +128,17 @@
       "create": "Create Habit"
     },
     "card": {
-      "mark_incomplete": "Mark incomplete",
-      "mark_complete": "Mark complete"
+      "mark_today": "Mark today",
+      "done_today": "Done today"
     },
     "recurrence": {
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "custom": "Custom"
+      "daily": "Every day"
     },
-    "weekly_progress": {
-      "title": "Weekly Progress",
-      "avg_suffix": "% Avg"
-    }
+    "week": {
+      "summary": "This week: {{done}} of {{total}} stops done"
+    },
+    "load_error": "We couldn't load your habits. Check your connection.",
+    "delete": "Delete habit"
   },
   "today": {
     "pick_date": "Choose another date",

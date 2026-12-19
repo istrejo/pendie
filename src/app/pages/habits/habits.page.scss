@@ -1,24 +1,62 @@
 .page-content {
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --padding-top: 16px;
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --padding-top: 12px;
   --padding-bottom: 32px;
 }
 
-.section {
-  margin-bottom: 24px;
+.summary {
+  margin: -6px 0 0;
+  color: var(--color-on-header-variant);
 }
 
-.section-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-on-surface);
-  margin: 0 0 12px;
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  // Lines up with the stops inside each card
+  padding: 0 14px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--color-on-surface-variant);
+
+  span {
+    justify-self: center;
+    min-width: 30px;
+    padding: 4px 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .today {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+.load-error {
+  margin-bottom: 16px;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+
+  p {
+    margin: 0 0 var(--spacing-sm);
+  }
+
+  ion-button {
+    --color: currentColor;
+    --border-color: currentColor;
+    margin: 0;
+  }
 }
 
 .habit-list {
   --background: transparent;
   --ion-item-border-color: transparent;
+  padding: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -31,14 +69,14 @@
 .cdk-drag-placeholder {
   background: var(--color-surface-container-low);
   border: 1px dashed var(--color-outline-variant);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   opacity: 0.5;
   min-height: 76px;
 }
 
 .cdk-drag-preview {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   opacity: 0.9;
 }
 
@@ -47,7 +85,7 @@
 }
 
 ion-item-sliding {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -64,18 +102,18 @@ ion-item-sliding {
 }
 
 ion-item-options {
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   overflow: hidden;
 }
 
-.empty-state,
-.loading-state {
+.empty-state {
   padding: 32px 16px;
   text-align: center;
 }
 
 .state-text {
-  font-size: 15px;
+  font-size: 1rem;
+  text-align: center;
   color: var(--color-on-surface-variant);
-  margin: 0;
+  margin: 0 0 16px;
 }

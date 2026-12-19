@@ -7,10 +7,3 @@ export const HABIT_CATEGORIES = [
 ] as const;
 
 export type CategoryKey = typeof HABIT_CATEGORIES[number]['key'];
-export const DEFAULT_HABIT_ICON = 'repeat-outline';
-
-export function getCategoryIcon(colorKey: string | null): string {
-  const cat = HABIT_CATEGORIES.find(c => c.key === colorKey);
-  return cat?.icon ?? DEFAULT_HABIT_ICON;
-}
-

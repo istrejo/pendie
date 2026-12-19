@@ -5,57 +5,66 @@
     { id: 'settings', icon: 'options-outline', label: ('settings.title' | translate) },
   ]"
   (action)="onHeaderAction($event)"
-></app-header>
+>
+  @if (summary().total) {
+    <p class="summary">{{ 'habits.week.summary' | translate: summary() }}</p>
+  }
+</app-header>
 
 <ion-content class="page-content">
-  <!-- Weekly Progress -->
-  <section class="section">
-    <app-weekly-progress-chart
-      [progress]="habitsStore.weeklyProgress()"
-      [avg]="habitsStore.weeklyAvg()"
-    ></app-weekly-progress-chart>
-  </section>
-
-  <!-- Habit List -->
-  <section class="section">
-    <h2 class="section-title">{{ 'habits.my_habits' | translate }}</h2>
-
-    @if (habitsStore.isLoading()) {
-    <div class="loading-state">
-      <p class="state-text">{{ 'habits.loading' | translate }}</p>
+  @if (habitsStore.weekError()) {
+    <div class="load-error" role="alert">
+      <p>{{ 'habits.load_error' | translate }}</p>
+      <ion-button fill="outline" (click)="habitsStore.loadWeek()">{{ 'common.retry' | translate }}</ion-button>
     </div>
-    } @else {
+  }
+
+  @if (habitsStore.week().length) {
+    <div class="weekdays" aria-hidden="true">
+      @for (day of weekdays(); track $index) {
+        <span [class.today]="day.today">{{ day.letter }}</span>
+      }
+    </div>
+
     <ion-list
       class="habit-list"
       [class.is-dragging]="isDragging()"
       cdkDropList
-      (cdkDropListDropped)="onDrop($event)">
-      @for (habit of habitsStore.todayHabits(); track habit.id) {
-      <ion-item-sliding
-        cdkDrag
-        [cdkDragStartDelay]="{touch: 400, mouse: 0}"
-        (cdkDragStarted)="onDragStart()"
-        (cdkDragEnded)="onDragEnd()">
-        <ion-item lines="none" class="habit-item">
-          <app-habit-card
-            [habit]="habit"
-            (checked)="onToggleHabit(habit.id)"
-            (edit)="onEditHabit(habit)"
-          ></app-habit-card>
-        </ion-item>
-        <ion-item-options side="end">
-          <ion-item-option color="danger" (click)="onDeleteHabit(habit.id)">
-            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-          </ion-item-option>
-        </ion-item-options>
-      </ion-item-sliding>
-      } @empty {
-      <div class="empty-state">
-        <p class="state-text" [innerHTML]="'habits.empty' | translate">
-        </p>
-      </div>
+      (cdkDropListDropped)="onDrop($event)"
+    >
+      @for (habit of habitsStore.week(); track habit.id) {
+        <ion-item-sliding
+          cdkDrag
+          [cdkDragStartDelay]="{ touch: 400, mouse: 0 }"
+          (cdkDragStarted)="onDragStart()"
+          (cdkDragEnded)="onDragEnd()"
+        >
+          <ion-item lines="none" class="habit-item">
+            <app-habit-card
+              [habit]="habit"
+              [today]="today()"
+              (checked)="habitsStore.toggleToday(habit.id)"
+              (edit)="openCreateModal(habit)"
+            />
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option
+              color="danger"
+              [attr.aria-label]="'habits.delete' | translate"
+              (click)="onDeleteHabit(habit.id)"
+            >
+              <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
       }
     </ion-list>
-    }
-  </section>
+  } @else if (habitsStore.isWeekLoading()) {
+    <p class="state-text">{{ 'habits.loading' | translate }}</p>
+  } @else if (!habitsStore.weekError()) {
+    <div class="empty-state">
+      <p class="state-text">{{ 'habits.empty' | translate }}</p>
+      <ion-button (click)="openCreateModal()">{{ 'habits.create_modal.title_new' | translate }}</ion-button>
+    </div>
+  }
 </ion-content>
