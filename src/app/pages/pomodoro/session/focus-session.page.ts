@@ -71,12 +71,8 @@ export class FocusSessionPage {
   }
 
   finish(): void {
-    const focus = this.store.focusTask();
-    const task = focus && this.tasksStore.todayTasks().find((t) => t.id === focus.id);
-    if (task && !task.is_completed) {
-      void this.tasksStore.toggleTaskCompletion(task.id);
-      if (task.subtasks?.length) void this.tasksStore.setAllSubtasksCompletion(task.id, true);
-    }
+    const task = this.store.focusTask();
+    if (task) void this.tasksStore.completeTask(task.id, task.subtaskIds);
     this.store.endSession();
     this.minimize();
   }

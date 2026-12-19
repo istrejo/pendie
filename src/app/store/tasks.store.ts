@@ -91,6 +91,29 @@ export const TasksStore = signalStore(
       }
     },
 
+    /** Also works when the loaded day no longer holds the task, e.g. a focus session that crossed midnight. */
+    async completeTask(id: string, subtaskIds: string[]): Promise<void> {
+      const task = store.tasks().find((t) => t.id === id);
+      const pending = task
+        ? [task, ...(task.subtasks ?? [])].filter((t) => !t.is_completed).map((t) => t.id)
+        : [id, ...subtaskIds];
+      const replace = (next: Task): void =>
+        patchState(store, { tasks: store.tasks().map((t) => (t.id === id ? next : t)) });
+
+      if (task) {
+        replace({
+          ...task,
+          is_completed: true,
+          subtasks: task.subtasks?.map((s) => ({ ...s, is_completed: true })),
+        });
+      }
+      try {
+        await Promise.all(pending.map((taskId) => tasksService.toggleCompletion(taskId, false)));
+      } catch {
+        if (task) replace(task);
+      }
+    },
+
     async toggleSubtaskCompletion(parentId: string, subtaskId: string, currentState: boolean): Promise<void> {
       patchState(store, {
         tasks: store.tasks().map((t) =>

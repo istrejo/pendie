@@ -79,7 +79,9 @@ export class PomodoroPage {
 
   start(): void {
     const task = this.selectedTask();
-    this.store.setFocusTask(task && { id: task.id, title: task.title });
+    this.store.setFocusTask(
+      task && { id: task.id, title: task.title, subtaskIds: (task.subtasks ?? []).map((s) => s.id) },
+    );
     this.store.startTimer();
     this.openSession();
   }

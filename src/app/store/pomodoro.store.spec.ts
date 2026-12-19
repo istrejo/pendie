@@ -361,7 +361,7 @@ describe('PomodoroStore — wall-clock timer', () => {
   }));
 
   it('keeps the focus task through a break and drops it when the session ends', fakeAsync(() => {
-    store.setFocusTask({ id: 't', title: 'Write' });
+    store.setFocusTask({ id: 't', title: 'Write', subtaskIds: [] });
     store.startTimer();
     store.skipSession();
     expect(store.focusTask()?.id).toBe('t');

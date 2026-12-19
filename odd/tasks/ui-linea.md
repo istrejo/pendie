@@ -31,7 +31,7 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - [x] T6. Habits (S10, rest of S2). Inline. GREEN: 221 pass; rendered light and dark. The page now lists every active habit, not only those due today. A reminder switched on without picking a time now saves 08:00 instead of nothing. Risk: none.
 - [x] T7. New task sheet (S11). Inline. GREEN: 229 pass; rendered light and dark, all controls at least 44px. A failed save keeps the sheet open with a message. Risk: none.
 - [x] T8. Focus setup, session and break (S12). Inline. GREEN: 235 pass; production build passes; rendered light, dark and 320px. `/focus` without a session redirects to the Focus tab. Risk: none.
-- [ ] T9. Independent verification of the whole feature.
+- [x] T9. Independent verification of the whole feature (baseline `3c74c66`). No blockers. Fixed one advisory: "Task done" skipped the task when the loaded day no longer held it. RED: 2 missing-member failures. Risk: none.
 
 ## Log
 
@@ -39,3 +39,5 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - L2 (user): "me gusta tu recoemndacion pero el tabs debe ser el de c, me gusta bastante"; then "crea la propeusta final".
 - L3 (user, on removing Monochrome and starting the implementation): "si quitalo".
 - L4 (finding): `get_tasks_for_date` returns JSON and its SQL is not in this repo. Before applying the migration, confirm it returns the new columns.
+- L5 (finding, T9): not exercised: the migration SQL, device tests. Open: the Today page keeps the previous day after midnight until a day is picked.
+- L6 (user, on the native review): "si, corre el review cuando termine el verificador".

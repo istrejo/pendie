@@ -11,7 +11,7 @@ import { provideTranslateTesting } from '../../../shared/testing/provide-transla
 describe('FocusSessionPage', () => {
   let fixture: ComponentFixture<FocusSessionPage>;
   let store: InstanceType<typeof PomodoroStore>;
-  let toggleTask: jasmine.Spy;
+  let completeTask: jasmine.Spy;
   let navigate: jasmine.Spy;
   const habits = signal<HabitViewModel[]>([]);
 
@@ -23,7 +23,7 @@ describe('FocusSessionPage', () => {
   }
 
   beforeEach(() => {
-    toggleTask = jasmine.createSpy('toggleTaskCompletion').and.resolveTo();
+    completeTask = jasmine.createSpy('completeTask').and.resolveTo();
     habits.set([
       { id: 'done', title: 'Meditate', completed: true } as HabitViewModel,
       { id: 'water', title: 'Drink water', completed: false } as HabitViewModel,
@@ -39,7 +39,7 @@ describe('FocusSessionPage', () => {
         },
         {
           provide: TasksStore,
-          useValue: { todayTasks: signal([{ id: 't', title: 'Write', is_completed: false }]), toggleTaskCompletion: toggleTask },
+          useValue: { completeTask },
         },
         {
           provide: HabitsStore,
@@ -54,7 +54,7 @@ describe('FocusSessionPage', () => {
     });
     store = TestBed.inject(PomodoroStore);
     navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    store.setFocusTask({ id: 't', title: 'Write' });
+    store.setFocusTask({ id: 't', title: 'Write', subtaskIds: ['s'] });
     store.startTimer();
     fixture = TestBed.createComponent(FocusSessionPage);
   });
@@ -65,7 +65,7 @@ describe('FocusSessionPage', () => {
     const el = await settle();
     expect(el.querySelector('h1')!.textContent).toContain('Write');
     el.querySelector<HTMLButtonElement>('.secondary .text-btn')!.click();
-    expect(toggleTask).toHaveBeenCalledOnceWith('t');
+    expect(completeTask).toHaveBeenCalledOnceWith('t', ['s']);
     expect(store.isActive()).toBeFalse();
     expect(navigate).toHaveBeenCalledWith(['/tabs/pomodoro']);
   });

@@ -24,6 +24,7 @@ const DEFAULT_SETTINGS: PomodoroSettings = {
 export interface FocusTask {
   id: string;
   title: string;
+  subtaskIds: string[];
 }
 
 export type SessionType = 'focus' | 'shortBreak' | 'longBreak';
