@@ -1,7 +1,10 @@
 <button
+  type="button"
+  role="checkbox"
+  [attr.aria-checked]="habit().completed"
   class="habit-chip"
   [class.completed]="habit().completed"
   (click)="onToggle()">
-  <ion-icon [name]="icon()"></ion-icon>
+  <ion-icon [name]="icon()" aria-hidden="true"></ion-icon>
   <span class="chip-label">{{ habit().title }}</span>
 </button>

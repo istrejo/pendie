@@ -2,14 +2,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-outline-variant);
-  background: var(--color-surface);
+  min-height: var(--touch-target);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ion-color-primary);
+  background: transparent;
   color: var(--color-on-surface);
   cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+  text-align: left;
   transition: transform 150ms ease;
 
   &:active {
@@ -23,8 +23,8 @@
   }
 
   .chip-label {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
     color: inherit;
   }
 }

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -9,7 +10,7 @@ import {
   IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AlertController, ModalController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular';
 import {
   CdkDropList,
   CdkDrag,
@@ -20,7 +21,6 @@ import { addIcons } from 'ionicons';
 import { addOutline, trashOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
 import { TaskCardComponent } from '../task-card/task-card.component';
-import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet.component';
 import { TasksSectionService } from './services/tasks-section.service';
 
 @Component({
@@ -39,9 +39,11 @@ import { TasksSectionService } from './services/tasks-section.service';
 export class TasksSectionComponent {
   store = inject(TasksStore);
   private sectionService = inject(TasksSectionService);
-  private modal = inject(ModalController);
   private alert = inject(AlertController);
   private translateSvc = inject(TranslateService);
+
+  /** Tasks with a time live in the timeline; only the rest can be reordered by hand. */
+  tasks = computed(() => this.store.todayTasks().filter((t) => !t.scheduled_time));
 
   isDragging = signal(false);
   readonly skeletonItems = [1, 2, 3];
@@ -60,10 +62,7 @@ export class TasksSectionComponent {
 
   onEdit(id: string): void {
     const task = this.store.todayTasks().find((t) => t.id === id);
-    if (task) {
-      this.store.setEditingTask(task);
-      this.openSheet();
-    }
+    if (task) void this.sectionService.openSheet({ task });
   }
 
   async onDelete(id: string): Promise<void> {
@@ -92,23 +91,13 @@ export class TasksSectionComponent {
 
   onDrop(event: CdkDragDrop<TaskViewModel[]>): void {
     if (event.previousIndex === event.currentIndex) return;
-    const tasks = [...this.store.todayTasks()];
+    const tasks = [...this.tasks()];
     moveItemInArray(tasks, event.previousIndex, event.currentIndex);
-    this.store.reorderTasks(tasks);
+    const timed = this.store.todayTasks().filter((t) => t.scheduled_time);
+    this.store.reorderTasks([...tasks, ...timed]);
   }
 
-  async openSheet(): Promise<void> {
-    const currentOrder = this.store.todayTasks().map((t) => t.id);
-    const modal = await this.modal.create({
-      component: CreateTaskSheetComponent,
-      initialBreakpoint: 1,
-      breakpoints: [0, 1],
-      handle: true,
-      cssClass: 'create-task-sheet-modal',
-    });
-    await modal.present();
-    await modal.onWillDismiss();
-    this.store.setEditingTask(null);
-    await this.sectionService.afterSheetDismiss(currentOrder);
+  openSheet(): Promise<void> {
+    return this.sectionService.openSheet();
   }
 }

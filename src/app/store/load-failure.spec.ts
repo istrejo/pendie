@@ -43,4 +43,22 @@ describe('day load failures', () => {
     expect(store.todayHabits()).toEqual([]);
     expect(store.error()).toContain('offline');
   });
+
+  it('tasks: ignores a slow answer for a day the user already left', async () => {
+    const svc = jasmine.createSpyObj('TasksService', ['getTasksForDate']);
+    TestBed.configureTestingModule({ providers: [{ provide: TasksService, useValue: svc }] });
+    const store = TestBed.inject(TasksStore);
+
+    let answerMonday!: (tasks: unknown[]) => void;
+    svc.getTasksForDate.and.returnValues(
+      new Promise((resolve) => (answerMonday = resolve)),
+      Promise.resolve([{ id: 'tuesday' }]),
+    );
+    const slow = store.loadTasksForDate(monday);
+    await store.loadTasksForDate(tuesday);
+    answerMonday([{ id: 'monday' }]);
+    await slow;
+
+    expect(store.todayTasks().map((t) => t.id)).toEqual(['tuesday']);
+  });
 });

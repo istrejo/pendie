@@ -1,44 +1,46 @@
 <div class="task-card" [class.completed]="task().is_completed">
+  <app-progress-ring [progress]="progress()" [label]="task().title" (clicked)="onToggle()" />
 
-  <app-progress-ring [progress]="progress()" (clicked)="onToggle()" />
-
-  <div class="task-body" (click)="onSelect()">
-    <span class="task-title" [class.strikethrough]="task().is_completed">
-      {{ task().title }}
-    </span>
+  <button type="button" class="task-body" (click)="onSelect()">
+    <span class="task-title" [class.strikethrough]="task().is_completed">{{ task().title }}</span>
     @if (task().description) {
       <span class="task-description">{{ task().description }}</span>
     }
-    <div class="task-meta">
-      @if (task().priority === 'high') {
-        <span class="priority-badge">{{ 'today.high_priority' | translate }}</span>
-      }
-      @if (task().tag) {
-        <span class="task-tag">
-          <ion-icon name="pricetag-outline"></ion-icon>
-          {{ task().tag }}
-        </span>
-      }
-    </div>
-  </div>
+    @if (task().tag) {
+      <span class="task-tag">
+        <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+        {{ task().tag }}
+      </span>
+    }
+  </button>
+
+  @if (task().priority === 'high' && !task().is_completed) {
+    <span class="priority-badge">
+      <span aria-hidden="true">{{ 'today.priority.high' | translate }}</span>
+      <span class="sr-only">{{ 'today.high_priority' | translate }}</span>
+    </span>
+  }
 
   @if (hasSubtasks()) {
     <ul class="subtask-list">
       @for (sub of subtasks(); track sub.id) {
-        <li class="subtask-row">
+        <li>
           <button
-            class="subtask-check"
-            [class.subtask-check--done]="sub.is_completed"
+            class="subtask"
             type="button"
-            (click)="onSubtaskToggle(sub.id, sub.is_completed)">
-            @if (sub.is_completed) {
-              <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
-            }
+            role="checkbox"
+            [attr.aria-checked]="sub.is_completed"
+            (click)="onSubtaskToggle(sub.id, sub.is_completed)"
+          >
+            <span class="subtask-check" [class.subtask-check--done]="sub.is_completed">
+              @if (sub.is_completed) {
+                <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+              }
+            </span>
+            <span class="subtask-title" [class.strikethrough]="sub.is_completed">{{ sub.title }}</span>
           </button>
-          <span [class.strikethrough]="sub.is_completed">{{ sub.title }}</span>
         </li>
       }
     </ul>
   }
-
 </div>

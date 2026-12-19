@@ -1,51 +1,52 @@
 <app-header
-  title="Pendie"
+  [title]="locale.dayTitle(selectedDate())"
   [titleHint]="'today.pick_date' | translate"
   [actions]="headerActions()"
   (titleClick)="openDatePicker($event)"
   (action)="onHeaderAction($event)"
-/>
+>
+  <app-week-strip [(selectedDate)]="selectedDate" />
+</app-header>
 
-<ion-content [fullscreen]="true" class="today-content">
+<ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="content-wrapper">
-    <app-date-slider [(selectedDate)]="selectedDate" />
-
+  <div class="content">
     @if (hasLoadError()) {
-    <div class="load-error" role="alert">
-      <p>{{ 'today.load_error' | translate }}</p>
-      <ion-button fill="outline" (click)="retry()">{{ 'common.retry' | translate }}</ion-button>
-    </div>
+      <div class="load-error" role="alert">
+        <p>{{ 'today.load_error' | translate }}</p>
+        <ion-button fill="outline" (click)="retry()">{{ 'common.retry' | translate }}</ion-button>
+      </div>
     }
 
     @if (isEmptyState()) {
-    <app-today-empty-state
-      [isPast]="isPastDate()"
-      (addTask)="taskSection()?.openSheet()"
-      (browseHabits)="goToHabits()"
-      (backToToday)="resetToToday()"
-    />
+      <app-today-empty-state
+        [isPast]="isPastDate()"
+        (addTask)="taskActions.openSheet()"
+        (browseHabits)="goToHabits()"
+        (backToToday)="resetToToday()"
+      />
     } @else {
-    <app-collapsible-section
-      [title]="'today.tasks' | translate"
-      icon="checkbox-outline"
-      iconColor="primary"
-    >
-      <app-tasks-section />
-    </app-collapsible-section>
+      @if (!isFirstLoad()) {
+        <app-day-timeline
+          [plan]="plan()"
+          (taskToggled)="taskActions.handleTaskToggle($event)"
+          (taskSelected)="taskActions.openSheet({ task: $event })"
+          (habitToggled)="onHabitToggled($event)"
+          (meetOpened)="openMeet($event)"
+          (gapSelected)="onGapSelected($event)"
+        />
+      }
 
-    <app-collapsible-section
-      [title]="'today.habits' | translate"
-      icon="leaf-outline"
-      iconColor="secondary"
-    >
-      <app-habits-section />
-    </app-collapsible-section>
+      @if (isFirstLoad() || hasUntimed()) {
+        <section class="untimed" aria-labelledby="untimed-title">
+          <h2 id="untimed-title">{{ 'today.timeline.untimed' | translate }}</h2>
+          <app-tasks-section />
+          <app-habits-section [habits]="plan().untimedHabits" />
+        </section>
+      }
     }
   </div>
 </ion-content>
-
-<!-- <app-pomodoro-timer-pill /> -->

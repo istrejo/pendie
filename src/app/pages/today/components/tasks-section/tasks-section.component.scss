@@ -5,7 +5,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 ion-item-sliding {
@@ -30,17 +30,6 @@ ion-item-options {
   overflow: hidden;
 }
 
-ion-button.add-task-btn {
-  --border-style: dashed;
-  --border-color: var(--color-outline-variant);
-  --border-radius: var(--radius-md);
-  --background: none;
-  --background-hover: var(--color-surface-container-low);
-  --color: var(--color-on-surface-variant);
-  font-size: 14px;
-  margin: var(--spacing-sm) 0 0;
-}
-
 .tasks-list.is-dragging {
   overflow: hidden;
 }
@@ -48,13 +37,13 @@ ion-button.add-task-btn {
 .cdk-drag-placeholder {
   background: var(--color-surface-container-low);
   border: 1px dashed var(--color-outline-variant);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   opacity: 0.5;
 }
 
 .cdk-drag-preview {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   opacity: 0.9;
 }
 

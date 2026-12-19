@@ -53,6 +53,10 @@ export class CreateTaskSheetComponent implements OnInit {
   private subtaskInputs = viewChildren<ElementRef<HTMLInputElement>>('subtaskInput');
   private alreadySaved = false;
 
+  /** Set through ModalController componentProps. */
+  prefillDate: string | null = null;
+  prefillTime: string | null = null;
+
   protected readonly today = format(new Date(), 'YYYY-MM-DD');
   protected readonly DAYS: DayConfig[] = DAY_CONFIG;
 
@@ -65,6 +69,8 @@ export class CreateTaskSheetComponent implements OnInit {
     priority: new FormControl<'high' | 'medium' | 'low'>('medium', { nonNullable: true }),
     tag: new FormControl('', { nonNullable: true }),
     is_completed: new FormControl(false, { nonNullable: true }),
+    scheduled_time: new FormControl<string | null>(null),
+    duration_minutes: new FormControl<number | null>(null),
     subtasks: new FormArray<SubtaskGroup>([]),
   });
 
@@ -102,11 +108,17 @@ export class CreateTaskSheetComponent implements OnInit {
         priority: (t.priority as 'high' | 'medium' | 'low') ?? 'medium',
         tag: t.tag ?? '',
         is_completed: t.is_completed,
+        scheduled_time: this.prefillTime ?? t.scheduled_time?.slice(0, 5) ?? null,
+        duration_minutes: t.duration_minutes ?? null,
       });
       for (const sub of t.subtasks ?? []) {
         this.subtasks.push(this.makeSubtaskGroup(sub.id, sub.title, sub.is_completed));
       }
-      this.form.markAsPristine();
+      // A time chosen in the timeline is a change the user still has to save
+      if (this.prefillTime) this.form.markAsDirty();
+      else this.form.markAsPristine();
+    } else {
+      this.form.patchValue({ due_date: this.prefillDate ?? this.today, scheduled_time: this.prefillTime });
     }
   }
 

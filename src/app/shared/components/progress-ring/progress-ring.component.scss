@@ -1,14 +1,25 @@
-.progress-ring {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
+.ring-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
   cursor: pointer;
-  margin-top: 2px;
+}
+
+.progress-ring {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   overflow: visible;
 
   .track {
     fill: none;
-    stroke: var(--color-outline-variant);
+    stroke: var(--color-outline);
     stroke-width: 2.5;
   }
 
@@ -26,8 +37,8 @@
 
   .check-mark {
     fill: none;
-    stroke: var(--ion-color-primary);
-    stroke-width: 2.5;
+    stroke: var(--ion-color-primary-contrast);
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0;
@@ -40,6 +51,10 @@
   }
 
   &.all-complete {
+    .track {
+      fill: var(--ion-color-primary);
+    }
+
     animation: ring-pulse 400ms ease 280ms both;
   }
 }

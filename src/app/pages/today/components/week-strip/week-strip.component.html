@@ -1,0 +1,17 @@
+<div class="week">
+  @for (day of days(); track day.date.getTime()) {
+    <button
+      type="button"
+      class="day"
+      [class.selected]="day.selected"
+      [class.today]="day.today"
+      [attr.aria-label]="day.label"
+      [attr.aria-pressed]="day.selected"
+      [attr.aria-current]="day.today ? 'date' : null"
+      (click)="selectedDate.set(day.date)"
+    >
+      <span class="weekday">{{ day.weekday }}</span>
+      <span class="number">{{ day.number }}</span>
+    </button>
+  }
+</div>

@@ -10,14 +10,12 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 export class ProgressRingComponent {
   /** Value from 0 to 1 */
   progress = input<number>(0);
+  /** Accessible name of the checkbox. */
+  label = input.required<string>();
   clicked = output<void>();
 
   private readonly circumference = 2 * Math.PI * 14;
 
   offset = computed(() => this.circumference * (1 - Math.min(1, Math.max(0, this.progress()))));
   isComplete = computed(() => this.progress() >= 1);
-
-  onClick(): void {
-    this.clicked.emit();
-  }
 }

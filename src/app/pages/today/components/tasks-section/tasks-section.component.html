@@ -1,4 +1,4 @@
-@if (store.isLoading()) {
+@if (store.isLoading() && !store.todayTasks().length) {
   <div class="tasks-skeleton">
     @for (item of skeletonItems; track item) {
       <div class="skeleton-card">
@@ -20,7 +20,7 @@
     cdkDropList
     (cdkDropListDropped)="onDrop($event)"
   >
-    @for (task of store.todayTasks(); track task.id) {
+    @for (task of tasks(); track task.id) {
       <ion-item-sliding
         cdkDrag
         [cdkDragStartDelay]="{ touch: 400, mouse: 0 }"
@@ -39,20 +39,13 @@
           />
         </ion-item>
         <ion-item-options side="end">
-          <ion-item-option color="danger" (click)="onDelete(task.id)">
-            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          <ion-item-option
+            color="danger"
+            [attr.aria-label]="'today.delete_task.title' | translate" (click)="onDelete(task.id)">
+            <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
           </ion-item-option>
         </ion-item-options>
       </ion-item-sliding>
     }
   </ion-list>
-  <ion-button
-    class="add-task-btn"
-    expand="block"
-    fill="outline"
-    (click)="openSheet()"
-  >
-    <ion-icon slot="start" name="add-outline"></ion-icon>
-    {{ 'today.add_task' | translate }}
-  </ion-button>
 }

@@ -1,3 +1,4 @@
+import { ModalController } from '@ionic/angular';
 import { TestBed } from '@angular/core/testing';
 import { TasksSectionService } from './tasks-section.service';
 import { TasksStore } from '../../../../../store/tasks.store';
@@ -19,6 +20,7 @@ describe('TasksSectionService', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ModalController, useValue: {} },
         TasksSectionService,
         { provide: TasksStore, useValue: storeSpy },
       ],

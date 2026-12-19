@@ -38,7 +38,9 @@
     "subtitle": "Manage your preferences and integrations.",
     "general": "General",
     "language_label": "Language",
-    "lang": { "system": "System Default" },
+    "lang": {
+      "system": "System Default"
+    },
     "dark_mode": "Dark Mode",
     "dark_mode_desc": "Switch to dark theme",
     "connected": "Connected"
@@ -141,12 +143,8 @@
     }
   },
   "today": {
-    "title": "Pendie",
     "pick_date": "Choose another date",
     "load_error": "We couldn't load your day. Check your connection.",
-    "schedule": "Schedule",
-    "tasks": "Tasks",
-    "habits": "Habits",
     "empty_past_title": "Nothing logged for this day",
     "empty_past_subtitle": "This day has no recorded tasks or habits.",
     "empty_future_title": "Nothing scheduled",
@@ -178,18 +176,26 @@
       "custom": "Custom",
       "label": "Frequency"
     },
-    "schedule_section": {
-      "connect_prompt": "Connect your Google Calendar to see your events here",
-      "connect_button": "Connect Google Calendar",
-      "connect_error": "Could not connect. Please try again.",
-      "no_events": "No events today",
-      "disconnect": "Disconnect"
-    },
     "delete_task": {
       "title": "Delete task",
       "message": "This action cannot be undone.",
       "cancel": "Cancel",
       "confirm": "Delete"
+    },
+    "timeline": {
+      "now": "{{time}} now",
+      "free": "{{duration}} free",
+      "fits": "“{{title}}” fits",
+      "range": "{{start}} to {{end}}",
+      "habit": "Habit",
+      "all_day": "All day",
+      "untimed": "No time",
+      "join": "Join call"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     }
   },
   "pomodoro": {

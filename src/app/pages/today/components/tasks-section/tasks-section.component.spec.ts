@@ -59,13 +59,12 @@ describe('TasksSectionComponent', () => {
     fixture.detectChanges();
   });
 
-  // 12. "Add task" button click calls openCreateSheet() — modal.create called with CreateTaskSheetComponent
-  it('opens the create task sheet modal when Add task is clicked', fakeAsync(() => {
+  // 12. openSheet() — modal.create called with CreateTaskSheetComponent
+  it('opens the create task sheet modal from openSheet()', fakeAsync(() => {
     const modalMock = makeModalMock('backdrop');
     modalCtrlSpy.create.and.returnValue(Promise.resolve(modalMock));
 
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.add-task-btn');
-    btn.click();
+    component.openSheet();
     tick();
 
     expect(modalCtrlSpy.create).toHaveBeenCalledWith(

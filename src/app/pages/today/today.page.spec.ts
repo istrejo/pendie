@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PopoverController } from '@ionic/angular';
+import { ModalController, PopoverController } from '@ionic/angular';
+import { CalendarService } from '../../core/services/calendar/calendar.service';
 import { TodayPage } from './today.page';
 import { TasksStore } from '../../store/tasks.store';
 import { HabitsStore } from '../../store/habits.store';
@@ -27,6 +28,8 @@ describe('TodayPage load state', () => {
         provideRouter([]),
         provideTranslateTesting(),
         { provide: PopoverController, useValue: {} },
+        { provide: ModalController, useValue: {} },
+        { provide: CalendarService, useValue: {} },
         {
           provide: TasksStore,
           useValue: { isLoading: signal(false), todayTasks: signal([]), error: tasksError, loadTasksForDate: loadTasks },
@@ -72,5 +75,21 @@ describe('TodayPage load state', () => {
     page.retry();
     expect(loadTasks).toHaveBeenCalledWith(page.selectedDate());
     expect(loadHabits).toHaveBeenCalledWith(page.selectedDate());
+  });
+
+  it('reloads when the user comes back, but not on the first entry', () => {
+    page.ionViewWillEnter();
+    expect(loadTasks).not.toHaveBeenCalled();
+    page.ionViewWillEnter();
+    expect(loadTasks).toHaveBeenCalledTimes(1);
+    expect(loadHabits).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a way back only when today is outside the visible week', () => {
+    expect(page.showBackToToday()).toBeFalse();
+    page.selectedDate.set(new Date(2020, 0, 1));
+    expect(page.showBackToToday()).toBeTrue();
+    page.onHeaderAction('today');
+    expect(page.showBackToToday()).toBeFalse();
   });
 });

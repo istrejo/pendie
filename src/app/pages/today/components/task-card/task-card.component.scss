@@ -3,123 +3,101 @@
 }
 
 .task-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-md);
-  padding: 12px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: var(--spacing-md);
-  transition: background 150ms ease;
+  padding: 4px 12px 4px 4px;
+  background: var(--color-surface-container-lowest);
+  border-radius: var(--radius-md);
+}
 
-  &:hover {
-    background: var(--color-surface-container-low);
-  }
+.task-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px 6px 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-surface);
+  text-align: left;
+  cursor: pointer;
+}
 
-  &.completed {
-    opacity: 0.6;
-  }
+.task-title {
+  font-size: var(--text-item);
+  font-weight: 600;
+}
 
-  .task-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+.task-description,
+.task-tag {
+  font-size: var(--text-caption);
+  color: var(--color-on-surface-variant);
+}
 
-  .task-title {
-    font-size: 16px;
-    color: var(--color-on-surface);
+.task-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
-    &.strikethrough {
-      text-decoration: line-through;
-    }
-  }
+.strikethrough {
+  text-decoration: line-through;
+  color: var(--color-on-surface-variant);
+}
 
-  .task-description {
-    font-size: 14px;
-    color: var(--color-on-surface-variant);
-  }
+.priority-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
 
-  .task-meta {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+.subtask-list {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 4px 44px;
+}
 
-  .priority-badge {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    background: var(--color-error-container);
-    color: var(--color-on-error-container);
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
-  }
+.subtask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-surface);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
 
-  .task-tag {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-on-surface-variant);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
+.subtask-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-outline);
+  border-radius: 50%;
+  font-size: 13px;
 
-  .subtask-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-left: calc(24px + var(--spacing-md));
-  }
-
-  .subtask-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    span {
-      font-size: 14px;
-      color: var(--color-on-surface-variant);
-      transition: opacity 150ms ease;
-
-      &.strikethrough {
-        text-decoration: line-through;
-        opacity: 0.6;
-      }
-    }
-  }
-
-  .subtask-check {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid var(--color-outline);
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    font-size: 13px;
-    color: transparent;
-    transition: all 0.2s;
-
-    &--done {
-      background: var(--ion-color-primary);
-      border-color: var(--ion-color-primary);
-      color: var(--ion-color-primary-contrast);
-    }
-
-    &:active {
-      transform: scale(0.9);
-    }
+  &--done {
+    background: var(--ion-color-primary);
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
   }
 }

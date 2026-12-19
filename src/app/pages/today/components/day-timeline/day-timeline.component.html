@@ -1,0 +1,115 @@
+@if (plan().allDay.length) {
+  <ul class="all-day">
+    @for (event of plan().allDay; track event.id) {
+      <li class="event-block">
+        <span class="title">{{ event.title }}</span>
+        <span class="detail">{{ 'today.timeline.all_day' | translate }}</span>
+      </li>
+    }
+  </ul>
+}
+
+@if (plan().entries.length) {
+  <ol class="line">
+    @for (entry of plan().entries; track trackEntry(entry)) {
+      @switch (entry.kind) {
+        @case ('now') {
+          <li class="now">
+            <span class="now-label">{{ 'today.timeline.now' | translate: { time: locale.time(entry.start) } }}</span>
+          </li>
+        }
+        @case ('gap') {
+          <li class="stop stop--gap">
+            <span class="time">{{ locale.time(entry.start) }}</span>
+            <span class="node node--small" aria-hidden="true"></span>
+            <button type="button" class="gap" (click)="gapSelected.emit(entry)">
+              <span class="text">
+                <span class="title">{{ 'today.timeline.free' | translate: { duration: formatDuration(entry.end - entry.start) } }}</span>
+                <span class="detail">
+                  @if (entry.suggestion; as task) {
+                    {{ 'today.timeline.fits' | translate: { title: task.title } }}
+                  } @else {
+                    {{ 'today.add_task' | translate }}
+                  }
+                </span>
+              </span>
+              <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+            </button>
+          </li>
+        }
+        @case ('event') {
+          <li class="stop">
+            <span class="time">{{ locale.time(entry.start) }}</span>
+            <span class="node node--small" aria-hidden="true"></span>
+            <div class="event-block">
+              <span class="title">{{ entry.event.title }}</span>
+              <span class="detail">
+                {{ 'today.timeline.range' | translate: { start: locale.time(entry.start), end: locale.time(entry.end) } }},
+                {{ entry.event.locationDetail || 'Google Calendar' }}
+              </span>
+              @if (entry.event.meetUrl; as url) {
+                <button type="button" class="join" (click)="meetOpened.emit(url)">
+                  {{ 'today.timeline.join' | translate }}
+                </button>
+              }
+            </div>
+          </li>
+        }
+        @case ('task') {
+          <li class="stop" [class.done]="entry.task.is_completed">
+            <span class="time">{{ locale.time(entry.start) }}</span>
+            <button
+              type="button"
+              class="node-btn"
+              role="checkbox"
+              [attr.aria-checked]="entry.task.is_completed"
+              [attr.aria-label]="entry.task.title"
+              (click)="taskToggled.emit(entry.task.id)"
+            >
+              <span class="node">
+                @if (entry.task.is_completed) {
+                  <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+                }
+              </span>
+            </button>
+            <button type="button" class="text text--btn" (click)="taskSelected.emit(entry.task)">
+              <span class="title">{{ entry.task.title }}</span>
+              @if (taskDetail(entry.task); as detail) {
+                <span class="detail">{{ detail }}</span>
+              }
+            </button>
+            @if (entry.task.priority === 'high' && !entry.task.is_completed) {
+              <span class="badge">
+                <span aria-hidden="true">{{ 'today.priority.high' | translate }}</span>
+                <span class="sr-only">{{ 'today.high_priority' | translate }}</span>
+              </span>
+            }
+          </li>
+        }
+        @case ('habit') {
+          <li class="stop" [class.done]="entry.habit.completed">
+            <span class="time">{{ locale.time(entry.start) }}</span>
+            <button
+              type="button"
+              class="node-btn"
+              role="checkbox"
+              [attr.aria-checked]="entry.habit.completed"
+              [attr.aria-label]="entry.habit.title"
+              (click)="habitToggled.emit(entry.habit.id)"
+            >
+              <span class="node">
+                @if (entry.habit.completed) {
+                  <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+                }
+              </span>
+            </button>
+            <div class="text">
+              <span class="title">{{ entry.habit.title }}</span>
+              <span class="detail">{{ 'today.timeline.habit' | translate }}</span>
+            </div>
+          </li>
+        }
+      }
+    }
+  </ol>
+}

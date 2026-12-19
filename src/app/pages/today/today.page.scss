@@ -1,13 +1,20 @@
-.today-content {
-  --padding-bottom: 96px;
-}
-
-.content-wrapper {
-  padding: 0 var(--spacing-md);
+.content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
-  padding-bottom: var(--spacing-xl);
+  gap: 20px;
+  padding: 12px 20px 32px;
+}
+
+.untimed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-section);
+    font-weight: 700;
+  }
 }
 
 .load-error {

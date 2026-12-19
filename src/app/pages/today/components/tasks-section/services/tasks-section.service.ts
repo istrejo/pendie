@@ -1,10 +1,35 @@
 import { inject, Injectable } from '@angular/core';
-import { TasksStore } from '../../../../../store/tasks.store';
+import { ModalController } from '@ionic/angular';
+import { TasksStore, TaskViewModel } from '../../../../../store/tasks.store';
+import { toLocalDateString } from '../../../../../shared/utils/time.util';
+import { CreateTaskSheetComponent } from '../../create-task-sheet/create-task-sheet.component';
+
+export interface OpenSheetOptions {
+  /** Task to edit; a new one is created when missing. */
+  task?: TaskViewModel;
+  /** "HH:mm" the sheet starts with. */
+  time?: string;
+}
 
 /** Encapsulates task-completion business rules for the tasks section. */
 @Injectable()
 export class TasksSectionService {
   private readonly store = inject(TasksStore);
+  private readonly modal = inject(ModalController);
+
+  async openSheet({ task, time }: OpenSheetOptions = {}): Promise<void> {
+    const currentOrder = this.store.todayTasks().map((t) => t.id);
+    this.store.setEditingTask(task ?? null);
+    const modal = await this.modal.create({
+      component: CreateTaskSheetComponent,
+      componentProps: { prefillDate: toLocalDateString(this.store.selectedDate()), prefillTime: time ?? null },
+      cssClass: 'create-task-sheet-modal',
+    });
+    await modal.present();
+    await modal.onWillDismiss();
+    this.store.setEditingTask(null);
+    await this.afterSheetDismiss(currentOrder);
+  }
 
   /** Toggles a task and cascades the new state to all its subtasks. */
   handleTaskToggle(id: string): void {

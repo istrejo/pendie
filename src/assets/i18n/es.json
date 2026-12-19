@@ -38,7 +38,9 @@
     "subtitle": "Administrá tus preferencias e integraciones.",
     "general": "General",
     "language_label": "Idioma",
-    "lang": { "system": "Sistema por defecto" },
+    "lang": {
+      "system": "Sistema por defecto"
+    },
     "dark_mode": "Modo oscuro",
     "dark_mode_desc": "Cambiar al tema oscuro",
     "connected": "Conectado"
@@ -141,12 +143,8 @@
     }
   },
   "today": {
-    "title": "Pendie",
     "pick_date": "Elegir otra fecha",
     "load_error": "No pudimos cargar tu día. Revisá tu conexión.",
-    "schedule": "Agenda",
-    "tasks": "Tareas",
-    "habits": "Hábitos",
     "empty_past_title": "Nada registrado este día",
     "empty_past_subtitle": "Este día no tiene tareas ni hábitos registrados.",
     "empty_future_title": "Nada programado",
@@ -178,18 +176,26 @@
       "custom": "Personalizado",
       "label": "Frecuencia"
     },
-    "schedule_section": {
-      "connect_prompt": "Conectá tu Google Calendar para ver tus eventos aquí",
-      "connect_button": "Conectar Google Calendar",
-      "connect_error": "No se pudo conectar. Intentá de nuevo.",
-      "no_events": "Sin eventos hoy",
-      "disconnect": "Desconectar"
-    },
     "delete_task": {
       "title": "Eliminar tarea",
       "message": "Esta acción no se puede deshacer.",
       "cancel": "Cancelar",
       "confirm": "Eliminar"
+    },
+    "timeline": {
+      "now": "{{time}} ahora",
+      "free": "{{duration}} libres",
+      "fits": "Cabe “{{title}}”",
+      "range": "{{start}} a {{end}}",
+      "habit": "Hábito",
+      "all_day": "Todo el día",
+      "untimed": "Sin hora",
+      "join": "Unirse a la llamada"
+    },
+    "priority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
     }
   },
   "pomodoro": {

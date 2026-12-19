@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { HabitsStore } from '../../../../store/habits.store';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { HabitsStore, HabitViewModel } from '../../../../store/habits.store';
 import { HabitChipComponent } from '../habit-chip/habit-chip.component';
 
 @Component({
@@ -11,7 +11,9 @@ import { HabitChipComponent } from '../habit-chip/habit-chip.component';
   imports: [HabitChipComponent],
 })
 export class HabitsSectionComponent {
-  store = inject(HabitsStore);
+  private store = inject(HabitsStore);
+
+  habits = input.required<HabitViewModel[]>();
 
   onToggle(id: string): void {
     this.store.toggleHabitCompletion(id);
