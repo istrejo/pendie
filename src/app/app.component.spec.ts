@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
+import { provideTranslateTesting } from './shared/testing/provide-translate-testing';
 
 describe('AppComponent', () => {
   it('should create the app', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideTranslateTesting()]
     }).compileComponents();
     
     const fixture = TestBed.createComponent(AppComponent);

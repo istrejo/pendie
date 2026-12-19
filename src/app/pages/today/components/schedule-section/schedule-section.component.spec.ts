@@ -3,6 +3,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ScheduleSectionComponent } from './schedule-section.component';
 import { CalendarStore } from '../../../../store/calendar.store';
 import { ScheduleEvent } from '../../../../core/models/schedule-event.model';
+import { provideTranslateTesting } from '../../../../shared/testing/provide-translate-testing';
 
 const mockEvent: ScheduleEvent = {
   id: 'evt-1',
@@ -50,7 +51,7 @@ describe('ScheduleSectionComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ScheduleSectionComponent],
-      providers: [{ provide: CalendarStore, useValue: mockStore }],
+      providers: [{ provide: CalendarStore, useValue: mockStore }, provideTranslateTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScheduleSectionComponent);
@@ -80,7 +81,7 @@ describe('ScheduleSectionComponent', () => {
     const empty = fixture.nativeElement.querySelector('.empty-state');
     expect(empty).toBeTruthy();
     expect(empty.textContent).toContain('No events today');
-    expect(fixture.nativeElement.querySelector('ion-button')).toBeFalsy();
+    expect(fixture.nativeElement.querySelector('.connect-state')).toBeFalsy();
   });
 
   it('renders event cards when connected with events', () => {

@@ -74,8 +74,21 @@ describe('ThemeService', () => {
     expect(localStorageSpy.setItem).toHaveBeenCalledWith('pendie_theme', 'dark');
   });
 
-  it('toggle() flips from dark to light', () => {
+  it('toggle() flips from dark to monochrome', () => {
     stubLocalStorage('dark');
+    stubMatchMedia(false);
+
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(ThemeService);
+
+    service.toggle();
+
+    expect(service.theme()).toBe('monochrome');
+    expect(localStorageSpy.setItem).toHaveBeenCalledWith('pendie_theme', 'monochrome');
+  });
+
+  it('toggle() flips from monochrome to light', () => {
+    stubLocalStorage('monochrome');
     stubMatchMedia(false);
 
     TestBed.configureTestingModule({});

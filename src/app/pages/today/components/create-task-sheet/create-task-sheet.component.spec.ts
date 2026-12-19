@@ -4,6 +4,7 @@ import { CreateTaskSheetComponent } from './create-task-sheet.component';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
 import { Tables } from '../../../../shared/types/database.types';
+import { provideTranslateTesting } from '../../../../shared/testing/provide-translate-testing';
 
 type Task = Tables<'tasks'>;
 
@@ -58,6 +59,7 @@ describe('CreateTaskSheetComponent', () => {
       providers: [
         { provide: TasksStore, useValue: storeSpy },
         { provide: ModalController, useValue: modalSpy },
+        provideTranslateTesting(),
       ],
     })
     .overrideComponent(CreateTaskSheetComponent, {
