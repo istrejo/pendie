@@ -26,7 +26,7 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - [x] T1. P0 fixes (S1, S2 for Today; Habits load error lands with T6). Inline. RED: 4 missing-member failures; GREEN: 194 pass.
 - [x] T2. Tokens, type, accessibility base, remove Monochrome (S3, S4, S5). Inline. GREEN: 198 pass, lint clean. Risk: none.
 - [x] T3. Tab bar, headers, Settings with Google Calendar (S5, S6, S9). Inline. Same commit as T2: both edit the same files. GREEN: 198 pass. Risk: none.
-- [ ] T4. Task time and duration: migration, types, save path (S7). Inline. Risk: item 1.
+- [x] T4. Task time and duration: migration, types, save path (S7). Inline. RED: 10 type errors; GREEN: 201 pass. Two commits (migration, then code). Migration written, NOT applied. Risk: item 1 (schema change) -> covered by T9.
 - [ ] T5. Today timeline (S8). Inline.
 - [ ] T6. Habits (S10). Inline.
 - [ ] T7. New task sheet (S11). Inline.

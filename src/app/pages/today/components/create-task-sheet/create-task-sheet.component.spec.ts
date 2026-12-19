@@ -21,6 +21,8 @@ const mockTask: Task = {
   is_completed: false,
   completed_at: null,
   parent_id: null,
+  scheduled_time: null,
+  duration_minutes: null,
   position: null,
   user_id: 'user-1',
   created_at: new Date().toISOString(),

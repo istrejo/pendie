@@ -24,6 +24,8 @@ export interface TaskFormValue {
   priority: 'high' | 'medium' | 'low';
   tag: string;
   is_completed: boolean;
+  scheduled_time?: string | null;
+  duration_minutes?: number | null;
   subtasks: SubtaskFormValue[];
 }
 
@@ -54,7 +56,14 @@ export class CreateTaskService {
     return isDayBitSelected(current, bit);
   }
 
-  buildTaskDto(formValue: Omit<TaskFormValue, 'subtasks'>): CreateTaskDto {
+  /**
+   * Time and duration are sent only when they carry a value or clear a stored one,
+   * so plain tasks keep saving on a database without those columns.
+   */
+  buildTaskDto(formValue: Omit<TaskFormValue, 'subtasks'>, editingTask: Task | null = null): CreateTaskDto {
+    const time = formValue.scheduled_time ?? null;
+    const duration = formValue.duration_minutes ?? null;
+
     return {
       title: formValue.title,
       description: formValue.description,
@@ -64,12 +73,14 @@ export class CreateTaskService {
       priority: formValue.priority,
       tag: formValue.tag,
       is_completed: formValue.is_completed,
+      ...(time !== null || editingTask?.scheduled_time ? { scheduled_time: time } : {}),
+      ...(duration !== null || editingTask?.duration_minutes ? { duration_minutes: duration } : {}),
     };
   }
 
   async save(formValue: TaskFormValue, editingTask: Task | null): Promise<Task> {
     const { subtasks, ...rest } = formValue;
-    const dto = this.buildTaskDto(rest);
+    const dto = this.buildTaskDto(rest, editingTask);
 
     if (editingTask) {
       await this.store.updateTask(editingTask.id, dto);

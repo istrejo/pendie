@@ -272,6 +272,7 @@ export type Database = {
           created_at: string
           description: string | null
           due_date: string | null
+          duration_minutes: number | null
           frequency: string | null
           id: string
           is_completed: boolean
@@ -279,6 +280,7 @@ export type Database = {
           position: number | null
           priority: Database["public"]["Enums"]["priority_level"]
           recurrence_days: number | null
+          scheduled_time: string | null
           tag: string | null
           title: string
           updated_at: string
@@ -290,6 +292,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          duration_minutes?: number | null
           frequency?: string | null
           id?: string
           is_completed?: boolean
@@ -297,6 +300,7 @@ export type Database = {
           position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
           recurrence_days?: number | null
+          scheduled_time?: string | null
           tag?: string | null
           title: string
           updated_at?: string
@@ -308,6 +312,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           due_date?: string | null
+          duration_minutes?: number | null
           frequency?: string | null
           id?: string
           is_completed?: boolean
@@ -315,6 +320,7 @@ export type Database = {
           position?: number | null
           priority?: Database["public"]["Enums"]["priority_level"]
           recurrence_days?: number | null
+          scheduled_time?: string | null
           tag?: string | null
           title?: string
           updated_at?: string

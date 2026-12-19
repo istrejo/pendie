@@ -30,6 +30,8 @@ const MOCK_TASK: Task = {
   recurrence_days: null,
   tag: null,
   parent_id: null,
+  scheduled_time: null,
+  duration_minutes: null,
   category_id: null,
   position: 0,
   user_id: 'user-1',

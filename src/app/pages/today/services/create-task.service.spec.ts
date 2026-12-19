@@ -20,6 +20,8 @@ const mockTask: Task = {
   is_completed: false,
   completed_at: null,
   parent_id: null,
+  scheduled_time: null,
+  duration_minutes: null,
   position: null,
   user_id: 'user-1',
   created_at: new Date().toISOString(),
@@ -140,6 +142,27 @@ describe('CreateTaskService', () => {
   it('does not include subtasks in dto', () => {
     const dto = service.buildTaskDto({ ...baseFormValue }) as Record<string, unknown>;
     expect(dto['subtasks']).toBeUndefined();
+  });
+
+  it('leaves time and duration out when the task has none, so saving works before the migration', () => {
+    const dto = service.buildTaskDto({ ...baseFormValue, scheduled_time: null, duration_minutes: null });
+    expect('scheduled_time' in dto).toBeFalse();
+    expect('duration_minutes' in dto).toBeFalse();
+  });
+
+  it('includes time and duration when set', () => {
+    const dto = service.buildTaskDto({ ...baseFormValue, scheduled_time: '12:25', duration_minutes: 60 });
+    expect(dto.scheduled_time).toBe('12:25');
+    expect(dto.duration_minutes).toBe(60);
+  });
+
+  it('clears time and duration when editing a task that had them', () => {
+    const dto = service.buildTaskDto(
+      { ...baseFormValue, scheduled_time: null, duration_minutes: null },
+      { ...mockTask, scheduled_time: '12:25:00', duration_minutes: 60 },
+    );
+    expect(dto.scheduled_time).toBeNull();
+    expect(dto.duration_minutes).toBeNull();
   });
 
   // --- save() — create path ---
