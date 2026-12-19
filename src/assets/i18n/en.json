@@ -2,8 +2,7 @@
   "tabs": {
     "today": "Today",
     "habits": "Habits",
-    "pomodoro": "Focus",
-    "settings": "Settings"
+    "pomodoro": "Focus"
   },
   "settings": {
     "title": "Settings",
@@ -209,16 +208,36 @@
     }
   },
   "pomodoro": {
-    "title": "Pomodoro",
-    "subtitle": "Stay focused and productive",
-    "remaining": "Remaining",
-    "focus_session": "Focus Session",
-    "short_break": "Short Break",
-    "long_break": "Long Break",
+    "title": "Focus",
     "pause": "Pause",
     "start": "Start",
+    "resume": "Resume",
+    "start_break": "Start break",
+    "choose_task": "What you'll focus on",
+    "no_task": "No task",
+    "no_task_hint": "Just the timer",
+    "choose_length": "How long each session",
+    "route": "Your route",
+    "start_minutes": "Start {{minutes}} min",
+    "return": "Back to the session",
+    "end_session": "End session",
+    "task_done": "Task done",
+    "skip_to_break": "Skip to break",
+    "minimize": "Leave the session running",
+    "session_count": "Session {{current}} of {{total}}",
+    "ends_at": "You finish at {{time}}",
+    "ready": "Ready when you are",
+    "paused": "Paused",
+    "break_title": "Get up for a moment",
+    "break_habits": "Use the break for a habit.",
+    "back_to_work": "Back to work now",
+    "session_type": {
+      "focus": "Focus",
+      "shortBreak": "Short break",
+      "longBreak": "Long break"
+    },
     "settings": {
-      "title": "Pomodoro Config",
+      "title": "Focus settings",
       "timer_settings": "Timer Settings",
       "auto_start_settings": "Auto-start Settings",
       "focus_duration": "Focus Duration",

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, noAuthGuard } from './core/guards/auth.guard';
+import { activeSessionGuard } from './core/guards/active-session.guard';
 
 export const routes: Routes = [
   {
@@ -28,6 +29,13 @@ export const routes: Routes = [
       import('./pages/auth/forgot-password/forgot-password.page').then(
         (m) => m.ForgotPasswordPage
       ),
+  },
+  {
+    // Outside the tabs on purpose: a session fills the whole screen
+    path: 'focus',
+    canActivate: [authGuard, activeSessionGuard],
+    loadComponent: () =>
+      import('./pages/pomodoro/session/focus-session.page').then((m) => m.FocusSessionPage),
   },
   {
     path: '',

@@ -21,7 +21,7 @@ On app resume from background, the system MUST recompute `timeRemaining` from wa
 - GIVEN a 25-minute focus session is running
 - WHEN the user backgrounds the app for 10 minutes and returns
 - THEN `timeRemaining` shows approximately 15:00 (within 2-second tolerance)
-- AND the UI ring progress reflects the correct proportion
+- AND the elapsed area on screen reflects the correct proportion
 
 #### Scenario: Session completes while backgrounded
 
@@ -84,9 +84,38 @@ On session complete, the system MUST transition to the next session type and ent
 - THEN the session type changes to `shortBreak` (or `longBreak`)
 - AND the timer auto-starts with the break duration
 
+### Requirement: Focus Setup and Session Screens
+
+The Focus tab MUST let the user pick one of today's pending tasks, or none, and a session length, then start. The chosen length MUST be saved as the focus duration.
+
+While a session is active (running, paused midway, or on a break) the Focus tab MUST offer to return to it or end it, and MUST NOT allow changing the length there.
+
+A session MUST run on its own full-screen route (`/focus`), outside the tabs. Opening that route without an active session MUST redirect to the Focus tab.
+
+#### Scenario: Leaving the session screen
+
+- GIVEN a focus session is running
+- WHEN the user leaves the full-screen view
+- THEN the timer keeps running
+- AND the Focus tab offers the way back
+
+#### Scenario: Finishing a task early
+
+- GIVEN a focus session is active for a task
+- WHEN the user chooses "Task done"
+- THEN the task and its subtasks are marked complete
+- AND the session ends and the timer returns to an idle focus session
+
+#### Scenario: Break with pending habits
+
+- GIVEN a break starts and some of today's habits are pending
+- WHEN the break screen is shown
+- THEN up to three pending habits can be marked from it
+- AND a marked habit stays visible until the next break
+
 ### Requirement: Background Recovery
 
-The system MUST listen for app state changes (foreground/background) and recover timer state on resume.
+The system MUST listen for app state changes (foreground/background) and recover timer state on resume, whichever screen is open.
 
 On resume, if the timer was `running`:
 1. Recompute `timeRemaining` from `endAt - Date.now()`.
@@ -125,7 +154,7 @@ Existing `localStorage` settings persistence MUST remain unchanged.
 
 #### Scenario: No regression in UI controls
 
-- GIVEN the Pomodoro page with start/pause/reset/skip buttons
+- GIVEN the session screen with start, pause, skip and end controls
 - WHEN the wall-clock timer replaces the decrement timer
 - THEN all UI controls function identically to the previous behavior
 - AND the formatted time display (MM:SS) remains accurate

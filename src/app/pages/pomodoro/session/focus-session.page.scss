@@ -1,0 +1,213 @@
+ion-content {
+  --background: var(--color-header);
+  --color: var(--color-on-header);
+  --elapsed: var(--color-focus-elapsed);
+  --elapsed-line: var(--color-accent);
+
+  &.break {
+    --background: var(--color-accent);
+    --color: var(--color-on-accent);
+    --elapsed: var(--color-accent-strong);
+    --elapsed-line: var(--color-on-accent);
+  }
+}
+
+// The day passing: the ground fills from the top as the session advances
+.elapsed {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-bottom: 4px solid var(--elapsed-line);
+  background: var(--elapsed);
+  transition: transform 1s linear;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: calc(var(--ion-safe-area-top, 0px) + 24px) 24px calc(var(--ion-safe-area-bottom, 0px) + 24px);
+  overflow-y: auto;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h1 {
+    font-size: 1.6875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+}
+
+.count {
+  margin-top: 4px;
+  font-size: 1.125rem;
+  color: var(--color-on-header-variant);
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: -6px -10px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline-color: currentColor;
+}
+
+.time {
+  margin-left: -4px;
+  font-family: var(--font-display);
+  // Five digits across the screen, without overflowing short or landscape ones
+  font-size: min(39vw, 24vh, 260px);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin-top: 14px;
+  font-size: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:active {
+    background: var(--color-accent-strong);
+  }
+
+  &:focus-visible {
+    outline-color: var(--color-on-header);
+  }
+}
+
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.text-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.break-label {
+  flex: 1;
+  font-size: 1.6875rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.break-time {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.break-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .status {
+    margin: 6px 0;
+  }
+}
+
+.break-title {
+  font-family: var(--font-display);
+  font-size: min(18.5vw, 12vh, 120px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 18px;
+  border: 2px solid var(--color-on-accent);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    background: var(--color-on-accent);
+    color: var(--color-on-header);
+  }
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 26px;
+  }
+}

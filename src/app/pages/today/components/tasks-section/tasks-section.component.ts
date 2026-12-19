@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import {
-  IonButton, IonIcon, IonSkeletonText,
+  IonIcon, IonSkeletonText,
   IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,7 +17,7 @@ import {
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { addOutline, trashOutline } from 'ionicons/icons';
+import { trashOutline } from 'ionicons/icons';
 import { TasksStore, TaskViewModel } from '../../../../store/tasks.store';
 import { TaskCardComponent } from '../task-card/task-card.component';
 import { DeleteTaskService } from '../../services/delete-task.service';
@@ -30,7 +30,7 @@ import { TasksSectionService } from './services/tasks-section.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    IonButton, IonIcon, IonSkeletonText,
+    IonIcon, IonSkeletonText,
     IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
     TaskCardComponent, CdkDropList, CdkDrag, TranslatePipe,
   ],
@@ -48,7 +48,7 @@ export class TasksSectionComponent {
   readonly skeletonItems = [1, 2, 3];
 
   constructor() {
-    addIcons({ addOutline, trashOutline });
+    addIcons({ trashOutline });
   }
 
   onToggle(id: string): void {

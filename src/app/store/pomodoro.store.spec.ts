@@ -338,4 +338,38 @@ describe('PomodoroStore — wall-clock timer', () => {
       expect(mockNative.pauseNativeSession).not.toHaveBeenCalled();
     });
   });
+
+  // ── Focus task and active session ─────────────────────────
+
+  it('is active while running, paused midway or on a break, and idle otherwise', fakeAsync(() => {
+    const now = 1_000_000_000_000;
+    spyOn(Date, 'now').and.returnValue(now);
+    expect(store.isActive()).toBeFalse();
+
+    store.startTimer();
+    expect(store.isActive()).toBeTrue();
+
+    (Date.now as jasmine.Spy).and.returnValue(now + 60_000);
+    tick(1000);
+    store.pauseTimer();
+    expect(store.isActive()).toBeTrue();
+
+    store.skipSession();
+    store.pauseTimer();
+    expect(store.sessionType()).toBe('shortBreak');
+    expect(store.isActive()).toBeTrue();
+  }));
+
+  it('keeps the focus task through a break and drops it when the session ends', fakeAsync(() => {
+    store.setFocusTask({ id: 't', title: 'Write' });
+    store.startTimer();
+    store.skipSession();
+    expect(store.focusTask()?.id).toBe('t');
+
+    store.endSession();
+    expect(store.focusTask()).toBeNull();
+    expect(store.sessionType()).toBe('focus');
+    expect(store.isActive()).toBeFalse();
+    expect(mockNative.endNativeSession).toHaveBeenCalled();
+  }));
 });

@@ -19,7 +19,7 @@
 .duration-card {
   background: var(--color-surface-container-lowest);
   border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: var(--spacing-md);
 }
 
@@ -35,10 +35,6 @@
 
   &--primary {
     color: var(--ion-color-primary);
-  }
-
-  &--secondary {
-    color: var(--ion-color-secondary);
   }
 }
 
@@ -67,7 +63,7 @@
 .range-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: var(--color-on-surface-variant);
   padding: 0 2px;
   margin-top: -4px;
@@ -90,15 +86,29 @@ ion-item {
   --padding-end: var(--spacing-md);
   --inner-padding-end: 0;
   border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   margin-bottom: var(--spacing-sm);
-  font-size: 14px;
+  font-size: 1rem;
+}
+
+ion-toggle {
+  width: 100%;
+  min-height: 48px;
 }
 
 .stepper {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-xs);
+
+  ion-button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+  }
 }
 
 .stepper-value {

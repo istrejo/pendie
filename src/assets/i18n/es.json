@@ -2,8 +2,7 @@
   "tabs": {
     "today": "Hoy",
     "habits": "Hábitos",
-    "pomodoro": "Enfoque",
-    "settings": "Ajustes"
+    "pomodoro": "Enfoque"
   },
   "settings": {
     "title": "Ajustes",
@@ -209,27 +208,47 @@
     }
   },
   "pomodoro": {
-    "title": "Pomodoro",
-    "subtitle": "Mantente enfocado y productivo",
-    "remaining": "Restante",
-    "focus_session": "Sesión de enfoque",
-    "short_break": "Descanso corto",
-    "long_break": "Descanso largo",
+    "title": "Enfoque",
     "pause": "Pausar",
-    "start": "Iniciar",
+    "start": "Empezar",
+    "resume": "Seguir",
+    "start_break": "Empezar pausa",
+    "choose_task": "En qué te enfocás",
+    "no_task": "Sin tarea",
+    "no_task_hint": "Solo el temporizador",
+    "choose_length": "Cuánto dura cada sesión",
+    "route": "Así queda tu ruta",
+    "start_minutes": "Empezar {{minutes}} min",
+    "return": "Volver a la sesión",
+    "end_session": "Terminar sesión",
+    "task_done": "Tarea lista",
+    "skip_to_break": "Saltar a pausa",
+    "minimize": "Salir y dejar la sesión en marcha",
+    "session_count": "Sesión {{current}} de {{total}}",
+    "ends_at": "Terminás a las {{time}}",
+    "ready": "Cuando quieras",
+    "paused": "En pausa",
+    "break_title": "Levantate un momento",
+    "break_habits": "Aprovechá la pausa para un hábito.",
+    "back_to_work": "Volver al trabajo ya",
+    "session_type": {
+      "focus": "Enfoque",
+      "shortBreak": "Pausa corta",
+      "longBreak": "Pausa larga"
+    },
     "settings": {
-      "title": "Config. Pomodoro",
+      "title": "Ajustes de enfoque",
       "timer_settings": "Configuración del temporizador",
       "auto_start_settings": "Inicio automático",
       "focus_duration": "Duración del enfoque",
-      "short_break": "Descanso corto",
-      "long_break": "Descanso largo",
+      "short_break": "Pausa corta",
+      "long_break": "Pausa larga",
       "decrease": "Disminuir",
       "increase": "Aumentar",
       "min_unit": "min",
-      "auto_start_breaks": "Auto-iniciar descansos",
-      "auto_start_focus": "Auto-iniciar enfoque",
-      "long_break_interval": "Intervalo de descanso largo"
+      "auto_start_breaks": "Empezar pausas solas",
+      "auto_start_focus": "Empezar enfoque solo",
+      "long_break_interval": "Sesiones hasta la pausa larga"
     }
   },
   "days": {

@@ -4,84 +4,81 @@
   (action)="openSettings()"
 />
 
-<ion-content class="ion-text-center">
-  <div class="pomodoro-container">
-    <div class="context-area">
-      <div class="session-chip">
-        <ion-icon [name]="sessionIcon()"></ion-icon>
-        <span>{{ sessionLabel() | translate }}</span>
+<ion-content>
+  @if (store.isActive()) {
+    <section class="setup">
+      <div class="active">
+        <span class="active-label">
+          {{ store.focusTask()?.title || ('pomodoro.session_type.' + store.sessionType() | translate) }}
+        </span>
+        <span class="active-time" role="timer">{{ store.formattedTime() }}</span>
+        <button type="button" class="start" (click)="openSession()">{{ 'pomodoro.return' | translate }}</button>
+        <button type="button" class="end" (click)="store.endSession()">{{ 'pomodoro.end_session' | translate }}</button>
       </div>
-      <h2 class="session-title">{{ sessionLabel() | translate }}</h2>
-      <p class="session-subtitle">{{ 'pomodoro.subtitle' | translate }}</p>
+    </section>
+  } @else {
+    <div class="setup">
+      <section role="radiogroup" aria-labelledby="task-title">
+        <h2 id="task-title">{{ 'pomodoro.choose_task' | translate }}</h2>
+        @for (task of tasks(); track task.id) {
+          <button
+            type="button"
+            class="option"
+            role="radio"
+            [attr.aria-checked]="selectedTask()?.id === task.id"
+            (click)="select(task.id)"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="option-text">
+              <span class="option-title">{{ task.title }}</span>
+              @if (taskDetail(task); as detail) {
+                <span class="option-detail">{{ detail }}</span>
+              }
+            </span>
+          </button>
+        }
+        <button type="button" class="option" role="radio" [attr.aria-checked]="!selectedTask()" (click)="select(null)">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="option-text">
+            <span class="option-title">{{ 'pomodoro.no_task' | translate }}</span>
+            <span class="option-detail">{{ 'pomodoro.no_task_hint' | translate }}</span>
+          </span>
+        </button>
+      </section>
+
+      <section>
+        <h2 id="length-title">{{ 'pomodoro.choose_length' | translate }}</h2>
+        <div class="lengths" role="group" aria-labelledby="length-title">
+          @for (length of lengths(); track length) {
+            <button type="button" class="length" [attr.aria-pressed]="length === minutes()" (click)="setLength(length)">
+              {{ length }} min
+            </button>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2>{{ 'pomodoro.route' | translate }}</h2>
+        <ol class="route">
+          @for (stop of preview(); track $index) {
+            <li>
+              <span class="route-time">{{ stop.time }}</span>
+              <span class="route-node" aria-hidden="true"></span>
+              <span class="route-name">{{ 'pomodoro.session_type.' + stop.type | translate }}</span>
+              <span class="route-length">{{ stop.minutes }} min</span>
+            </li>
+          }
+        </ol>
+      </section>
     </div>
-
-    <div class="timer-ring-wrapper">
-      <svg viewBox="0 0 100 100" class="timer-ring">
-        <circle
-          cx="50"
-          cy="50"
-          r="45"
-          fill="none"
-          stroke="var(--color-outline-variant)"
-          stroke-width="2"
-        />
-        <circle
-          cx="50"
-          cy="50"
-          r="45"
-          fill="none"
-          stroke="var(--ion-color-primary)"
-          stroke-width="4"
-          stroke-linecap="round"
-          [attr.stroke-dasharray]="ringCircumference"
-          [attr.stroke-dashoffset]="strokeDashoffset()"
-          transform="rotate(-90 50 50)"
-          class="progress-ring"
-        />
-
-        <!-- Top dot -->
-        <circle cx="50" cy="5" r="2" fill="var(--color-outline-variant)" />
-        <!-- Right dot -->
-        <circle cx="95" cy="50" r="2" fill="var(--color-outline-variant)" />
-        <!-- Bottom dot -->
-        <circle cx="50" cy="95" r="2" fill="var(--color-outline-variant)" />
-        <!-- Left dot -->
-        <circle cx="5" cy="50" r="2" fill="var(--color-outline-variant)" />
-      </svg>
-
-      <div class="time-display">
-        <span class="time-value">{{ formattedTime() }}</span>
-        <span class="time-label">{{ 'pomodoro.remaining' | translate }}</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <ion-button fill="clear" class="control-btn-sm" (click)="resetTimer()">
-        <ion-icon slot="icon-only" name="refresh"></ion-icon>
-      </ion-button>
-
-      <ion-button
-        shape="round"
-        [color]="isRunning() ? 'danger' : 'primary'"
-        (click)="toggleTimer()"
-      >
-        <ion-icon slot="start" [name]="buttonIcon()"></ion-icon>
-        {{ buttonLabel() | translate }}
-      </ion-button>
-
-      <ion-button fill="clear" class="control-btn-sm" (click)="skipSession()">
-        <ion-icon slot="icon-only" name="play-skip-forward"></ion-icon>
-      </ion-button>
-    </div>
-
-    <div class="progress-dots">
-      @for (i of progressDots(); track i) {
-      <div
-        class="progress-dot"
-        [class.completed]="i <= sessionsCompleted()"
-        [style.background]="i <= sessionsCompleted() ? 'var(--ion-color-primary)' : 'var(--color-outline-variant)'"
-      ></div>
-      }
-    </div>
-  </div>
+  }
 </ion-content>
+
+@if (!store.isActive()) {
+  <div class="footer">
+    <button type="button" class="start" (click)="start()">
+      <ion-icon name="play" aria-hidden="true"></ion-icon>
+      {{ 'pomodoro.start_minutes' | translate: { minutes: minutes() } }}
+    </button>
+  </div>
+}

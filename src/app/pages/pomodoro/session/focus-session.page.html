@@ -1,0 +1,89 @@
+<ion-content [scrollY]="false" [class.break]="isBreak()">
+  <div class="elapsed" aria-hidden="true" [style.transform]="'translateY(' + (elapsedPercent() - 100) + '%)'"></div>
+
+  @if (!isBreak()) {
+    <main class="screen">
+      <header class="top">
+        <div>
+          <h1>{{ store.focusTask()?.title || ('pomodoro.session_type.focus' | translate) }}</h1>
+          <p class="count">
+            {{ 'pomodoro.session_count' | translate: { current: store.sessionsCompleted() + 1, total: store.settings().longBreakInterval } }}
+          </p>
+        </div>
+        <button type="button" class="icon-btn" [attr.aria-label]="'pomodoro.minimize' | translate" (click)="minimize()">
+          <ion-icon name="chevron-down-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </header>
+
+      <div>
+        <div class="time" role="timer">{{ store.formattedTime() }}</div>
+        <p class="status">
+          @if (endTime(); as time) {
+            {{ 'pomodoro.ends_at' | translate: { time } }}
+          } @else {
+            {{ (isFresh() ? 'pomodoro.ready' : 'pomodoro.paused') | translate }}
+          }
+        </p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" (click)="toggleTimer()">
+          <ion-icon [name]="store.isRunning() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
+          {{ (store.isRunning() ? 'pomodoro.pause' : isFresh() ? 'pomodoro.start' : 'pomodoro.resume') | translate }}
+        </button>
+        <div class="secondary">
+          <button type="button" class="text-btn" (click)="finish()">
+            <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+            {{ (store.focusTask() ? 'pomodoro.task_done' : 'pomodoro.end_session') | translate }}
+          </button>
+          <button type="button" class="text-btn" (click)="store.skipSession()">
+            {{ 'pomodoro.skip_to_break' | translate }}
+            <ion-icon name="play-skip-forward-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </main>
+  } @else {
+    <main class="screen">
+      <header class="top">
+        <p class="break-label">{{ 'pomodoro.session_type.' + store.sessionType() | translate }}</p>
+        <span class="break-time" role="timer">{{ store.formattedTime() }}</span>
+        <button type="button" class="icon-btn" [attr.aria-label]="'pomodoro.minimize' | translate" (click)="minimize()">
+          <ion-icon name="chevron-down-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </header>
+
+      <div class="break-body">
+        <h1 class="break-title">{{ 'pomodoro.break_title' | translate }}</h1>
+        @if (habits().length) {
+          <p class="status">{{ 'pomodoro.break_habits' | translate }}</p>
+          @for (habit of habits(); track habit.id) {
+            <button
+              type="button"
+              class="habit"
+              role="checkbox"
+              [attr.aria-checked]="habit.completed"
+              (click)="toggleHabit(habit.id)"
+            >
+              {{ habit.title }}
+              @if (habit.completed) {
+                <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+              }
+            </button>
+          }
+        }
+      </div>
+
+      <div class="secondary">
+        <button type="button" class="text-btn" (click)="toggleTimer()">
+          <ion-icon [name]="store.isRunning() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
+          {{ (store.isRunning() ? 'pomodoro.pause' : isFresh() ? 'pomodoro.start_break' : 'pomodoro.resume') | translate }}
+        </button>
+        <button type="button" class="text-btn" (click)="backToWork()">
+          {{ 'pomodoro.back_to_work' | translate }}
+          <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+    </main>
+  }
+</ion-content>

@@ -5,7 +5,6 @@
   background: var(--ion-background-color);
 }
 
-
 .modal-content {
   --padding-start: 16px;
   --padding-end: 16px;
@@ -42,12 +41,11 @@
   box-sizing: border-box;
 
   &::placeholder {
-    color: var(--color-outline);
+    color: var(--color-on-surface-variant);
   }
 
   &:focus {
     border-color: var(--ion-color-primary);
-    box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.1);
   }
 }
 
@@ -100,10 +98,6 @@
     ion-icon {
       color: var(--ion-color-primary);
     }
-  }
-
-  &:active {
-    transform: scale(0.95);
   }
 }
 
@@ -162,10 +156,6 @@
     background: var(--ion-color-primary);
     border-color: var(--ion-color-primary);
     color: var(--ion-color-primary-contrast);
-  }
-
-  &:active {
-    transform: scale(0.9);
   }
 }
 
@@ -226,8 +216,6 @@
 .modal-footer {
   padding: 12px 16px;
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  background: rgba(var(--ion-background-color-rgb), 0.9);
-  backdrop-filter: blur(8px);
   border-top: 1px solid var(--color-surface-variant, transparent);
   flex-shrink: 0;
 }

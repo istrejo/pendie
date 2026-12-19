@@ -1,4 +1,5 @@
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { App } from '@capacitor/app';
+import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { computed, inject } from '@angular/core';
 import { PomodoroNativeService } from '../pages/pomodoro/services/pomodoro-native.service';
 
@@ -20,7 +21,12 @@ const DEFAULT_SETTINGS: PomodoroSettings = {
   longBreakInterval: 4,
 };
 
-type SessionType = 'focus' | 'shortBreak' | 'longBreak';
+export interface FocusTask {
+  id: string;
+  title: string;
+}
+
+export type SessionType = 'focus' | 'shortBreak' | 'longBreak';
 
 interface PomodoroState {
   isRunning: boolean;
@@ -30,6 +36,8 @@ interface PomodoroState {
   sessionsCompleted: number;
   settings: PomodoroSettings;
   timerIntervalId: number | null;
+  /** What the user is focusing on; null for a plain timer. */
+  focusTask: FocusTask | null;
   /** Epoch ms when the current timer started (or resumed). null when idle/paused. */
   startedAt: number | null;
   /** Epoch ms when the current session ends. Computed from startedAt + timeRemaining*1000. */
@@ -52,7 +60,7 @@ function persistSettings(s: PomodoroSettings): void {
   localStorage.setItem('pomodoro_settings', JSON.stringify(s));
 }
 
-function durationSeconds(type: SessionType, settings: PomodoroSettings): number {
+export function durationSeconds(type: SessionType, settings: PomodoroSettings): number {
   switch (type) {
     case 'focus':
       return settings.focusDuration * 60;
@@ -63,7 +71,7 @@ function durationSeconds(type: SessionType, settings: PomodoroSettings): number 
   }
 }
 
-function nextSessionType(
+export function nextSessionType(
   current: SessionType,
   completed: number,
   settings: PomodoroSettings,
@@ -88,6 +96,7 @@ const initialState: PomodoroState = {
   sessionsCompleted: 0,
   settings: initialSettings,
   timerIntervalId: null,
+  focusTask: null,
   startedAt: null,
   endAt: null,
 };
@@ -96,6 +105,10 @@ export const PomodoroStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
   withComputed((store) => ({
+    /** A session the user can come back to: running, paused midway, or on a break. */
+    isActive: computed(
+      () => store.isRunning() || store.timeRemaining() < store.totalTime() || store.sessionType() !== 'focus',
+    ),
     progress: computed(() => {
       const total = store.totalTime();
       if (total <= 0) return 0;
@@ -223,6 +236,26 @@ export const PomodoroStore = signalStore(
         });
       },
 
+      setFocusTask(focusTask: FocusTask | null): void {
+        patchState(store, { focusTask });
+      },
+
+      /** Leaves the cycle: back to an idle focus session with no task. */
+      endSession(): void {
+        clearTimerInterval();
+        native.endNativeSession();
+        const total = durationSeconds('focus', store.settings());
+        patchState(store, {
+          sessionType: 'focus',
+          focusTask: null,
+          isRunning: false,
+          timeRemaining: total,
+          totalTime: total,
+          startedAt: null,
+          endAt: null,
+        });
+      },
+
       skipSession(): void {
         clearTimerInterval();
         handleSessionComplete();
@@ -291,5 +324,11 @@ export const PomodoroStore = signalStore(
         patchState(store, { timerIntervalId: id });
       },
     };
+  }),
+  withHooks({
+    // Here and not in a page: the timer must catch up whichever screen is open
+    onInit(store) {
+      void App.addListener('resume', () => store.recoverFromBackground());
+    },
   }),
 );
