@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { TasksSectionComponent } from './tasks-section.component';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskSheetComponent } from '../create-task-sheet/create-task-sheet.component';
+import { provideTranslateTesting } from '../../../../shared/testing/provide-translate-testing';
 
 describe('TasksSectionComponent', () => {
   let component: TasksSectionComponent;
@@ -12,7 +13,8 @@ describe('TasksSectionComponent', () => {
     todayTasks: ReturnType<typeof signal<never[]>>;
     selectedDate: ReturnType<typeof signal<Date>>;
     isLoading: ReturnType<typeof signal<boolean>>;
-    loadTasksForDate: jasmine.Spy;
+    silentRefresh: jasmine.Spy;
+    preserveDisplayOrder: jasmine.Spy;
     toggleTaskCompletion: jasmine.Spy;
     setEditingTask: jasmine.Spy;
   }>;
@@ -35,7 +37,8 @@ describe('TasksSectionComponent', () => {
       todayTasks: signal([]),
       selectedDate: signal(selectedDate),
       isLoading: signal(false),
-      loadTasksForDate: jasmine.createSpy('loadTasksForDate').and.returnValue(Promise.resolve()),
+      silentRefresh: jasmine.createSpy('silentRefresh').and.returnValue(Promise.resolve()),
+      preserveDisplayOrder: jasmine.createSpy('preserveDisplayOrder'),
       toggleTaskCompletion: jasmine.createSpy('toggleTaskCompletion').and.returnValue(Promise.resolve()),
       setEditingTask: jasmine.createSpy('setEditingTask'),
     } as unknown as typeof storeSpy;
@@ -47,6 +50,7 @@ describe('TasksSectionComponent', () => {
       providers: [
         { provide: TasksStore, useValue: storeSpy },
         { provide: ModalController, useValue: modalCtrlSpy },
+        provideTranslateTesting(),
       ],
     }).compileComponents();
 
@@ -69,7 +73,7 @@ describe('TasksSectionComponent', () => {
     );
   }));
 
-  // 13. After modal dismisses with role 'confirm', calls store.loadTasksForDate(selectedDate)
+  // 13. After modal dismisses with role 'confirm', calls store.silentRefresh(selectedDate)
   it('reloads tasks after modal dismisses with confirm role', fakeAsync(() => {
     const modalMock = makeModalMock('confirm');
     modalCtrlSpy.create.and.returnValue(Promise.resolve(modalMock));
@@ -77,7 +81,7 @@ describe('TasksSectionComponent', () => {
     component.openSheet();
     tick();
 
-    expect(storeSpy.loadTasksForDate).toHaveBeenCalledWith(selectedDate);
+    expect(storeSpy.silentRefresh).toHaveBeenCalledWith(selectedDate);
   }));
 
   // 14. After modal dismisses with any role, clears the editing task and reloads
@@ -89,6 +93,6 @@ describe('TasksSectionComponent', () => {
     tick();
 
     expect(storeSpy.setEditingTask).toHaveBeenCalledWith(null);
-    expect(storeSpy.loadTasksForDate).toHaveBeenCalledWith(selectedDate);
+    expect(storeSpy.silentRefresh).toHaveBeenCalledWith(selectedDate);
   }));
 });

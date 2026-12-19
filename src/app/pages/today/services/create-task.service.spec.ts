@@ -3,6 +3,7 @@ import { CreateTaskService, TaskFormValue } from './create-task.service';
 import { TasksStore } from '../../../store/tasks.store';
 import { TasksService } from '../../../core/services/tasks/tasks.service';
 import { Tables } from '../../../shared/types/database.types';
+import { provideTranslateTesting } from '../../../shared/testing/provide-translate-testing';
 
 type Task = Tables<'tasks'>;
 
@@ -58,6 +59,7 @@ describe('CreateTaskService', () => {
         CreateTaskService,
         { provide: TasksStore, useValue: storeSpy },
         { provide: TasksService, useValue: tasksSvcSpy },
+        provideTranslateTesting(),
       ],
     });
 
