@@ -35,12 +35,14 @@ export const HabitsStore = signalStore(
   })),
   withMethods((store, habitsService = inject(HabitsService)) => ({
     async loadHabitsForDate(date: Date): Promise<void> {
+      const sameDay = store.selectedDate().toDateString() === date.toDateString();
       patchState(store, { isLoading: true, error: null, selectedDate: date });
       try {
         const habits = await habitsService.getHabitsForDate(date);
         patchState(store, { habits, isLoading: false });
       } catch (e) {
-        patchState(store, { error: String(e), isLoading: false });
+        // Keep the list only if it belongs to this day; otherwise it would show another day's items
+        patchState(store, { error: String(e), isLoading: false, habits: sameDay ? store.habits() : [] });
       }
     },
 

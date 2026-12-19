@@ -1,0 +1,41 @@
+# Feature: ui-linea
+
+Rebuild the app UI on the approved final proposal: day timeline (A), full-screen focus (B), pill tab bar (C).
+Branch: `feat/ui-linea` (on top of `chore/adopt-odd`). Delivery: ask-on-risk. Tests: `npx ng test --watch=false --browsers=ChromeHeadless`. Baseline: 188 pass, 7 skipped.
+Design: https://claude.ai/artifact/7iT3WwaCa35TmmuV3FpSz6 (artboards `F-*`; token values in `F-Guia`).
+
+## Specs
+
+- S1. Audit P0: pending habit chips must be readable in every theme.
+- S2. Audit P0: a failed load must show an error with a retry, never the "Nothing scheduled" state.
+- S3. Remove the Monochrome theme ("si quitalo"). A saved `monochrome` preference becomes light.
+- S4. Tokens from `F-Guia` in light and dark: colors, Barlow and Barlow Condensed, radius 8 for cards and controls, 12 for tabs and timer buttons. Amber marks only now, the main action and high priority.
+- S5. Accessibility base from the audit: touch targets of at least 44px, visible focus, named icon buttons, zoom allowed, reduced motion respected.
+- S6. Tabs from proposal C ("el tabs debe ser el de c, me gusta bastante"): Today, Habits, Focus, with a filled active pill. Settings moves to the screen headers.
+- S7. Tasks get an optional time and duration. The migration has its own commit and is not applied to Supabase without explicit approval. The app must keep working before it is applied.
+- S8. Today: week strip in the header, one timeline with tasks, habits and Google Calendar events, a "now" marker, free gaps that suggest a pending task that fits, and a section for items without a time.
+- S9. Google Calendar can be connected and disconnected from Settings.
+- S10. Habits: each habit shows its week as stops on a line and a "mark today" button; the header sums the week.
+- S11. New task: what, how long, where it fits today, priority; note, repeat and subtasks stay available.
+- S12. Focus tab picks task and session length, then opens a full-screen timer without tabs. Breaks use the amber screen and offer pending habits.
+
+Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed tasks, repeat options, date picker, pull to refresh, habit create/edit/delete/reorder, Pomodoro settings and native status.
+
+## Tasks
+
+- [x] T1. P0 fixes (S1, S2 for Today; Habits load error lands with T6). Inline. RED: 4 missing-member failures; GREEN: 194 pass.
+- [ ] T2. Tokens, type, accessibility base, remove Monochrome (S3, S4, S5). Inline.
+- [ ] T3. Tab bar, headers, Settings with Google Calendar (S5, S6, S9). Inline.
+- [ ] T4. Task time and duration: migration, types, save path (S7). Inline. Risk: item 1.
+- [ ] T5. Today timeline (S8). Inline.
+- [ ] T6. Habits (S10). Inline.
+- [ ] T7. New task sheet (S11). Inline.
+- [ ] T8. Focus setup, session and break (S12). Inline.
+- [ ] T9. Independent verification of the whole feature.
+
+## Log
+
+- L1 (2026-12-19, user, verbatim): "Usa /impeccable audit y analiza el proyecto y su design systmen, dame un reporte de sto y genera tres propuestas para una ui diferente para nuestra app. siente libre de cambiar casas en estas propuestas y agregalas en un artifact para poder tomar una descicion"
+- L2 (user): "me gusta tu recoemndacion pero el tabs debe ser el de c, me gusta bastante"; then "crea la propeusta final".
+- L3 (user, on removing Monochrome and starting the implementation): "si quitalo".
+- L4 (finding): `get_tasks_for_date` returns JSON and its SQL is not in this repo. Before applying the migration, confirm it returns the new columns.

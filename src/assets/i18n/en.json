@@ -145,6 +145,7 @@
   },
   "today": {
     "title": "Pendie",
+    "load_error": "We couldn't load your day. Check your connection.",
     "schedule": "Schedule",
     "tasks": "Tasks",
     "habits": "Habits",
@@ -225,6 +226,7 @@
     "sun": "Sun"
   },
   "common": {
+    "retry": "Try again",
     "toggle_label": "Toggle {{ label }}",
     "and": "and"
   }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PopoverController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -23,6 +23,7 @@ import { CalendarStore } from '../../store/calendar.store';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    IonButton,
     IonContent,
     IonRefresher,
     IonRefresherContent,
@@ -56,8 +57,11 @@ export class TodayPage {
     return selectedMidnight < todayMidnight;
   });
 
+  hasLoadError = computed(() => !!this.tasksStore.error() || !!this.habitsStore.error());
+
   isEmptyState = computed(
     () =>
+      !this.hasLoadError() &&
       !this.tasksStore.isLoading() &&
       !this.habitsStore.isLoading() &&
       !this.calendarStore.isLoading() &&
@@ -91,6 +95,12 @@ export class TodayPage {
       this.calendarStore.loadEventsForDate(date),
     ]);
     (event.target as HTMLIonRefresherElement).complete();
+  }
+
+  retry(): void {
+    const date = this.selectedDate();
+    this.habitsStore.loadHabitsForDate(date);
+    this.tasksStore.loadTasksForDate(date);
   }
 
   private handleCalendarReturn(): void {

@@ -14,6 +14,13 @@
   <div class="content-wrapper">
     <app-date-slider [(selectedDate)]="selectedDate" />
 
+    @if (hasLoadError()) {
+    <div class="load-error" role="alert">
+      <p>{{ 'today.load_error' | translate }}</p>
+      <ion-button fill="outline" (click)="retry()">{{ 'common.retry' | translate }}</ion-button>
+    </div>
+    }
+
     @if (isEmptyState()) {
     <app-today-empty-state
       [isPast]="isPastDate()"

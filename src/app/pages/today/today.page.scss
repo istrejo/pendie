@@ -9,3 +9,20 @@
   gap: var(--spacing-lg);
   padding-bottom: var(--spacing-xl);
 }
+
+.load-error {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+
+  p {
+    margin: 0 0 var(--spacing-sm);
+  }
+
+  ion-button {
+    --color: currentColor;
+    --border-color: currentColor;
+    margin: 0;
+  }
+}

@@ -47,12 +47,14 @@ export const TasksStore = signalStore(
     },
 
     async loadTasksForDate(date: Date): Promise<void> {
+      const sameDay = store.selectedDate().toDateString() === date.toDateString();
       patchState(store, { isLoading: true, error: null, selectedDate: date });
       try {
         const tasks = await tasksService.getTasksForDate(date);
         patchState(store, { tasks, isLoading: false });
       } catch (e) {
-        patchState(store, { error: String(e), isLoading: false });
+        // Keep the list only if it belongs to this day; otherwise it would show another day's items
+        patchState(store, { error: String(e), isLoading: false, tasks: sameDay ? store.tasks() : [] });
       }
     },
 
