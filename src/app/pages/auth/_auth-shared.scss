@@ -42,10 +42,10 @@ ion-content {
   }
 
   h1 {
-    font-size: 32px;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
     font-weight: 700;
-    line-height: 40px;
-    letter-spacing: -0.02em;
+    line-height: 1;
     margin: 0;
   }
 }
@@ -78,7 +78,7 @@ ion-content {
 
 .error-banner {
   background: var(--color-error-container);
-  color: var(--ion-color-danger);
+  color: var(--color-on-error-container);
   border-radius: var(--radius-md);
   padding: var(--spacing-sm) var(--spacing-md);
   font-size: 14px;
@@ -91,10 +91,11 @@ ion-content {
 .submit-btn {
   --border-radius: var(--radius-md);
   margin-bottom: var(--spacing-sm);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-item);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 52px;
 }
 
 .or-divider {
@@ -102,7 +103,7 @@ ion-content {
   align-items: center;
   gap: var(--spacing-md);
   margin: var(--spacing-sm) 0;
-  color: var(--color-outline);
+  color: var(--color-on-surface-variant);
   font-size: 14px;
 
   &::before,
@@ -120,10 +121,11 @@ ion-content {
   --background: transparent;
   --background-hover: var(--color-surface-container-low);
   margin-bottom: var(--spacing-sm);
-  font-size: 12px;
+  font-size: var(--text-body);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 48px;
 
   .google-icon {
     width: 20px;
@@ -141,9 +143,9 @@ ion-content {
   color: var(--color-on-surface-variant);
 
   a {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: 0.05em;
+    letter-spacing: 0;
     color: var(--ion-color-primary);
     text-decoration: none;
 

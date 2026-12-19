@@ -1,4 +1,8 @@
-<app-header [title]="'pomodoro.title' | translate" endIcon="cog" (endClick)="openSettings()" />
+<app-header
+  [title]="'pomodoro.title' | translate"
+  [actions]="[{ id: 'settings', icon: 'options-outline', label: ('pomodoro.settings.title' | translate) }]"
+  (action)="openSettings()"
+/>
 
 <ion-content class="ion-text-center">
   <div class="pomodoro-container">

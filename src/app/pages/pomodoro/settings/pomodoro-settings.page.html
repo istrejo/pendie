@@ -1,7 +1,7 @@
 <app-header
   [title]="'pomodoro.settings.title' | translate"
-  startIcon="arrow-back"
-  (startClick)="goBack()"
+  [backLabel]="'common.back' | translate"
+  (back)="goBack()"
 />
 
 <ion-content>
@@ -58,7 +58,7 @@
         <div class="card-header">
           <ion-icon
             name="timer"
-            class="card-icon card-icon--tertiary"
+            class="card-icon card-icon--primary"
           ></ion-icon>
           <span class="card-label">{{ 'pomodoro.settings.long_break' | translate }}</span>
         </div>
@@ -70,7 +70,7 @@
           [max]="45"
           [step]="5"
           [value]="longBreakDuration()"
-          color="tertiary"
+          color="primary"
           (ionChange)="updateLongBreak($event)"
         ></ion-range>
         <div class="range-labels">
@@ -107,6 +107,7 @@
           <ion-button
             fill="clear"
             size="small"
+            [attr.aria-label]="'pomodoro.settings.decrease' | translate"
             [disabled]="!canDecrementInterval()"
             (click)="decrementInterval()"
           >
@@ -116,6 +117,7 @@
           <ion-button
             fill="clear"
             size="small"
+            [attr.aria-label]="'pomodoro.settings.increase' | translate"
             [disabled]="!canIncrementInterval()"
             (click)="incrementInterval()"
           >

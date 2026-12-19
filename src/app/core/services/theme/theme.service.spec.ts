@@ -74,21 +74,8 @@ describe('ThemeService', () => {
     expect(localStorageSpy.setItem).toHaveBeenCalledWith('pendie_theme', 'dark');
   });
 
-  it('toggle() flips from dark to monochrome', () => {
+  it('toggle() flips from dark to light', () => {
     stubLocalStorage('dark');
-    stubMatchMedia(false);
-
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ThemeService);
-
-    service.toggle();
-
-    expect(service.theme()).toBe('monochrome');
-    expect(localStorageSpy.setItem).toHaveBeenCalledWith('pendie_theme', 'monochrome');
-  });
-
-  it('toggle() flips from monochrome to light', () => {
-    stubLocalStorage('monochrome');
     stubMatchMedia(false);
 
     TestBed.configureTestingModule({});
@@ -98,6 +85,17 @@ describe('ThemeService', () => {
 
     expect(service.theme()).toBe('light');
     expect(localStorageSpy.setItem).toHaveBeenCalledWith('pendie_theme', 'light');
+  });
+
+  it('turns a saved monochrome preference into light, even on a dark system', () => {
+    stubLocalStorage('monochrome');
+    stubMatchMedia(true);
+
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(ThemeService);
+
+    expect(service.theme()).toBe('light');
+    expect(document.body.classList.contains('dark')).toBeFalse();
   });
 
   it('set() adds .dark class to document.body when setting dark theme', () => {

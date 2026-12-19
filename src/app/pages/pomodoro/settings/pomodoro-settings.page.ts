@@ -13,7 +13,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppHeaderComponent } from '../../../shared/components/app-header/app-header.component';
 import { addIcons } from 'ionicons';
-import { arrowBack, timer, cafe, body, add, remove } from 'ionicons/icons';
+import { timer, cafe, body, add, remove } from 'ionicons/icons';
 import { PomodoroConfigService } from '../services/pomodoro-config.service';
 
 @Component({
@@ -50,7 +50,7 @@ export class PomodoroSettingsPage {
   canIncrementInterval = this.config.canIncrementInterval;
 
   constructor() {
-    addIcons({ arrowBack, timer, cafe, body, add, remove });
+    addIcons({ timer, cafe, body, add, remove });
   }
 
   /** Extracts the numeric value from Ionic's range event and delegates to the config service. */

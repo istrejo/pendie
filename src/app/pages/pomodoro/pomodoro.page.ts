@@ -10,7 +10,7 @@ import {
   refresh,
   playSkipForward,
   timer,
-  cog,
+  optionsOutline,
   cafe,
   body,
 } from 'ionicons/icons';
@@ -71,7 +71,7 @@ export class PomodoroPage {
   buttonLabel = computed(() => (this.store.isRunning() ? 'pomodoro.pause' : 'pomodoro.start'));
 
   constructor() {
-    addIcons({ play, pause, refresh, playSkipForward, timer, cog, cafe, body });
+    addIcons({ play, pause, refresh, playSkipForward, timer, optionsOutline, cafe, body });
     App.addListener('resume', () => {
       this.store.recoverFromBackground();
     });

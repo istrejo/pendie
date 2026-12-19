@@ -14,14 +14,6 @@ ion-content::part(scroll) {
 .page-header {
   margin-bottom: 4px;
 
-  h1 {
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 28px;
-    color: var(--ion-text-color);
-    margin: 0 0 4px;
-  }
-
   p {
     font-size: 14px;
     line-height: 20px;
@@ -31,8 +23,8 @@ ion-content::part(scroll) {
 }
 
 .settings-card {
-  background: var(--color-surface);
-  border-radius: 12px;
+  background: var(--color-surface-container-lowest);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-outline-variant);
   padding: 16px;
   display: flex;
@@ -117,15 +109,13 @@ ion-content::part(scroll) {
 }
 
 .row-label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--ion-text-color);
 }
 
 .row-sublabel {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
   color: var(--color-on-surface-variant);
 }
 
@@ -154,7 +144,6 @@ ion-content::part(scroll) {
     font-size: 14px;
     color: var(--ion-text-color);
     cursor: pointer;
-    outline: none;
 
     &:focus {
       border-color: var(--ion-color-primary);
@@ -211,34 +200,22 @@ ion-content::part(scroll) {
   flex-shrink: 0;
 }
 
-.connected-status {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ion-color-success);
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  display: inline-block;
-  flex-shrink: 0;
+.integration-error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ion-color-danger);
 }
 
 .btn-disconnect {
   background: none;
   border: none;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+  min-height: var(--touch-target);
   color: var(--ion-color-danger);
   cursor: pointer;
   padding: 8px 12px;
   border-radius: 8px;
-  letter-spacing: 0.03em;
 
   &:active {
     background: color-mix(in srgb, var(--ion-color-danger) 15%, transparent);
@@ -248,13 +225,13 @@ ion-content::part(scroll) {
 .btn-connect {
   background: none;
   border: 1px solid var(--ion-color-primary);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+  min-height: var(--touch-target);
   color: var(--ion-color-primary);
   cursor: pointer;
   padding: 7px 12px;
   border-radius: 8px;
-  letter-spacing: 0.03em;
 
   &:active {
     background: color-mix(in srgb, var(--ion-color-primary) 15%, transparent);
@@ -273,6 +250,7 @@ ion-content::part(scroll) {
   color: var(--ion-color-danger);
   cursor: pointer;
   padding: 8px 0;
+  min-height: var(--touch-target);
 
   ion-icon {
     font-size: 18px;

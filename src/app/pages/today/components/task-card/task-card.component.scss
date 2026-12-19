@@ -101,7 +101,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    border: 2px solid var(--color-surface-container-high, #dce9ff);
+    border: 2px solid var(--color-outline);
     background: transparent;
     display: flex;
     align-items: center;
@@ -115,7 +115,7 @@
     &--done {
       background: var(--ion-color-primary);
       border-color: var(--ion-color-primary);
-      color: #fff;
+      color: var(--ion-color-primary-contrast);
     }
 
     &:active {

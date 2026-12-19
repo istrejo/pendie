@@ -1,36 +1,22 @@
 import { Injectable, computed, signal } from '@angular/core';
 
-export type Theme = 'light' | 'dark' | 'monochrome';
+export type Theme = 'light' | 'dark';
 
 export interface ThemeConfig {
   id: Theme;
-  label: string;
-  description: string;
   colors: [string, string, string];
 }
 
 export const THEMES: ThemeConfig[] = [
   {
     id: 'light',
-    label: 'Pendiente Light',
-    description: 'Clean and bright productivity focus',
-    colors: ['#f8f9ff', '#004ac6', '#006c49'],
+    colors: ['#F2F6F3', '#0F4A3C', '#F5B82E'],
   },
   {
     id: 'dark',
-    label: 'Clear Indigo Dark',
-    description: 'Deep navy with indigo accents',
-    colors: ['#0b1326', '#6366f1', '#7bd0ff'],
-  },
-  {
-    id: 'monochrome',
-    label: 'Monochrome',
-    description: 'High-contrast minimalist aesthetic',
-    colors: ['#131313', '#ffffff', '#8e9192'],
+    colors: ['#0B1714', '#5FB79B', '#F5B82E'],
   },
 ];
-
-const VALID_THEMES = new Set<Theme>(['light', 'dark', 'monochrome']);
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -38,16 +24,14 @@ export class ThemeService {
   private readonly _theme = signal<Theme>(this.resolveInitial());
 
   readonly theme = this._theme.asReadonly();
-  readonly isDark = computed(() => this._theme() !== 'light');
+  readonly isDark = computed(() => this._theme() === 'dark');
 
   constructor() {
     this.apply(this._theme());
   }
 
   toggle(): void {
-    const order: Theme[] = ['light', 'dark', 'monochrome'];
-    const next = (order.indexOf(this._theme()) + 1) % order.length;
-    this.set(order[next]);
+    this.set(this._theme() === 'light' ? 'dark' : 'light');
   }
 
   set(theme: Theme): void {
@@ -57,13 +41,13 @@ export class ThemeService {
   }
 
   private apply(theme: Theme): void {
-    document.body.classList.toggle('dark', theme !== 'light');
-    document.body.classList.toggle('monochrome', theme === 'monochrome');
+    document.body.classList.toggle('dark', theme === 'dark');
   }
 
   private resolveInitial(): Theme {
-    const saved = localStorage.getItem(this.THEME_KEY) as Theme | null;
-    if (saved && VALID_THEMES.has(saved)) return saved;
+    const saved = localStorage.getItem(this.THEME_KEY);
+    // Any other saved value is the retired Monochrome theme, which maps to light
+    if (saved) return saved === 'dark' ? 'dark' : 'light';
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 }

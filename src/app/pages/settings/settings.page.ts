@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ThemeService, THEMES, Theme } from '@core/services/theme/theme.service';
@@ -15,12 +16,6 @@ import {
   chevronDown, colorPalette, language, gitMerge, checkmark,
 } from 'ionicons/icons';
 
-interface Integration { id: string; icon: string; translateKey: string; }
-
-const INTEGRATIONS: Integration[] = [
-  { id: 'google-calendar', icon: 'logo-google', translateKey: 'settings.integrations_items.google_calendar' },
-];
-
 @Component({
   selector: 'app-settings',
   templateUrl: 'settings.page.html',
@@ -33,9 +28,9 @@ export class SettingsPage {
   private authSvc     = inject(AuthService);
   private router      = inject(Router);
   private languageSvc = inject(LanguageService);
+  private location    = inject(Location);
 
   protected readonly calendarStore = inject(CalendarStore);
-  protected readonly integrations  = INTEGRATIONS;
   protected readonly themes        = THEMES;
   protected readonly currentTheme  = this.themeSvc.theme;
   protected readonly currentLang   = this.languageSvc.currentLang;
@@ -43,6 +38,7 @@ export class SettingsPage {
 
   constructor() {
     addIcons({ logOutOutline, personCircleOutline, logoGoogle, chevronDown, colorPalette, language, gitMerge, checkmark });
+    if (!this.calendarStore.statusChecked()) void this.calendarStore.checkStatus();
     this.authSvc.getSession().then(session => {
       if (session?.user?.email) this.userEmail.set(session.user.email);
     });
@@ -58,6 +54,12 @@ export class SettingsPage {
 
   protected connectCalendar(): void    { void this.calendarStore.connect(); }
   protected disconnectCalendar(): void { void this.calendarStore.disconnect(); }
+
+  protected goBack(): void {
+    // A direct load has no previous screen to return to
+    if (window.history.length > 1) this.location.back();
+    else void this.router.navigate(['/tabs/today']);
+  }
 
   async logout(): Promise<void> {
     await this.authSvc.signOut();

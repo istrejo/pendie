@@ -17,9 +17,9 @@
   }
 
   &.completed {
-    background: var(--color-secondary-container);
-    border-color: var(--color-secondary-container);
-    color: var(--color-on-secondary-container);
+    background: var(--ion-color-primary);
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
   }
 
   .chip-label {

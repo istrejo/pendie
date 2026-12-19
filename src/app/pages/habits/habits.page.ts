@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { IonContent, IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonIcon } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
-import { addOutline, trashOutline } from 'ionicons/icons';
+import { addOutline, optionsOutline, trashOutline } from 'ionicons/icons';
 import { HabitsStore } from '../../store/habits.store';
 import { HabitWithCompletion } from '../../core/services/habits/habits.service';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
@@ -37,11 +38,12 @@ import { CreateHabitModalComponent } from './components/create-habit-modal/creat
 export class HabitsPage implements OnInit {
   habitsStore = inject(HabitsStore);
   private modalCtrl = inject(ModalController);
+  private router = inject(Router);
 
   isDragging = signal(false);
 
   constructor() {
-    addIcons({ addOutline, trashOutline });
+    addIcons({ addOutline, optionsOutline, trashOutline });
   }
 
   ngOnInit(): void {
@@ -66,6 +68,11 @@ export class HabitsPage implements OnInit {
 
   onDragStart(): void { this.isDragging.set(true); }
   onDragEnd(): void { this.isDragging.set(false); }
+
+  onHeaderAction(id: string): void {
+    if (id === 'add') void this.openCreateModal();
+    else void this.router.navigate(['/tabs/settings']);
+  }
 
   async openCreateModal(): Promise<void> {
     const modal = await this.modalCtrl.create({

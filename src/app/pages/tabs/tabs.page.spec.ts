@@ -24,4 +24,14 @@ describe('TabsPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('offers Today, Habits and Focus; Settings lives in the headers', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const labels = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('ion-tab-button ion-label'),
+      (el) => el.textContent?.trim(),
+    );
+    expect(labels).toEqual(['Today', 'Habits', 'Focus']);
+  });
 });

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { calendarOutline, repeatOutline, timerOutline, settingsOutline } from 'ionicons/icons';
+import { calendarOutline, repeatOutline, timerOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tabs',
@@ -13,6 +13,6 @@ import { calendarOutline, repeatOutline, timerOutline, settingsOutline } from 'i
 })
 export class TabsPage {
   constructor() {
-    addIcons({ calendarOutline, repeatOutline, timerOutline, settingsOutline });
+    addIcons({ calendarOutline, repeatOutline, timerOutline });
   }
 }

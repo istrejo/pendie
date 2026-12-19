@@ -85,7 +85,6 @@
   font-weight: 600;
   color: var(--color-on-surface);
   padding: 4px 0 8px;
-  outline: none;
 
   &::placeholder {
     color: var(--color-on-surface-variant);
@@ -102,7 +101,6 @@
   font-size: 14px;
   color: var(--color-on-surface);
   resize: none;
-  outline: none;
   box-sizing: border-box;
   font-family: inherit;
 
@@ -187,7 +185,6 @@
   font-size: 14px;
   color: var(--color-on-surface);
   padding: 6px 0;
-  outline: none;
 
   &::placeholder {
     color: var(--color-on-surface-variant);

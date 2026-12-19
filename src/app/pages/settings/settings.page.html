@@ -1,8 +1,11 @@
-<app-header [title]="'settings.title' | translate" />
+<app-header
+  [title]="'settings.title' | translate"
+  [backLabel]="'common.back' | translate"
+  (back)="goBack()"
+/>
 
 <ion-content>
   <div class="page-header">
-    <h1>{{ 'settings.title' | translate }}</h1>
     <p>{{ 'settings.subtitle' | translate }}</p>
   </div>
 
@@ -13,9 +16,9 @@
       {{ 'settings.general' | translate }}
     </h2>
     <div class="select-field">
-      <label class="select-label">{{ 'settings.language_label' | translate }}</label>
+      <label class="select-label" for="settings-lang">{{ 'settings.language_label' | translate }}</label>
       <div class="select-wrapper">
-        <select [value]="currentLang()" (change)="onLangChange($event)">
+        <select id="settings-lang" [value]="currentLang()" (change)="onLangChange($event)">
           <option value="system">{{ 'settings.lang.system' | translate }}</option>
           <option value="en">English</option>
           <option value="es">Español</option>
@@ -34,7 +37,9 @@
     @for (theme of themes; track theme.id) {
       <button
         class="theme-row"
+        type="button"
         [class.active]="currentTheme() === theme.id"
+        [attr.aria-pressed]="currentTheme() === theme.id"
         (click)="setTheme(theme.id)"
       >
         <div class="theme-swatches">
@@ -50,6 +55,43 @@
           <ion-icon name="checkmark" color="primary" />
         }
       </button>
+    }
+  </div>
+
+  <!-- Integrations card -->
+  <div class="settings-card">
+    <h2 class="card-title">
+      <ion-icon name="git-merge" aria-hidden="true" />
+      {{ 'settings.integrations' | translate }}
+    </h2>
+    <div class="integration-row">
+      <div class="integration-avatar">
+        <ion-icon name="logo-google" aria-hidden="true" />
+      </div>
+      <div class="integration-info">
+        <span class="row-label">{{ 'settings.integrations_items.google_calendar.name' | translate }}</span>
+        <small class="row-sublabel">
+          @if (calendarStore.connected()) {
+            {{ calendarStore.email() || ('settings.connected' | translate) }}
+          } @else {
+            {{ 'settings.integrations_items.google_calendar.description' | translate }}
+          }
+        </small>
+      </div>
+      @if (!calendarStore.statusChecked() || calendarStore.isConnecting()) {
+        <ion-spinner name="dots" />
+      } @else if (calendarStore.connected()) {
+        <button type="button" class="btn-disconnect" (click)="disconnectCalendar()">
+          {{ 'settings.disconnect' | translate }}
+        </button>
+      } @else {
+        <button type="button" class="btn-connect" (click)="connectCalendar()">
+          {{ 'settings.connect' | translate }}
+        </button>
+      }
+    </div>
+    @if (calendarStore.error()) {
+      <p class="integration-error" role="alert">{{ 'settings.calendar_error' | translate }}</p>
     }
   </div>
 

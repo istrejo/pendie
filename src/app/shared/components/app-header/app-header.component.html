@@ -1,21 +1,30 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
-    @if (startIcon(); as icon) {
-      <ion-buttons slot="start">
-        <ion-button fill="clear" (click)="startClick.emit($event)">
-          <ion-icon [name]="icon"></ion-icon>
-        </ion-button>
-      </ion-buttons>
-    }
+  <div class="bar">
+    <div class="row">
+      @if (backLabel(); as label) {
+        <button type="button" class="icon-btn icon-btn--back" [attr.aria-label]="label" (click)="back.emit()">
+          <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        </button>
+      }
 
-    <ion-title class="app-title">{{ title() }}</ion-title>
+      <h1 class="title">
+        @if (titleHint(); as hint) {
+          <button type="button" class="title-btn" [attr.title]="hint" (click)="titleClick.emit($event)">
+            {{ title() }}
+            <ion-icon name="chevron-down-outline" aria-hidden="true"></ion-icon>
+          </button>
+        } @else {
+          {{ title() }}
+        }
+      </h1>
 
-    @if (endIcon(); as icon) {
-      <ion-buttons slot="end">
-        <ion-button fill="clear" (click)="endClick.emit()">
-          <ion-icon [name]="icon"></ion-icon>
-        </ion-button>
-      </ion-buttons>
-    }
-  </ion-toolbar>
+      @for (item of actions(); track item.id) {
+        <button type="button" class="icon-btn" [attr.aria-label]="item.label" (click)="action.emit(item.id)">
+          <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+        </button>
+      }
+    </div>
+
+    <ng-content />
+  </div>
 </ion-header>

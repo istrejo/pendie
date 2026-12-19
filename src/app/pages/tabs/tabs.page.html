@@ -1,23 +1,18 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom">
-    <ion-tab-button tab="today" href="/tabs/today">
+    <ion-tab-button tab="today" href="/tabs/today" layout="icon-start">
       <ion-icon aria-hidden="true" name="calendar-outline"></ion-icon>
       <ion-label>{{ 'tabs.today' | translate }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="habits" href="/tabs/habits">
+    <ion-tab-button tab="habits" href="/tabs/habits" layout="icon-start">
       <ion-icon aria-hidden="true" name="repeat-outline"></ion-icon>
       <ion-label>{{ 'tabs.habits' | translate }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="pomodoro" href="/tabs/pomodoro">
+    <ion-tab-button tab="pomodoro" href="/tabs/pomodoro" layout="icon-start">
       <ion-icon aria-hidden="true" name="timer-outline"></ion-icon>
       <ion-label>{{ 'tabs.pomodoro' | translate }}</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="settings" href="/tabs/settings">
-      <ion-icon aria-hidden="true" name="settings-outline"></ion-icon>
-      <ion-label>{{ 'tabs.settings' | translate }}</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>

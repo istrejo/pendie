@@ -1,207 +1,161 @@
-// Design tokens from Stitch — Pendie design system
+// Design tokens — "Línea". Values come from the approved proposal (see odd/tasks/ui-linea.md).
 
 :root {
-  // ─── Ionic color: primary ────────────────────────────────────────────────
-  --ion-color-primary: #004ac6;
-  --ion-color-primary-rgb: 0, 74, 198;
-  --ion-color-primary-contrast: #ffffff;
+  // ─── Ionic colors ────────────────────────────────────────────────────────
+  --ion-color-primary: #0F4A3C;
+  --ion-color-primary-rgb: 15, 74, 60;
+  --ion-color-primary-contrast: #FFFFFF;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0042ae;
-  --ion-color-primary-tint: #1a5ccc;
+  --ion-color-primary-shade: #0D4135;
+  --ion-color-primary-tint: #275C50;
 
-  // ─── Ionic color: secondary (green) ──────────────────────────────────────
-  --ion-color-secondary: #006c49;
-  --ion-color-secondary-rgb: 0, 108, 73;
-  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary: #2F6B5A;
+  --ion-color-secondary-rgb: 47, 107, 90;
+  --ion-color-secondary-contrast: #FFFFFF;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #005e40;
-  --ion-color-secondary-tint: #1a7b5b;
+  --ion-color-secondary-shade: #295E4F;
+  --ion-color-secondary-tint: #447A6B;
 
-  // ─── Ionic color: danger ─────────────────────────────────────────────────
-  --ion-color-danger: #ba1a1a;
-  --ion-color-danger-rgb: 186, 26, 26;
-  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger: #B3261E;
+  --ion-color-danger-rgb: 179, 38, 30;
+  --ion-color-danger-contrast: #FFFFFF;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #a41717;
-  --ion-color-danger-tint: #c13131;
+  --ion-color-danger-shade: #9E211A;
+  --ion-color-danger-tint: #BB3C35;
 
   // ─── Background & text ───────────────────────────────────────────────────
-  --ion-background-color: #f8f9ff;
-  --ion-background-color-rgb: 248, 249, 255;
-  --ion-text-color: #0b1c30;
-  --ion-text-color-rgb: 11, 28, 48;
+  --ion-background-color: #F2F6F3;
+  --ion-background-color-rgb: 242, 246, 243;
+  --ion-text-color: #10231D;
+  --ion-text-color-rgb: 16, 35, 29;
 
-  // ─── Typography ──────────────────────────────────────────────────────────
-  --ion-font-family: 'Inter', sans-serif;
+  // ─── Surfaces ────────────────────────────────────────────────────────────
+  --color-surface: #F2F6F3;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #E9F0EC;
+  --color-surface-container: #DFEAE4;
+  --color-surface-container-high: #D3E6DD;
+  --color-surface-container-highest: #C7DBD1;
+  --color-surface-variant: #CBD8D1;
+  --color-inverse-surface: #10231D;
+  --color-inverse-on-surface: #F2F6F3;
+  --color-on-surface: #10231D;
+  --color-on-surface-variant: #4A5F57;
+  --color-outline: #6B8278;
+  --color-outline-variant: #CBD8D1;
+  --color-error-container: #F9DEDC;
+  --color-on-error-container: #7A1610;
 
-  // ─── Custom design tokens ────────────────────────────────────────────────
-  --color-surface: #f8f9ff;
-  --color-surface-bright: #f8f9ff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #eff4ff;
-  --color-surface-container: #e5eeff;
-  --color-surface-container-high: #dce9ff;
-  --color-surface-container-highest: #d3e4fe;
-  --color-surface-dim: #cbdbf5;
-  --color-surface-variant: #d3e4fe;
-  --color-inverse-surface: #213145;
-  --color-on-surface: #0b1c30;
-  --color-on-surface-variant: #434655;
-  --color-on-background: #0b1c30;
-  --color-outline: #737686;
-  --color-outline-variant: #c3c6d7;
-  --color-primary-fixed: #dbe1ff;
-  --color-primary-fixed-dim: #b4c5ff;
-  --color-on-primary-fixed: #00174b;
-  --color-inverse-primary: #b4c5ff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
-  --color-tertiary: #784b00;
-  --color-tertiary-container: #996100;
-  --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #ffeedd;
-  --color-secondary-container: #6cf8bb;
-  --color-on-secondary-container: #00714d;
-  --color-inverse-on-surface: #eaf1ff;
-  --color-tertiary-fixed-dim: #ffb95f;
+  // ─── Line: the day rail, calendar blocks and tab bar ─────────────────────
+  --color-rail: #0F4A3C;
+  --color-track: #B9CBC2;
+  --color-event: #D3E6DD;
+  --color-on-event-variant: #36504A;
+  --color-tab-bar: #FFFFFF;
+  --color-tab-active: #0F4A3C;
+  --color-on-tab-active: #FFFFFF;
+
+  // ─── Same in both themes ─────────────────────────────────────────────────
+  // Accent marks only "now", the main action and high priority
+  --color-accent: #F5B82E;
+  --color-accent-strong: #DFA01A;
+  --color-on-accent: #2B1E00;
+  --color-header: #0F4A3C;
+  --color-on-header: #FFFFFF;
+  --color-on-header-variant: #C4DCD3;
+  --color-focus-elapsed: #082C24;
 
   // ─── Ionic overrides ─────────────────────────────────────────────────────
   --ion-border-color: var(--color-outline-variant);
   --ion-item-background: var(--color-surface);
-  --ion-card-background: var(--color-surface);
-  --ion-toolbar-background: var(--color-surface-container-low);
-  --ion-tab-bar-background: var(--color-surface-container-low);
-  --ion-tab-bar-border-color: var(--color-outline-variant);
+  --ion-card-background: var(--color-surface-container-lowest);
+  --ion-toolbar-background: var(--color-header);
+  --ion-toolbar-color: var(--color-on-header);
 
-  // ─── Spacing tokens ──────────────────────────────────────────────────────
+  // ─── Typography ──────────────────────────────────────────────────────────
+  --ion-font-family: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --text-caption: 0.875rem;
+  --text-body: 1rem;
+  --text-item: 1.0625rem;
+  --text-section: 1.125rem;
+  --text-time: 1.0625rem;
+  --text-title: 2.375rem;
+
+  // ─── Spacing ─────────────────────────────────────────────────────────────
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
+  --touch-target: 44px;
 
-  // ─── Border radius tokens ────────────────────────────────────────────────
+  // ─── Radius ──────────────────────────────────────────────────────────────
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-full: 9999px;
 }
 
-// ─── Dark mode overrides — Deep Indigo palette (source: Stitch design system) ─
-// Class-based: ThemeService owns .dark on document.body
-
+// ThemeService owns .dark on document.body
 .dark {
-  // Shared dark mode base — used by both .dark (Clear Indigo) and .monochrome
-  // ─── Custom design tokens ────────────────────────────────────────────────
-  --color-surface: #0b1326;
-  --color-surface-bright: #31394d;
-  --color-surface-container-lowest: #131b2e;
-  --color-surface-container-low: #131b2e;
-  --color-surface-container: #171f33;
-  --color-surface-container-high: #222a3d;
-  --color-surface-container-highest: #2d3449;
-  --color-surface-dim: #0b1326;
-  --color-surface-variant: #2d3449;
-  --color-inverse-surface: #dae2fd;
-  --color-on-surface: #dae2fd;
-  --color-on-surface-variant: #c7c4d7;
-  --color-on-background: #dae2fd;
-  --color-outline: #4b5563;
-  --color-outline-variant: #1f2937;
-  --color-primary-fixed: #e1e0ff;
-  --color-primary-fixed-dim: #c0c1ff;
-  --color-on-primary-fixed: #07006c;
-  --color-inverse-primary: #494bd6;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
-  --color-tertiary: #bdc2ff;
-  --color-tertiary-container: #7c87f3;
-  --color-on-tertiary: #131e8c;
-  --color-on-tertiary-container: #081486;
-  --color-secondary-container: #005e82;
-  --color-on-secondary-container: #c4e7ff;
-  --color-inverse-on-surface: #171f33;
-  --color-tertiary-fixed-dim: #bdc2ff;
+  // ─── Ionic colors ────────────────────────────────────────────────────────
+  --ion-color-primary: #5FB79B;
+  --ion-color-primary-rgb: 95, 183, 155;
+  --ion-color-primary-contrast: #06231A;
+  --ion-color-primary-contrast-rgb: 6, 35, 26;
+  --ion-color-primary-shade: #54A188;
+  --ion-color-primary-tint: #6FBEA5;
 
-  // ─── Ionic color: primary (blue — matches Stitch Login Dark) ────────────
-  --ion-color-primary: #6366F1;
-  --ion-color-primary-rgb: 59, 130, 246;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3472d8;
-  --ion-color-primary-tint: #4f8ff7;
+  --ion-color-secondary: #8FD9C0;
+  --ion-color-secondary-rgb: 143, 217, 192;
+  --ion-color-secondary-contrast: #06231A;
+  --ion-color-secondary-contrast-rgb: 6, 35, 26;
+  --ion-color-secondary-shade: #7EBFA9;
+  --ion-color-secondary-tint: #9ADDC6;
 
-  // ─── Ionic color: secondary ───────────────────────────────────────────────
-  --ion-color-secondary: #7bd0ff;
-  --ion-color-secondary-rgb: 123, 208, 255;
-  --ion-color-secondary-contrast: #00354a;
-  --ion-color-secondary-contrast-rgb: 0, 53, 74;
-  --ion-color-secondary-shade: #6cb7e0;
-  --ion-color-secondary-tint: #88d5ff;
-
-  // ─── Ionic color: danger ──────────────────────────────────────────────────
-  --ion-color-danger: #ffb4ab;
+  --ion-color-danger: #FFB4AB;
   --ion-color-danger-rgb: 255, 180, 171;
   --ion-color-danger-contrast: #690005;
   --ion-color-danger-contrast-rgb: 105, 0, 5;
-  --ion-color-danger-shade: #e09e96;
-  --ion-color-danger-tint: #ffbcb4;
+  --ion-color-danger-shade: #E09E96;
+  --ion-color-danger-tint: #FFBCB4;
 
-  // ─── Ionic surface overrides ──────────────────────────────────────────────
-  --ion-background-color: #0b1326;
-  --ion-background-color-rgb: 11, 19, 38;
-  --ion-text-color: #dae2fd;
-  --ion-text-color-rgb: 218, 226, 253;
-  --ion-border-color: var(--color-outline-variant);
+  // ─── Background & text ───────────────────────────────────────────────────
+  --ion-background-color: #0B1714;
+  --ion-background-color-rgb: 11, 23, 20;
+  --ion-text-color: #E6F0EB;
+  --ion-text-color-rgb: 230, 240, 235;
+
+  // ─── Surfaces ────────────────────────────────────────────────────────────
+  --color-surface: #0B1714;
+  --color-surface-container-lowest: #13241F;
+  --color-surface-container-low: #10201B;
+  --color-surface-container: #17352C;
+  --color-surface-container-high: #1D3F35;
+  --color-surface-container-highest: #25493E;
+  --color-surface-variant: #2A4139;
+  --color-inverse-surface: #E6F0EB;
+  --color-inverse-on-surface: #0B1714;
+  --color-on-surface: #E6F0EB;
+  --color-on-surface-variant: #9DB5AB;
+  --color-outline: #7A9389;
+  --color-outline-variant: #2A4139;
+  --color-error-container: #5C1512;
+  --color-on-error-container: #FFDAD6;
+
+  // ─── Line: the day rail, calendar blocks and tab bar ─────────────────────
+  --color-rail: #5FB79B;
+  --color-track: #2A4139;
+  --color-event: #17352C;
+  --color-on-event-variant: #9DB5AB;
+  --color-tab-bar: #10201B;
+  --color-tab-active: #8FD9C0;
+  --color-on-tab-active: #06231A;
+
   --ion-item-background: var(--color-surface);
-  --ion-card-background: var(--color-surface-container);
-  --ion-toolbar-background: var(--color-surface-container-low);
-  --ion-tab-bar-background: var(--color-surface-container-low);
-  --ion-tab-bar-border-color: var(--color-outline-variant);
-}
-
-// ─── Monochrome theme overrides — Monochrome Precision design system ──────────
-// Applied alongside .dark: body classes are "dark monochrome"
-// Overrides the indigo palette with a pure B&W achromatic palette.
-
-.dark.monochrome {
-  --color-surface: #131313;
-  --color-surface-bright: #393939;
-  --color-surface-container-lowest: #0e0e0e;
-  --color-surface-container-low: #1b1b1b;
-  --color-surface-container: #1f1f1f;
-  --color-surface-container-high: #2a2a2a;
-  --color-surface-container-highest: #353535;
-  --color-surface-dim: #131313;
-  --color-surface-variant: #353535;
-  --color-inverse-surface: #e2e2e2;
-  --color-on-surface: #e2e2e2;
-  --color-on-surface-variant: #c4c7c8;
-  --color-on-background: #e2e2e2;
-  --color-outline: #8e9192;
-  --color-outline-variant: #444748;
-  --color-inverse-on-surface: #303030;
-  --color-inverse-primary: #5d5f5f;
-
-  // ─── Ionic color: primary — pure white for monochrome ────────────────────
-  --ion-color-primary: #ffffff;
-  --ion-color-primary-rgb: 255, 255, 255;
-  --ion-color-primary-contrast: #2f3131;
-  --ion-color-primary-contrast-rgb: 47, 49, 49;
-  --ion-color-primary-shade: #e0e0e0;
-  --ion-color-primary-tint: #ffffff;
-
-  // ─── Ionic color: secondary — zinc-400 ───────────────────────────────────
-  --ion-color-secondary: #c6c6cf;
-  --ion-color-secondary-rgb: 198, 198, 207;
-  --ion-color-secondary-contrast: #2f3037;
-  --ion-color-secondary-contrast-rgb: 47, 48, 55;
-  --ion-color-secondary-shade: #aeaeb7;
-  --ion-color-secondary-tint: #ccccd4;
-
-  // ─── Ionic surface overrides ─────────────────────────────────────────────
-  --ion-background-color: #131313;
-  --ion-background-color-rgb: 19, 19, 19;
-  --ion-text-color: #e2e2e2;
-  --ion-text-color-rgb: 226, 226, 226;
+  --ion-card-background: var(--color-surface-container-lowest);
+  --ion-border-color: var(--color-outline-variant);
+  --ion-toolbar-background: var(--color-header);
+  --ion-toolbar-color: var(--color-on-header);
 }

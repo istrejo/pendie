@@ -1,7 +1,10 @@
 <app-header
   [title]="'habits.title' | translate"
-  endIcon="add-outline"
-  (endClick)="openCreateModal()"
+  [actions]="[
+    { id: 'add', icon: 'add-outline', label: ('habits.create_modal.title_new' | translate) },
+    { id: 'settings', icon: 'options-outline', label: ('settings.title' | translate) },
+  ]"
+  (action)="onHeaderAction($event)"
 ></app-header>
 
 <ion-content class="page-content">

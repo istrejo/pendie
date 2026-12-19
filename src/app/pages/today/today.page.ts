@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonButton, IonContent, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PopoverController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { calendarOutline, leafOutline, checkboxOutline, addOutline } from 'ionicons/icons';
-import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
+import { calendarOutline, leafOutline, checkboxOutline, addOutline, optionsOutline } from 'ionicons/icons';
+import { AppHeaderComponent, HeaderAction } from '../../shared/components/app-header/app-header.component';
 import { DateSliderComponent } from './components/date-slider/date-slider.component';
 import { CollapsibleSectionComponent } from '../../shared/components/collapsible-section/collapsible-section.component';
 import { HabitsSectionComponent } from './components/habits-section/habits-section.component';
@@ -38,8 +38,6 @@ import { CalendarStore } from '../../store/calendar.store';
 })
 export class TodayPage {
   selectedDate = signal(new Date());
-  calendarIcon = signal('calendar-outline');
-  addTaskIcon = signal('add-outline');
 
   taskSection = viewChild(TasksSectionComponent);
 
@@ -48,6 +46,7 @@ export class TodayPage {
   private calendarStore = inject(CalendarStore);
   private popoverCtrl = inject(PopoverController);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   isPastDate = computed(() => {
     const todayMidnight = new Date();
@@ -55,6 +54,12 @@ export class TodayPage {
     const selectedMidnight = new Date(this.selectedDate());
     selectedMidnight.setHours(0, 0, 0, 0);
     return selectedMidnight < todayMidnight;
+  });
+
+  headerActions = computed<HeaderAction[]>(() => {
+    const settings = { id: 'settings', icon: 'options-outline', label: this.translate.instant('settings.title') };
+    if (this.isPastDate()) return [settings];
+    return [{ id: 'add', icon: 'add-outline', label: this.translate.instant('today.add_task') }, settings];
   });
 
   hasLoadError = computed(() => !!this.tasksStore.error() || !!this.habitsStore.error());
@@ -71,7 +76,7 @@ export class TodayPage {
   );
 
   constructor() {
-    addIcons({ calendarOutline, leafOutline, checkboxOutline, addOutline });
+    addIcons({ calendarOutline, leafOutline, checkboxOutline, addOutline, optionsOutline });
 
     this.calendarStore.checkStatus();
     this.handleCalendarReturn();
@@ -95,6 +100,11 @@ export class TodayPage {
       this.calendarStore.loadEventsForDate(date),
     ]);
     (event.target as HTMLIonRefresherElement).complete();
+  }
+
+  onHeaderAction(id: string): void {
+    if (id === 'add') void this.taskSection()?.openSheet();
+    else void this.router.navigate(['/tabs/settings']);
   }
 
   retry(): void {

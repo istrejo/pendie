@@ -2,7 +2,7 @@
   "tabs": {
     "today": "Hoy",
     "habits": "Hábitos",
-    "pomodoro": "Pomodoro",
+    "pomodoro": "Enfoque",
     "settings": "Ajustes"
   },
   "settings": {
@@ -14,16 +14,12 @@
     "logout": "Cerrar sesión",
     "themes": {
       "light": {
-        "label": "Pendiente Light",
-        "description": "Foco en productividad, limpio y luminoso"
+        "label": "Claro",
+        "description": "Fondo claro con verde"
       },
       "dark": {
-        "label": "Clear Indigo Dark",
-        "description": "Azul marino profundo con acentos índigo"
-      },
-      "monochrome": {
-        "label": "Monocromático",
-        "description": "Estética minimalista de alto contraste"
+        "label": "Oscuro",
+        "description": "Verde profundo para poca luz"
       }
     },
     "languages": {
@@ -38,6 +34,7 @@
     },
     "connect": "Conectar",
     "disconnect": "Desconectar",
+    "calendar_error": "No pudimos conectar con Google Calendar. Intentá de nuevo.",
     "subtitle": "Administrá tus preferencias e integraciones.",
     "general": "General",
     "language_label": "Idioma",
@@ -145,6 +142,7 @@
   },
   "today": {
     "title": "Pendie",
+    "pick_date": "Elegir otra fecha",
     "load_error": "No pudimos cargar tu día. Revisá tu conexión.",
     "schedule": "Agenda",
     "tasks": "Tareas",
@@ -210,6 +208,8 @@
       "focus_duration": "Duración del enfoque",
       "short_break": "Descanso corto",
       "long_break": "Descanso largo",
+      "decrease": "Disminuir",
+      "increase": "Aumentar",
       "min_unit": "min",
       "auto_start_breaks": "Auto-iniciar descansos",
       "auto_start_focus": "Auto-iniciar enfoque",
@@ -226,6 +226,7 @@
     "sun": "Dom"
   },
   "common": {
+    "back": "Volver",
     "retry": "Reintentar",
     "toggle_label": "Activar {{ label }}",
     "and": "y"

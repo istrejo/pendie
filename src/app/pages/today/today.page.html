@@ -1,9 +1,9 @@
 <app-header
   title="Pendie"
-  [startIcon]="calendarIcon()"
-  [endIcon]="isPastDate() ? undefined : addTaskIcon()"
-  (startClick)="openDatePicker($event)"
-  (endClick)="taskSection()?.openSheet()"
+  [titleHint]="'today.pick_date' | translate"
+  [actions]="headerActions()"
+  (titleClick)="openDatePicker($event)"
+  (action)="onHeaderAction($event)"
 />
 
 <ion-content [fullscreen]="true" class="today-content">

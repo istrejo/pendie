@@ -6,8 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--color-surface-container-lowest, #fff);
-  border: 1px solid var(--ion-border-color, #e2e8f0);
+  background: var(--color-surface-container-lowest);
+  border: 1px solid var(--ion-border-color);
   border-radius: 12px;
   padding: 14px 16px;
   transition: box-shadow 0.2s;
@@ -35,7 +35,7 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: var(--color-surface-container, #e5eeff);
+  background: var(--color-surface-container);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,7 +47,7 @@
 
 .habit-card--completed .habit-icon {
   background: var(--ion-color-primary);
-  color: #fff;
+  color: var(--ion-color-primary-contrast);
 }
 
 .habit-title {
@@ -67,7 +67,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 2px solid var(--color-surface-container-high, #dce9ff);
+  border: 2px solid var(--color-surface-container-high);
   background: transparent;
   display: flex;
   align-items: center;
@@ -81,7 +81,7 @@
   &--done {
     background: var(--ion-color-primary);
     border-color: var(--ion-color-primary);
-    color: #fff;
+    color: var(--ion-color-primary-contrast);
   }
 
   &:active {

@@ -1,20 +1,69 @@
-ion-header {
-  ion-toolbar {
-    --background: var(--ion-background-color);
+.bar {
+  background: var(--color-header);
+  color: var(--color-on-header);
+  padding: calc(var(--ion-safe-area-top, 0px) + 10px) 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch-target);
+  margin-right: -10px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.title-btn,
+.icon-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+
+  &:focus-visible {
+    outline-color: var(--color-accent);
   }
+}
 
-  .app-title {
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--ion-color-primary);
-    margin: 0;
-    flex: 1;
-    text-align: center;
-    letter-spacing: -0.02em;
+.title-btn {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-target);
+  padding: 0;
+  text-align: left;
+
+  ion-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  font-size: 26px;
+
+  &--back {
+    margin-left: -10px;
   }
 }

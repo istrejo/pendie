@@ -1,5 +1,14 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon } from '@ionic/angular/standalone';
+import { IonHeader, IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { arrowBackOutline, chevronDownOutline } from 'ionicons/icons';
+
+export interface HeaderAction {
+  id: string;
+  icon: string;
+  /** Accessible name, already translated. */
+  label: string;
+}
 
 @Component({
   selector: 'app-header',
@@ -7,13 +16,21 @@ import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon } from 
   styleUrls: ['app-header.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon],
+  imports: [IonHeader, IonIcon],
 })
 export class AppHeaderComponent {
   title = input.required<string>();
-  startIcon = input<string>();
-  endIcon = input<string>();
+  /** When set, the title becomes a button with this hint as its accessible description. */
+  titleHint = input<string>();
+  /** When set, shows a back button with this accessible name. */
+  backLabel = input<string>();
+  actions = input<HeaderAction[]>([]);
 
-  startClick = output<MouseEvent>();
-  endClick = output<void>();
+  titleClick = output<MouseEvent>();
+  back = output<void>();
+  action = output<string>();
+
+  constructor() {
+    addIcons({ arrowBackOutline, chevronDownOutline });
+  }
 }

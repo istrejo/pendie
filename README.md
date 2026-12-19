@@ -31,7 +31,7 @@ Pendie is built with modern Angular and Ionic architecture: standalone component
 
 ### Settings and account
 
-- Light, dark, and monochrome themes.
+- Light and dark themes.
 - English and Spanish localization.
 - Email/password authentication.
 - Google OAuth and Apple Sign-In.
