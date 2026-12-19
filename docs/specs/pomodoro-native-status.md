@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Platform-native timer visibility: iOS Dynamic Island via Live Activities, Android persistent foreground notification, and session-end local notifications on both platforms.
+Platform-native timer visibility: iOS Dynamic Island via Live Activities. Android has no native foreground notification support for this feature.
 
 ## Requirements
 
@@ -40,63 +40,6 @@ The system MUST start the Live Activity when the timer starts, update it on paus
 - THEN the timer starts normally without a Live Activity
 - AND no error is shown to the user
 
-### Requirement: Android Foreground Notification
-
-The system MUST display a persistent foreground notification when a Pomodoro timer session is running on Android.
-
-The notification MUST show the session type and remaining time, updated at least every 10 seconds.
-
-The system MUST start the foreground service on timer start, update it periodically, and stop it on session completion or reset.
-
-#### Scenario: Timer start shows foreground notification
-
-- GIVEN the user is on Android with notification permissions granted
-- WHEN the user starts a 25-minute focus session
-- THEN a persistent notification appears showing "Focus — 25:00"
-- AND the notification is non-dismissable by the system
-
-#### Scenario: Notification updates with remaining time
-
-- GIVEN a foreground notification is active
-- WHEN 10 seconds elapse
-- THEN the notification body updates to show the new remaining time
-
-#### Scenario: Notification tap opens app
-
-- GIVEN a foreground notification is active and the app is backgrounded
-- WHEN the user taps the notification
-- THEN the app opens to the Pomodoro page
-
-#### Scenario: Session complete stops foreground service
-
-- GIVEN a foreground notification is active and the timer reaches zero
-- WHEN the session completes
-- THEN the foreground service stops and the notification is removed
-
-### Requirement: Session-End Local Notification
-
-The system MUST schedule a local notification at the expected session-end time as a backup alert.
-
-The notification MUST fire even if the app is backgrounded or the WebView is suspended.
-
-#### Scenario: Session-end notification fires while backgrounded
-
-- GIVEN the timer is running and the app is backgrounded
-- WHEN the session end time is reached
-- THEN a local notification appears with the session type and a completion message
-
-#### Scenario: Session-end notification cancelled on pause
-
-- GIVEN a session-end notification is scheduled
-- WHEN the user pauses the timer
-- THEN the scheduled notification is cancelled
-
-#### Scenario: Session-end notification cancelled on reset
-
-- GIVEN a session-end notification is scheduled
-- WHEN the user resets the timer
-- THEN the scheduled notification is cancelled
-
 ### Requirement: Native Bridge Contract
 
 The `PomodoroNativeService` MUST expose a platform-agnostic API that the `PomodoroStore` calls on timer lifecycle events.
@@ -111,13 +54,19 @@ The `PomodoroNativeService` MUST expose a platform-agnostic API that the `Pomodo
 
 The service MUST detect the current platform at initialization and route calls to the correct plugin.
 
-The service MUST gracefully no-op on unsupported platforms (web browser).
+The service MUST gracefully no-op on unsupported platforms (Android, web browser).
 
 #### Scenario: Platform detection routes correctly
 
 - GIVEN the app runs on iOS
 - WHEN `startNativeSession()` is called
-- THEN only the Live Activity plugin is invoked, not the Android foreground service
+- THEN only the Live Activity plugin is invoked
+
+#### Scenario: Android no-op
+
+- GIVEN the app runs on Android
+- WHEN any native service method is called
+- THEN the call returns immediately without error
 
 #### Scenario: Web browser no-op
 
@@ -144,13 +93,6 @@ All native plugin errors MUST be caught and logged to console; the JS timer MUST
 - THEN the timer starts normally in the UI
 - AND the error is logged to console
 
-#### Scenario: Foreground service start failure
-
-- GIVEN the Android foreground service plugin fails to start
-- WHEN the user starts a timer
-- THEN the timer starts normally in the UI
-- AND the error is logged to console
-
 ### Requirement: Platform Configuration
 
 The system MUST configure native project files for plugin support.
@@ -159,9 +101,6 @@ The system MUST configure native project files for plugin support.
 |---|---|---|
 | iOS | `Info.plist` | Add `NSSupportsLiveActivities: true` |
 | iOS | Xcode project | Add Widget Extension target for Live Activity UI |
-| Android | `AndroidManifest.xml` | Add `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `WAKE_LOCK` permissions |
-| Android | `AndroidManifest.xml` | Declare foreground service and receiver |
-| Both | `capacitor.config.ts` | Add plugin configuration entries if required |
 
 #### Scenario: iOS entitlement present
 
@@ -169,8 +108,10 @@ The system MUST configure native project files for plugin support.
 - WHEN the build is submitted to App Store
 - THEN `NSSupportsLiveActivities` is present in Info.plist
 
-#### Scenario: Android permissions granted
+## Pending Device Checks
 
-- GIVEN the app is installed on Android 13+
-- WHEN the app first requests notification permission
-- THEN the system shows a permission dialog for `POST_NOTIFICATIONS`
+Not yet verified; each needs a local SDK or a physical device.
+
+- [ ] Run `npx cap sync android` and build the Android project to confirm the manifest and service declarations compile.
+- [ ] Build the iOS Widget Extension and validate the Live Activity on an iOS 16.2+ device. See [iOS widget setup](../ios-widget-setup.md).
+- [ ] Verify end to end: start → background → resume shows the correct remaining time, and the session-end local notification fires.

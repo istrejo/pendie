@@ -295,7 +295,7 @@ The `npx cap update ios` command regenerates the Capacitor iOS platform files an
 4. Re-verify capabilities from **Step 4** — Capacitor may reset the App target's capabilities.
 5. Rebuild both schemes.
 
-**Recommendation**: Keep a copy of the modified `LiveActivityWidget.swift` in the `openspec/changes/pomodoro-native-status/` directory as a reference, so it can be easily re-applied.
+**Recommendation**: Keep a copy of the modified `LiveActivityWidget.swift` in `docs/` as a reference, so it can be easily re-applied.
 
 ---
 

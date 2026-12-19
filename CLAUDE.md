@@ -150,6 +150,16 @@ addIcons({ checkmark, close });
 | App-wide interface | `core/models/` |
 | Shared state store | `store/` |
 
+## Workflow
+
+This project uses Organic Driven Development (ODD). Do not create OpenSpec or SDD artifacts.
+
+- **Small change** (understood, low risk, resumable from the diff): implement it directly, no task document.
+- **Large change**: create `odd/tasks/<feature-name>.md` before the first source write, with `## Specs`, `## Tasks` and `## Log`.
+- Work on a feature branch, one commit per task, with tests alongside the behavior.
+- Database migrations get their own commit. Never apply them to a remote project without explicit approval.
+- `docs/specs/` holds behavior specs kept from earlier work. Update one when you change the behavior it describes; new features do not need one.
+
 ## Documentation
 
 - Classes with non-obvious purpose → one-line JSDoc on the class.
