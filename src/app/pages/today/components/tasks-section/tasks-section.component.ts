@@ -14,6 +14,7 @@ import {
   CdkDropList,
   CdkDrag,
   CdkDragDrop,
+  CdkDragPreview,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
 import { addIcons } from 'ionicons';
@@ -32,7 +33,7 @@ import { TasksSectionService } from './services/tasks-section.service';
   imports: [
     IonIcon, IonSkeletonText,
     IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
-    TaskCardComponent, CdkDropList, CdkDrag, TranslatePipe,
+    TaskCardComponent, CdkDropList, CdkDrag, CdkDragPreview, TranslatePipe,
   ],
   providers: [TasksSectionService],
 })

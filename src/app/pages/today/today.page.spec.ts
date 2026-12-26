@@ -71,6 +71,15 @@ describe('TodayPage load state', () => {
     expect(page.isEmptyState()).toBeFalse();
   });
 
+  it('keeps the line visible on an empty day', () => {
+    expect(page.showTimeline()).toBeTrue();
+  });
+
+  it('does not present the day as free when loading failed', () => {
+    tasksError.set('network');
+    expect(page.showTimeline()).toBeFalse();
+  });
+
   it('retry reloads tasks and habits for the selected date', () => {
     page.retry();
     expect(loadTasks).toHaveBeenCalledWith(page.selectedDate());

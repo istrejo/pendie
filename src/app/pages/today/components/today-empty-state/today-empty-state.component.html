@@ -1,6 +1,4 @@
 <div class="empty-state">
-  <ion-icon class="empty-state__icon" name="calendar-outline" />
-
   @if (isPast()) {
     <p class="empty-state__title">{{ 'today.empty_past_title' | translate }}</p>
     <p class="empty-state__subtitle">{{ 'today.empty_past_subtitle' | translate }}</p>
@@ -29,11 +27,6 @@
       <ion-button fill="outline" (click)="browseHabits.emit()">
         <ion-icon slot="start" name="leaf-outline" />
         {{ 'today.add_habit_cta' | translate }}
-      </ion-button>
-
-      <ion-button fill="clear" (click)="backToToday.emit()">
-        <ion-icon slot="start" name="calendar-outline" />
-        {{ 'today.back_to_today' | translate }}
       </ion-button>
     </div>
   }

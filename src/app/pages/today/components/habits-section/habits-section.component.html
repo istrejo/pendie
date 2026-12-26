@@ -1,5 +1,24 @@
-<div class="habits">
+<ul class="habits">
   @for (habit of habits(); track habit.id) {
-    <app-habit-chip [habit]="habit" (toggled)="onToggle($event)" />
+    <li class="stop" [class.done]="habit.completed">
+      <button
+        type="button"
+        class="node-btn"
+        role="checkbox"
+        [attr.aria-checked]="habit.completed"
+        [attr.aria-label]="habit.title"
+        (click)="onToggle(habit.id)"
+      >
+        <span class="node">
+          @if (habit.completed) {
+            <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+          }
+        </span>
+      </button>
+      <div class="text">
+        <span class="title">{{ habit.title }}</span>
+        <span class="detail">{{ 'today.timeline.habit' | translate }}</span>
+      </div>
+    </li>
   }
-</div>
+</ul>

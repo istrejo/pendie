@@ -18,7 +18,7 @@
   overflow: visible;
 
   .track {
-    fill: none;
+    fill: var(--color-surface);
     stroke: var(--color-outline);
     stroke-width: 2.5;
   }

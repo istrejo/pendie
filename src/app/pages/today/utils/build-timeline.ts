@@ -99,37 +99,42 @@ function roundUp(minutes: number): number {
 }
 
 function withNowAndGaps(busy: BusyEntry[], tasks: TaskViewModel[], date: Date, now: Date): TimelineEntry[] {
-  if (!busy.length) return [];
-
   const isToday = isSameDay(date, now);
   const isPast = !isToday && date < now;
   if (isPast) return busy;
 
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowEntry: TimelineEntry = { kind: 'now', start: nowMinutes, end: nowMinutes };
   const candidates = tasks.filter((t) => !t.is_completed && !t.scheduled_time);
   const entries: TimelineEntry[] = [];
+  const addGap = (from: number, end: number) => {
+    const start = roundUp(from);
+    if (end - start < MIN_GAP_MINUTES) return;
+    const index = candidates.findIndex((t) => (t.duration_minutes ?? DEFAULT_TASK_MINUTES) <= end - start);
+    entries.push({ kind: 'gap', start, end, suggestion: index === -1 ? null : candidates.splice(index, 1)[0] });
+  };
+
+  // A day without times still shows the line, with the rest of the day as one opening
+  if (!busy.length) {
+    if (isToday) entries.push(nowEntry);
+    addGap(isToday ? Math.max(nowMinutes, DAY_START) : DAY_START, DAY_END);
+    return entries;
+  }
+
   let freeFrom = isToday ? Math.max(nowMinutes, DAY_START) : Infinity;
   let nowPlaced = !isToday;
 
   for (const item of busy) {
     if (!nowPlaced && item.start > nowMinutes) {
-      entries.push({ kind: 'now', start: nowMinutes, end: nowMinutes });
+      entries.push(nowEntry);
       nowPlaced = true;
     }
-
-    const start = roundUp(freeFrom);
-    const length = item.start - start;
-    if (length >= MIN_GAP_MINUTES) {
-      const index = candidates.findIndex((t) => (t.duration_minutes ?? DEFAULT_TASK_MINUTES) <= length);
-      const suggestion = index === -1 ? null : candidates.splice(index, 1)[0];
-      entries.push({ kind: 'gap', start, end: item.start, suggestion });
-    }
-
+    addGap(freeFrom, item.start);
     entries.push(item);
     freeFrom = freeFrom === Infinity ? item.end : Math.max(freeFrom, item.end);
   }
 
-  if (!nowPlaced) entries.push({ kind: 'now', start: nowMinutes, end: nowMinutes });
+  if (!nowPlaced) entries.push(nowEntry);
   return entries;
 }
 

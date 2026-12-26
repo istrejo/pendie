@@ -13,7 +13,7 @@ Design: https://claude.ai/artifact/7iT3WwaCa35TmmuV3FpSz6 (artboards `F-*`; toke
 - S5. Accessibility base from the audit: touch targets of at least 44px, visible focus, named icon buttons, zoom allowed, reduced motion respected.
 - S6. Tabs from proposal C ("el tabs debe ser el de c, me gusta bastante"): Today, Habits, Focus, with a filled active pill. Settings moves to the screen headers.
 - S7. Tasks get an optional time and duration. The migration has its own commit and is not applied to Supabase without explicit approval. The app must keep working before it is applied.
-- S8. Today: week strip in the header, one timeline with tasks, habits and Google Calendar events, a "now" marker, free gaps that suggest a pending task that fits, and a section for items without a time.
+- S8. Today: week strip in the header, one timeline with tasks, habits and Google Calendar events, a "now" marker, free gaps that suggest a pending task that fits, and a section for items without a time. The line stays visible on a day without times ("now" and the rest of the day free), and items without a time are light rows on the same rail.
 - S9. Google Calendar can be connected and disconnected from Settings.
 - S10. Habits: each habit shows its week as stops on a line and a "mark today" button; the header sums the week.
 - S11. New task: what, how long, where it fits today, priority; note, repeat and subtasks stay available.
@@ -32,6 +32,7 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - [x] T7. New task sheet (S11). Inline. GREEN: 229 pass; rendered light and dark, all controls at least 44px. A failed save keeps the sheet open with a message. Risk: none.
 - [x] T8. Focus setup, session and break (S12). Inline. GREEN: 235 pass; production build passes; rendered light, dark and 320px. `/focus` without a session redirects to the Focus tab. Risk: none.
 - [x] T9. Independent verification of the whole feature (baseline `3c74c66`). No blockers. Fixed one advisory: "Task done" skipped the task when the loaded day no longer held it. RED: 2 missing-member failures. Risk: none.
+- [x] T10. Line always visible and "No time" as light rows (S8). Inline. RED: `showTimeline` missing; GREEN: 246 pass, lint and production build pass; rendered light, dark, es, en, empty day, failed load, swipe and drag. Also gives dragged rows a real preview (they were invisible). Risk: none.
 
 ## Log
 
@@ -41,3 +42,6 @@ Behavior that must survive: edit and delete tasks, subtasks, reorder of untimed 
 - L4 (finding): `get_tasks_for_date` returns JSON and its SQL is not in this repo. Before applying the migration, confirm it returns the new columns.
 - L5 (finding, T9): not exercised: the migration SQL, device tests. Open: the Today page keeps the previous day after midnight until a day is picked.
 - L6 (user, on the native review): "si, corre el review cuando termine el verificador".
+- L7 (2026-12-26, user, verbatim): "Nos queda pendietne algo del nuevod esign? veo que el home aun no concuerda"; then "Sí, con filas livianas. Línea siempre visible y "Sin hora" en filas sobre el riel; no toco la migración".
+- L8 (decision, T10): rows instead of the artboard's chips, to keep subtasks, reorder and swipe to delete. After a failed load the empty line is hidden, so the day is not presented as free.
+- L9 (finding, T10): until the migration is applied, saving a task from a free gap fails because the gap fills in a time. Already present before T10: dragging a task down with the mouse also triggers pull to refresh, and that reload can undo the new order.

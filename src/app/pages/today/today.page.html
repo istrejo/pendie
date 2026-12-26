@@ -21,6 +21,17 @@
       </div>
     }
 
+    @if (showTimeline()) {
+      <app-day-timeline
+        [plan]="plan()"
+        (taskToggled)="taskActions.handleTaskToggle($event)"
+        (taskSelected)="taskActions.openSheet({ task: $event })"
+        (habitToggled)="onHabitToggled($event)"
+        (meetOpened)="openMeet($event)"
+        (gapSelected)="onGapSelected($event)"
+      />
+    }
+
     @if (isEmptyState()) {
       <app-today-empty-state
         [isPast]="isPastDate()"
@@ -28,25 +39,12 @@
         (browseHabits)="goToHabits()"
         (backToToday)="resetToToday()"
       />
-    } @else {
-      @if (!isFirstLoad()) {
-        <app-day-timeline
-          [plan]="plan()"
-          (taskToggled)="taskActions.handleTaskToggle($event)"
-          (taskSelected)="taskActions.openSheet({ task: $event })"
-          (habitToggled)="onHabitToggled($event)"
-          (meetOpened)="openMeet($event)"
-          (gapSelected)="onGapSelected($event)"
-        />
-      }
-
-      @if (isFirstLoad() || hasUntimed()) {
-        <section class="untimed" aria-labelledby="untimed-title">
-          <h2 id="untimed-title">{{ 'today.timeline.untimed' | translate }}</h2>
-          <app-tasks-section />
-          <app-habits-section [habits]="plan().untimedHabits" />
-        </section>
-      }
+    } @else if (isFirstLoad() || hasUntimed()) {
+      <section class="untimed" aria-labelledby="untimed-title">
+        <h2 id="untimed-title">{{ 'today.timeline.untimed' | translate }}</h2>
+        <app-tasks-section />
+        <app-habits-section [habits]="plan().untimedHabits" />
+      </section>
     }
   </div>
 </ion-content>

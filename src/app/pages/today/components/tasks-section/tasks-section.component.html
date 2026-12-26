@@ -28,6 +28,10 @@
         (cdkDragStarted)="onDragStart()"
         (cdkDragEnded)="onDragEnd()"
       >
+        <!-- The default preview clones the ion-item, which renders empty -->
+        <ng-template cdkDragPreview matchSize>
+          <div><app-task-card [task]="task" /></div>
+        </ng-template>
         <ion-item lines="none" class="task-item">
           <app-task-card
             [task]="task"

@@ -92,7 +92,25 @@ describe('buildTimeline', () => {
       events: [allDay('today', '2026-12-17', '2026-12-18'), allDay('yesterday', '2026-12-16', '2026-12-17')],
     });
     expect(plan.allDay.map((e) => e.id)).toEqual(['today']);
-    expect(plan.entries).toEqual([]);
+    expect(plan.entries.some((e) => e.kind === 'event')).toBeFalse();
+  });
+
+  it('keeps the line on a day without times: "now" and the rest of the day free', () => {
+    const plan = build({ now: at(11, 22), tasks: [task('fits', null, 45)] });
+    expect(shape(plan)).toEqual(['now@682', 'gap@685']);
+    const gap = plan.entries[1];
+    expect(gap.end).toBe(22 * 60);
+    expect(gap.kind === 'gap' && gap.suggestion?.id).toBe('fits');
+  });
+
+  it('starts the free day at 7:00 when it is earlier or another day', () => {
+    expect(shape(build({ now: at(5) }))).toEqual(['now@300', 'gap@420']);
+    expect(shape(build({ now: new Date(2026, 11, 10, 12) }))).toEqual(['gap@420']);
+  });
+
+  it('shows only "now" once a day without times is over, and nothing on a past one', () => {
+    expect(shape(build({ now: at(21, 50) }))).toEqual(['now@1310']);
+    expect(shape(build({ now: new Date(2026, 11, 20, 12) }))).toEqual([]);
   });
 });
 

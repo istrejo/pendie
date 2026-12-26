@@ -27,6 +27,7 @@ import { buildTimeline, GapEntry } from './utils/build-timeline';
   styleUrls: ['today.page.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.wide-time]': 'locale.uses12Hours()' },
   providers: [TasksSectionService],
   imports: [
     IonButton,
@@ -93,6 +94,15 @@ export class TodayPage {
   );
 
   hasLoadError = computed(() => !!this.tasksStore.error() || !!this.habitsStore.error());
+
+  /** After a failed load an untouched line would present the day as free, so it needs real content. */
+  showTimeline = computed(
+    () =>
+      !this.isFirstLoad() &&
+      (!this.hasLoadError() ||
+        this.plan().allDay.length > 0 ||
+        this.plan().entries.some((e) => e.kind !== 'now' && e.kind !== 'gap'))
+  );
 
   isEmptyState = computed(
     () =>

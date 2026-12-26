@@ -15,7 +15,6 @@ import { DayPlan, GapEntry, TimelineEntry } from '../../utils/build-timeline';
   styleUrls: ['day-timeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonIcon, TranslatePipe],
-  host: { '[class.wide-time]': 'locale.uses12Hours()' },
 })
 export class DayTimelineComponent {
   protected readonly locale = inject(LocaleService);

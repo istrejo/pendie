@@ -1,13 +1,30 @@
-<div class="task-card" [class.completed]="task().is_completed">
-  <app-progress-ring [progress]="progress()" [label]="task().title" (clicked)="onToggle()" />
+<div class="stop" [class.done]="task().is_completed">
+  @if (hasSubtasks()) {
+    <app-progress-ring class="check" [progress]="progress()" [label]="task().title" (clicked)="onToggle()" />
+  } @else {
+    <button
+      type="button"
+      class="node-btn check"
+      role="checkbox"
+      [attr.aria-checked]="task().is_completed"
+      [attr.aria-label]="task().title"
+      (click)="onToggle()"
+    >
+      <span class="node">
+        @if (task().is_completed) {
+          <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+        }
+      </span>
+    </button>
+  }
 
-  <button type="button" class="task-body" (click)="onSelect()">
-    <span class="task-title" [class.strikethrough]="task().is_completed">{{ task().title }}</span>
+  <button type="button" class="text text--btn" (click)="onSelect()">
+    <span class="title">{{ task().title }}</span>
     @if (task().description) {
-      <span class="task-description">{{ task().description }}</span>
+      <span class="detail">{{ task().description }}</span>
     }
     @if (task().tag) {
-      <span class="task-tag">
+      <span class="detail">
         <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
         {{ task().tag }}
       </span>
@@ -15,7 +32,7 @@
   </button>
 
   @if (task().priority === 'high' && !task().is_completed) {
-    <span class="priority-badge">
+    <span class="badge">
       <span aria-hidden="true">{{ 'today.priority.high' | translate }}</span>
       <span class="sr-only">{{ 'today.high_priority' | translate }}</span>
     </span>

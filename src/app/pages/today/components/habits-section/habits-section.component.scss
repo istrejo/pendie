@@ -1,5 +1,12 @@
+@use '../../stop';
+
 .habits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// The time column stays empty, so the check lands on the line
+.node-btn {
+  grid-column: 2;
 }
