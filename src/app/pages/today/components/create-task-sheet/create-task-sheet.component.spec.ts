@@ -7,6 +7,7 @@ import { DeleteTaskService } from '../../services/delete-task.service';
 import { TasksStore } from '../../../../store/tasks.store';
 import { CreateTaskService } from '../../services/create-task.service';
 import { Tables } from '../../../../shared/types/database.types';
+import { toLocalDateString } from '../../../../shared/utils/time.util';
 import { provideTranslateTesting } from '../../../../shared/testing/provide-translate-testing';
 
 type Task = Tables<'tasks'>;
@@ -212,6 +213,16 @@ describe('CreateTaskSheetComponent', () => {
     expect(component.form.value.scheduled_time).toBe('12:25');
     expect(component.form.value.duration_minutes).toBe(60);
     expect(component.form.dirty).toBeFalse();
+  });
+
+  it('opens a dated task whose date comes from the database with a time and offset', () => {
+    const due = toLocalDateString(new Date());
+    editingTask = { ...mockTask, due_date: `${due}T00:00:00+00:00` };
+    fixture = TestBed.createComponent(CreateTaskSheetComponent);
+    component = fixture.componentInstance;
+
+    expect(() => fixture.detectChanges()).not.toThrow();
+    expect(component.form.controls.due_date.value).toBe(due);
   });
 
   it('keeps the sheet open and says so when saving fails', fakeAsync(() => {

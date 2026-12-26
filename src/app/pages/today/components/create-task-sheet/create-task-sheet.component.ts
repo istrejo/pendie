@@ -158,7 +158,8 @@ export class CreateTaskSheetComponent implements OnInit {
       this.form.patchValue({
         title: t.title,
         description: t.description ?? '',
-        due_date: t.due_date ?? null,
+        // The column is a timestamp; the form works with plain dates
+        due_date: t.due_date?.slice(0, 10) ?? null,
         frequency: (t.frequency as TaskFrequency) ?? null,
         recurrence_days: t.recurrence_days ?? null,
         priority: (t.priority as 'high' | 'medium' | 'low') ?? 'medium',
