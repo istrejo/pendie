@@ -106,6 +106,9 @@
 
 <!-- Bottom Action -->
 <div class="modal-footer">
+  @if (saveFailed()) {
+    <p class="save-error" role="alert">{{ 'habits.create_modal.save_error' | translate }}</p>
+  }
   <ion-button
     expand="block"
     [disabled]="form.invalid || isSubmitting()"

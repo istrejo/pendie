@@ -220,6 +220,11 @@
   flex-shrink: 0;
 }
 
+.save-error {
+  margin: 0 0 8px;
+  color: var(--ion-color-danger);
+}
+
 .modal-footer ion-button {
   --background: var(--color-accent);
   --background-activated: var(--color-accent-strong);

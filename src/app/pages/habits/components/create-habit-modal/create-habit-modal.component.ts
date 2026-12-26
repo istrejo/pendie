@@ -87,6 +87,7 @@ export class CreateHabitModalComponent {
   protected readonly DAYS = DAY_CONFIG;
   recurrenceDays = signal<number>(ALL_DAYS);
   isSubmitting = signal(false);
+  saveFailed = signal(false);
 
   form = new FormGroup({
     title: new FormControl('', {
@@ -146,6 +147,7 @@ export class CreateHabitModalComponent {
   async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isSubmitting()) return;
     this.isSubmitting.set(true);
+    this.saveFailed.set(false);
 
     const dto: CreateHabitDto = {
       title: this.form.controls.title.value,
@@ -167,6 +169,8 @@ export class CreateHabitModalComponent {
         await this.modalCtrl.dismiss({ created: true });
       }
     } catch {
+      this.saveFailed.set(true);
+    } finally {
       this.isSubmitting.set(false);
     }
   }

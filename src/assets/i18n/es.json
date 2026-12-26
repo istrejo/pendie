@@ -124,7 +124,8 @@
       "reminder_off": "Desactivado",
       "toggle_reminder": "Activar recordatorio",
       "save": "Guardar cambios",
-      "create": "Crear hábito"
+      "create": "Crear hábito",
+      "save_error": "No pudimos guardar el hábito. Intentá de nuevo."
     },
     "card": {
       "mark_today": "Marcar hoy",

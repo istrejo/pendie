@@ -9,7 +9,7 @@ describe('HabitsStore week', () => {
   let store: InstanceType<typeof HabitsStore>;
 
   beforeEach(async () => {
-    svc = jasmine.createSpyObj('HabitsService', ['getWeek', 'toggleCompletion']);
+    svc = jasmine.createSpyObj('HabitsService', ['getWeek', 'toggleCompletion', 'updateHabit']);
     svc.getWeek.and.resolveTo([{ id: 'h1', completedDates: ['2020-01-01'] }] as never);
     svc.toggleCompletion.and.resolveTo();
     TestBed.configureTestingModule({ providers: [{ provide: HabitsService, useValue: svc }] });
@@ -35,5 +35,12 @@ describe('HabitsStore week', () => {
     await store.loadWeek();
     expect(store.weekError()).toContain('offline');
     expect(store.week().length).toBe(1);
+  });
+
+  it('undoes a failed edit and lets the caller know', async () => {
+    svc.updateHabit.and.rejectWith(new Error('offline'));
+    const before = store.week();
+    await expectAsync(store.updateHabit('h1', { title: 'New', color: 'health' })).toBeRejectedWithError('offline');
+    expect(store.week()).toEqual(before);
   });
 });

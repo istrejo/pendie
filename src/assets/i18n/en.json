@@ -124,7 +124,8 @@
       "reminder_off": "Off",
       "toggle_reminder": "Toggle reminder",
       "save": "Save Changes",
-      "create": "Create Habit"
+      "create": "Create Habit",
+      "save_error": "We couldn't save the habit. Try again."
     },
     "card": {
       "mark_today": "Mark today",

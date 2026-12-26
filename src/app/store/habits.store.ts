@@ -123,8 +123,10 @@ export const HabitsStore = signalStore(
       apply(updates);
       try {
         apply(await habitsService.updateHabit(id, updates));
-      } catch {
+      } catch (e) {
+        // Rethrown so the form can report it and keep what was typed
         patchState(store, snapshot);
+        throw e;
       }
     },
 
