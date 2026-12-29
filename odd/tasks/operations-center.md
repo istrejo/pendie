@@ -1,6 +1,6 @@
 # Feature: operations-center
 
-Status: in progress (D1). Make Pendie the user's personal operations center, with several task timers running at once.
+Status: in progress (D2 next). Make Pendie the user's personal operations center, with several task timers running at once.
 Branch: to be created. Tests: `npx ng test --watch=false --browsers=ChromeHeadless`.
 
 ## Specs
@@ -13,7 +13,7 @@ Branch: to be created. Tests: `npx ng test --watch=false --browsers=ChromeHeadle
 
 Agreed order (2026-12-29). Each delivery is published and verified by the user before the next one starts.
 
-- [ ] D1. Publish with one command (`npm run deploy`) and show the version in Settings. Branch `feat/deploy-command`. Risk: item 5 (deploy, dependency).
+- [x] D1. Publish with one command (`npm run deploy`) and show the version in Settings. Commit `15d2785`, published and confirmed by the user on 2026-12-29. Risk: item 5 (deploy, dependency).
 - [ ] D2. Two or more timers at once on Pendie tasks (S2). Check: start A, start B, A keeps running; reload loses nothing. Has a migration.
 - [ ] D3. Time per task for the day, with manual correction (S2).
 - [ ] D4. Two Google Calendar accounts: see `google-multi-account.md`. Has a migration.
