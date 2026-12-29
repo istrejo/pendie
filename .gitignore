@@ -71,3 +71,6 @@ Thumbs.db
 
 # Local agent skill registry (machine-specific paths)
 .atl/
+
+# Cloudflare
+/.cloudflare

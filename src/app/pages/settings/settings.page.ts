@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ThemeService, THEMES, Theme } from '@core/services/theme/theme.service';
 import { AuthService } from '@core/services/auth/auth.service';
+import { APP_VERSION } from '@core/constants/app-version';
 import { CalendarStore } from '@store/calendar.store';
 import { LanguageService, Lang } from '@core/services/language/language.service';
 import { AppHeaderComponent } from '@shared/components/app-header/app-header.component';
@@ -35,6 +36,7 @@ export class SettingsPage {
   protected readonly currentTheme  = this.themeSvc.theme;
   protected readonly currentLang   = this.languageSvc.currentLang;
   protected readonly userEmail     = signal('');
+  protected readonly appVersion    = APP_VERSION;
 
   constructor() {
     addIcons({ logOutOutline, personCircleOutline, logoGoogle, chevronDown, colorPalette, language, gitMerge, checkmark });

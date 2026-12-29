@@ -43,6 +43,11 @@ describe('SettingsPage Google Calendar', () => {
     });
   });
 
+  it('shows which version is running', async () => {
+    const el = await render();
+    expect(el.querySelector('.app-version')?.textContent).toContain('dev');
+  });
+
   it('connects from Settings', async () => {
     const el = await render();
     el.querySelector<HTMLButtonElement>('.btn-connect')!.click();

@@ -9,6 +9,7 @@
     "appearance": "Appearance",
     "language": "Language",
     "integrations": "Integrations",
+    "version": "Version",
     "account": "Account",
     "logout": "Log Out",
     "themes": {
